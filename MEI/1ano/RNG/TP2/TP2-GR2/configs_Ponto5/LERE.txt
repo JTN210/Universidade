@@ -1,0 +1,141 @@
+! === [Etapa 2] Configuracao base ===
+hostname LERE
+no ip domain-lookup
+ip cef
+! === [Etapa 4] Repartir fluxos paralelos (iperf3) tambem pelas portas TCP/UDP ===
+ip cef load-sharing algorithm include-ports source destination
+!
+! === [Etapa 2] Loopback (Router-ID LDP / OSPF / MPLS-TE) ===
+interface Loopback0
+ description Router-ID (LDP / futuro MPLS-TE)
+ ip address 10.255.0.1 255.255.255.255
+ no shutdown
+!
+! === [Etapa 2] MPLS LDP ===
+mpls label protocol ldp
+mpls ldp router-id Loopback0 force
+! === [Etapa 3] Ativar tuneis MPLS-TE globalmente ===
+mpls traffic-eng tunnels
+!
+! === [Etapa 2] Interface externa para o CE (sem MPLS) + [Etapa 5] PBR e DiffServ ===
+interface GigabitEthernet0/0
+ description RouterA Gi0/0
+ ip address 10.0.1.2 255.255.255.252
+ ip policy route-map PBR-DIFFSERV
+ service-policy input PM-MARK-IN
+ no shutdown
+!
+! === [Etapa 2] Interfaces internas (MPLS LDP) + [Etapa 3] MPLS-TE e RSVP ===
+interface GigabitEthernet0/1
+ description LSR3 Gi0/2
+ ip address 10.0.12.1 255.255.255.252
+ mpls ip
+ mpls ldp discovery transport-address interface
+ mpls traffic-eng tunnels
+ ip rsvp bandwidth 500000 sub-pool 100000
+ no shutdown
+!
+interface GigabitEthernet0/2
+ description LSR1 Gi0/3
+ ip address 10.0.11.1 255.255.255.252
+ mpls ip
+ mpls ldp discovery transport-address interface
+ mpls traffic-eng tunnels
+ ip rsvp bandwidth 500000 sub-pool 100000
+ no shutdown
+!
+! === [Etapa 3] Tuneis MPLS-TE explicitos + [Etapa 4] Autoroute e Load-Share ===
+interface Tunnel0
+ description LSP1 LERE-LSR1-LSR6-LERW (3 saltos)
+ ip unnumbered Loopback0
+ tunnel mode mpls traffic-eng
+ tunnel destination 10.255.0.3
+ ! [Etapa 4] Anunciar tunel no OSPF para encaminhar trafego para o Site B
+ tunnel mpls traffic-eng autoroute announce
+ tunnel mpls traffic-eng priority 1 1
+ tunnel mpls traffic-eng bandwidth 10000
+ ! [Etapa 4] Peso para balanceamento (50/50 inicial; mudar para 60/40 depois)
+ tunnel mpls traffic-eng load-share 50
+ tunnel mpls traffic-eng path-option 1 explicit name LSP1-CIMA
+ tunnel mpls traffic-eng record-route
+ no shutdown
+!
+interface Tunnel1
+ description LSP2 LERE-LSR3-LSR8-LSR4-LERW (4 saltos)
+ ip unnumbered Loopback0
+ tunnel mode mpls traffic-eng
+ tunnel destination 10.255.0.3
+ ! [Etapa 4] Anunciar tunel no OSPF para encaminhar trafego para o Site B
+ tunnel mpls traffic-eng autoroute announce
+ tunnel mpls traffic-eng priority 1 1
+ ! [Etapa 4] Peso para balanceamento (50/50 inicial; mudar para 60/40 depois)
+ tunnel mpls traffic-eng load-share 50
+ ! [Etapa 5] Reserva DiffServ-TE sub-pool para trafego EF (UDP 5202)
+ tunnel mpls traffic-eng bandwidth sub-pool 10000
+ tunnel mpls traffic-eng path-option 1 explicit name LSP2-BAIXO
+ tunnel mpls traffic-eng record-route
+ no shutdown
+!
+! === [Etapa 3] Caminhos explicitos estritos (LSP1 e LSP2 disjuntos) ===
+ip explicit-path name LSP1-CIMA enable
+ next-address 10.0.11.2
+ next-address 10.0.21.2
+ next-address 10.0.15.1
+!
+ip explicit-path name LSP2-BAIXO enable
+ next-address 10.0.12.2
+ next-address 10.0.25.2
+ next-address 10.0.26.1
+ next-address 10.0.16.1
+!
+! === [Etapa 2/3] Filtro para redistribuir apenas a LAN local no OSPF ===
+ip prefix-list LAN-LOCAL seq 5 permit 192.168.10.0/24
+!
+route-map LAN-LOCAL permit 10
+ match ip address prefix-list LAN-LOCAL
+!
+! === [Etapa 5] Classificacao, marcacao DSCP e PBR (TCP 5201 -> Tunnel0, UDP 5202 -> Tunnel1) ===
+ip access-list extended ACL-TCP-5201
+ permit tcp 192.168.10.0 0.0.0.255 192.168.20.0 0.0.0.255 eq 5201
+!
+ip access-list extended ACL-UDP-5202
+ permit udp 192.168.10.0 0.0.0.255 192.168.20.0 0.0.0.255 eq 5202
+!
+class-map match-all CM-TCP-5201
+ match access-group name ACL-TCP-5201
+!
+class-map match-all CM-UDP-5202
+ match access-group name ACL-UDP-5202
+!
+policy-map PM-MARK-IN
+ class CM-TCP-5201
+  set dscp af21
+ class CM-UDP-5202
+  set dscp ef
+!
+route-map PBR-DIFFSERV permit 10
+ match ip address ACL-TCP-5201
+ set interface Tunnel0
+!
+route-map PBR-DIFFSERV permit 20
+ match ip address ACL-UDP-5202
+ set interface Tunnel1
+!
+! === [Etapa 2/3] OSPF area 0 com extensoes MPLS-TE ===
+router ospf 1
+ router-id 10.255.0.1
+ network 10.255.0.1 0.0.0.0 area 0
+ network 10.0.11.0 0.0.0.3 area 0
+ network 10.0.12.0 0.0.0.3 area 0
+ redistribute static subnets route-map LAN-LOCAL
+ mpls traffic-eng router-id Loopback0
+ mpls traffic-eng area 0
+!
+! === [Etapa 2] Rota estatica para a LAN local do cliente ===
+ip route 192.168.10.0 255.255.255.0 10.0.1.1
+!
+line con 0
+ logging synchronous
+ exec-timeout 0 0
+!
+end

@@ -1,0 +1,76 @@
+! === [Etapa 2] Configuracao base ===
+hostname LSR1
+no ip domain-lookup
+ip cef
+!
+! === [Etapa 2] Loopback (Router-ID LDP / OSPF / MPLS-TE) ===
+interface Loopback0
+ description Router-ID (LDP / futuro MPLS-TE)
+ ip address 10.255.0.11 255.255.255.255
+ no shutdown
+!
+! === [Etapa 2] MPLS LDP ===
+mpls label protocol ldp
+mpls ldp router-id Loopback0 force
+! === [Etapa 3] Ativar tuneis MPLS-TE globalmente ===
+mpls traffic-eng tunnels
+!
+! === [Etapa 2] Interfaces internas (MPLS LDP) + [Etapa 3] MPLS-TE e RSVP ===
+interface GigabitEthernet0/0
+ description LSR6 Gi0/0
+ ip address 10.0.21.1 255.255.255.252
+ mpls ip
+ mpls ldp discovery transport-address interface
+ mpls traffic-eng tunnels
+ ip rsvp bandwidth 500000 sub-pool 100000
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description LSR3 Gi0/0
+ ip address 10.0.23.1 255.255.255.252
+ mpls ip
+ mpls ldp discovery transport-address interface
+ mpls traffic-eng tunnels
+ ip rsvp bandwidth 500000 sub-pool 100000
+ no shutdown
+!
+interface GigabitEthernet0/2
+ description LSR8 Gi0/0
+ ip address 10.0.22.1 255.255.255.252
+ mpls ip
+ mpls ldp discovery transport-address interface
+ mpls traffic-eng tunnels
+ ip rsvp bandwidth 500000 sub-pool 100000
+ no shutdown
+!
+interface GigabitEthernet0/3
+ description LERE Gi0/2
+ ip address 10.0.11.2 255.255.255.252
+ mpls ip
+ mpls ldp discovery transport-address interface
+ mpls traffic-eng tunnels
+ ip rsvp bandwidth 500000 sub-pool 100000
+ no shutdown
+!
+interface GigabitEthernet0/4
+ description LERN Gi0/0
+ ip address 10.0.13.2 255.255.255.252
+ mpls ip
+ mpls ldp discovery transport-address interface
+ mpls traffic-eng tunnels
+ ip rsvp bandwidth 500000 sub-pool 100000
+ no shutdown
+!
+! === [Etapa 2/3] OSPF area 0 com extensoes MPLS-TE ===
+router ospf 1
+ router-id 10.255.0.11
+ network 10.255.0.11 0.0.0.0 area 0
+ network 10.0.0.0 0.0.255.255 area 0
+ mpls traffic-eng router-id Loopback0
+ mpls traffic-eng area 0
+!
+line con 0
+ logging synchronous
+ exec-timeout 0 0
+!
+end

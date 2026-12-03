@@ -1,0 +1,250 @@
+Building configuration...
+
+Current configuration : 5507 bytes
+!
+! Last configuration change at 00:27:03 UTC Fri Nov 13 2026
+!
+version 15.6
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname RouterA
+!
+boot-start-marker
+boot-end-marker
+!
+!
+!
+no aaa new-model
+ethernet lmi ce
+!
+!
+!
+mmi polling-interval 60
+no mmi auto-configure
+no mmi pvc
+mmi snmp-timeout 180
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+no ip domain lookup
+ip cef
+no ipv6 cef
+!
+multilink bundle-name authenticated
+!
+!
+!
+!
+!
+redundancy
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Loopback1
+ ip address 172.16.0.1 255.255.255.255
+!
+interface Loopback2
+ ip address 172.16.0.2 255.255.255.255
+!
+interface Loopback3
+ ip address 172.16.0.3 255.255.255.255
+!
+interface Loopback4
+ ip address 172.16.0.4 255.255.255.255
+!
+interface Loopback5
+ ip address 172.16.0.5 255.255.255.255
+!
+interface Loopback6
+ ip address 172.16.0.6 255.255.255.255
+!
+interface Loopback7
+ ip address 172.16.0.7 255.255.255.255
+!
+interface Loopback8
+ ip address 172.16.0.8 255.255.255.255
+!
+interface Loopback9
+ ip address 172.16.0.9 255.255.255.255
+!
+interface Loopback10
+ ip address 172.16.0.10 255.255.255.255
+!
+interface Loopback11
+ ip address 172.16.0.11 255.255.255.255
+!
+interface Loopback12
+ ip address 172.16.0.12 255.255.255.255
+!
+interface Loopback13
+ ip address 172.16.0.13 255.255.255.255
+!
+interface Loopback14
+ ip address 172.16.0.14 255.255.255.255
+!
+interface Loopback15
+ ip address 172.16.0.15 255.255.255.255
+!
+interface Loopback16
+ ip address 172.16.0.16 255.255.255.255
+!
+interface Loopback17
+ ip address 172.16.0.17 255.255.255.255
+!
+interface Loopback18
+ ip address 172.16.0.18 255.255.255.255
+!
+interface Loopback19
+ ip address 172.16.0.19 255.255.255.255
+!
+interface Loopback20
+ ip address 172.16.0.20 255.255.255.255
+!
+interface Loopback21
+ ip address 172.16.0.21 255.255.255.255
+!
+interface Loopback22
+ ip address 172.16.0.22 255.255.255.255
+!
+interface Loopback23
+ ip address 172.16.0.23 255.255.255.255
+!
+interface Loopback24
+ ip address 172.16.0.24 255.255.255.255
+!
+interface Loopback25
+ ip address 172.16.0.25 255.255.255.255
+!
+interface Loopback26
+ ip address 172.16.0.26 255.255.255.255
+!
+interface Loopback27
+ ip address 172.16.0.27 255.255.255.255
+!
+interface Loopback28
+ ip address 172.16.0.28 255.255.255.255
+!
+interface Loopback29
+ ip address 172.16.0.29 255.255.255.255
+!
+interface Loopback30
+ ip address 172.16.0.30 255.255.255.255
+!
+interface Loopback31
+ ip address 172.16.0.31 255.255.255.255
+!
+interface Loopback32
+ ip address 172.16.0.32 255.255.255.255
+!
+interface GigabitEthernet0/0
+ description LAN CustomerA (Site A) - HostA
+ ip address 192.168.10.1 255.255.255.0
+ duplex auto
+ speed auto
+ media-type rj45
+!
+interface GigabitEthernet0/1
+ description LERE Gi0/3
+ ip address 10.0.1.1 255.255.255.252
+ duplex auto
+ speed auto
+ media-type rj45
+!
+interface GigabitEthernet0/2
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+ media-type rj45
+!
+interface GigabitEthernet0/3
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+ media-type rj45
+!
+ip forward-protocol nd
+!
+!
+no ip http server
+no ip http secure-server
+ip route 0.0.0.0 0.0.0.0 10.0.1.2
+!
+ip sla 10
+ udp-jitter 192.168.20.1 5000 source-ip 172.16.0.1 num-packets 1000
+ip sla schedule 10 life 60 start-time now
+ip sla 20
+ udp-jitter 192.168.20.1 5000 source-ip 172.16.0.4 num-packets 1000
+ip sla schedule 20 life 60 start-time now
+ip sla 30
+ udp-jitter 192.168.20.1 5000 source-ip 172.16.0.1 num-packets 3000 interval 10
+ frequency 66
+ip sla schedule 30 life 60 start-time now
+!
+!
+!
+control-plane
+!
+banner exec ^C
+**************************************************************************
+* IOSv is strictly limited to use for evaluation, demonstration and IOS  *
+* education. IOSv is provided as-is and is not supported by Cisco's      *
+* Technical Advisory Center. Any use or disclosure, in whole or in part, *
+* of the IOSv Software or Documentation to any third party for any       *
+* purposes is expressly prohibited except as otherwise authorized by     *
+* Cisco in writing.                                                      *
+**************************************************************************^C
+banner incoming ^C
+**************************************************************************
+* IOSv is strictly limited to use for evaluation, demonstration and IOS  *
+* education. IOSv is provided as-is and is not supported by Cisco's      *
+* Technical Advisory Center. Any use or disclosure, in whole or in part, *
+* of the IOSv Software or Documentation to any third party for any       *
+* purposes is expressly prohibited except as otherwise authorized by     *
+* Cisco in writing.                                                      *
+**************************************************************************^C
+banner login ^C
+**************************************************************************
+* IOSv is strictly limited to use for evaluation, demonstration and IOS  *
+* education. IOSv is provided as-is and is not supported by Cisco's      *
+* Technical Advisory Center. Any use or disclosure, in whole or in part, *
+* of the IOSv Software or Documentation to any third party for any       *
+* purposes is expressly prohibited except as otherwise authorized by     *
+* Cisco in writing.                                                      *
+**************************************************************************^C
+!
+line con 0
+ exec-timeout 0 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ login
+ length 0
+ transport input none
+!
+no scheduler allocate
+!
+end

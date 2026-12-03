@@ -1,0 +1,15 @@
+free5gc/amf:v4.1.0  14811d937db3  56MB
+free5gc/ausf:v4.1.0  eaea2e127af4  48.7MB
+free5gc/chf:v4.1.0  0112d44135b7  73.8MB
+free5gc/nef:v4.1.0  95af25ff315f  43.7MB
+free5gc/nrf:v4.1.0  c04eb7c8f562  51.9MB
+free5gc/nssf:v4.1.0  10b31f683b0d  45.5MB
+free5gc/pcf:v4.1.0  3a03fc1d0ca9  55.8MB
+free5gc/smf:v4.1.0  d051ef19ea11  55.4MB
+free5gc/udm:v4.1.0  70de1b17deca  50.1MB
+free5gc/udr:v4.1.0  994098d6a290  52.9MB
+free5gc/ueransim:latest  b2515677513a  451MB
+free5gc/upf:v4.1.0  2ea1d80253b5  252MB
+free5gc/webui:v4.1.0  eec2d77d05fe  240MB
+hello-world:latest  1e4c05b897a7  22.6kB
+mongo:4.4  4be76f674fc4  565MB

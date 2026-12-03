@@ -1,0 +1,24 @@
+! === [Etapa 2] Configuracao base do router cliente (CE) ===
+hostname RouterA
+no ip domain-lookup
+ip cef
+!
+! === [Etapa 2] Interfaces LAN e ligacao ao LER ===
+interface GigabitEthernet0/0
+ description LERE Gi0/0
+ ip address 10.0.1.1 255.255.255.252
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description LAN CustomerA (Site A) - HostA
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+!
+! === [Etapa 2] Rota por defeito para o dominio MPLS ===
+ip route 0.0.0.0 0.0.0.0 10.0.1.2
+!
+line con 0
+ logging synchronous
+ exec-timeout 0 0
+!
+end

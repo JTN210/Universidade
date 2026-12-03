@@ -1,0 +1,377 @@
+<title>TP2 MPLS-TE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: palco 16:9 de 1280x720 escalado para caber no ecrã; uma secção por diapositivo.
+   Tema único e claro, pensado para projetor. Cores dos LSP iguais às da figura do relatório. */
+:root{
+  --paper:#f5f7f9; --ink:#14212b; --muted:#5a6b78; --rule:#d5dde3; --panel:#e9eef2;
+  --ler:#2f6fb3; --lsr:#7d8a95; --ce:#3f8f5a; --host:#d98a2b;
+  --lsp1:#c8413b; --lsp2:#2f9d63;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+html,body{height:100%}
+body{background:#0e171e;color:var(--ink);font-family:var(--f-body);margin:0;overflow:hidden;
+  padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+.viewport{position:fixed;inset:0;display:grid;place-items:center}
+.stage{width:1280px;height:720px;position:relative;transform-origin:center;flex:none}
+.slide{position:absolute;inset:0;background:var(--paper);padding:56px 72px 64px;box-sizing:border-box;
+  display:flex;flex-direction:column;gap:24px;overflow:hidden}
+.slide h2{font-family:var(--f-display);font-weight:800;font-size:44px;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.slide h3{font-family:var(--f-display);font-weight:700;font-size:22px;margin:0 0 8px}
+.slide p,.slide li,.slide td,.slide dd{font-size:21px;line-height:1.45}
+.eyebrow{font-family:var(--f-mono);font-size:16px!important;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+.cover{display:flex;flex-direction:column;justify-content:center;height:100%;gap:22px;
+  background:linear-gradient(90deg,transparent 0 0),var(--paper)}
+.cover h1{font-family:var(--f-display);font-weight:800;font-size:84px;line-height:1.02;letter-spacing:-.02em;margin:0}
+.cover .lede{max-width:46ch;color:var(--muted);font-size:24px;margin:0}
+.cover .names{font-weight:600;margin:12px 0 0}
+.cover::after{content:"";position:absolute;right:72px;top:56px;bottom:64px;width:10px;
+  background:linear-gradient(var(--lsp1) 0 50%,var(--lsp2) 50% 100%);border-radius:2px}
+.end{align-items:flex-start}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:start;min-height:0}
+.cols.two{grid-template-columns:1fr 1fr}
+.cols.three{grid-template-columns:repeat(3,1fr);gap:28px}
+.cols>*{min-width:0}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:56px 1fr;align-items:baseline;border-bottom:1px solid var(--rule);padding-bottom:10px}
+.steps b{font-family:var(--f-mono);font-weight:500;color:var(--ler)}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:12px 20px;margin:0;background:var(--panel);padding:24px 28px;border-radius:6px}
+.facts dt{font-family:var(--f-mono);font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);align-self:center}
+.facts dd{margin:0;font-weight:600}
+.card{background:var(--panel);border-radius:6px;padding:22px 24px}
+.card p{margin:0 0 12px}
+pre{font-family:var(--f-mono);font-size:16px;line-height:1.5;background:var(--ink);color:#e6edf2;
+  padding:18px 20px;border-radius:6px;margin:0;overflow:hidden;white-space:pre}
+.note{border-left:4px solid var(--ler);padding:4px 0 4px 18px;margin:0;color:var(--ink)}
+.cols .note{margin-top:18px}
+.points,.flow{margin:0;padding-left:22px;display:grid;gap:12px}
+.flow{list-style:none;padding:0}
+.flow li{border-bottom:1px solid var(--rule);padding-bottom:10px}
+.flow b{display:inline-block;min-width:118px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-family:var(--f-mono);font-weight:500;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:8px 12px;border-bottom:2px solid var(--ink)}
+td{padding:12px;border-bottom:1px solid var(--rule)}
+.metrics td:not(:first-child),.metrics th:not(:first-child){text-align:right}
+.metrics.wide td:not(:first-child){text-align:left}.metrics.wide th:not(:first-child){text-align:left}
+.metrics.wide td:last-child{font-weight:600;white-space:nowrap}
+.k{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-1px;margin:0 6px 0 0}
+.k.ler{background:var(--ler)}.k.lsr{background:var(--lsr)}.k.ce{background:var(--ce)}.k.host{background:var(--host)}
+.k.l1{background:var(--lsp1)}.k.l2{background:var(--lsp2)}
+.legend{margin:0;font-size:17px!important;color:var(--muted);display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
+.legend .sep{width:1px;height:18px;background:var(--rule)}
+.topo-wrap{flex:1;min-height:0;display:flex;justify-content:center}
+.topo{height:100%;width:auto;max-width:100%}
+.topo .ln{stroke:#9fb0bc;stroke-width:1.6}
+.topo .hl{fill:none;stroke-width:14;stroke-linejoin:round;stroke-linecap:round;opacity:.35}
+.topo .hl1{stroke:var(--lsp1)}.topo .hl2{stroke:var(--lsp2)}
+.topo .nd rect{stroke:none}.topo .nd text{font-family:var(--f-mono);font-size:14px;fill:#fff;text-anchor:middle;font-weight:500}
+.topo .ler rect{fill:var(--ler)}.topo .lsr rect{fill:var(--lsr)}.topo .ce rect{fill:var(--ce)}.topo .host rect{fill:var(--host)}
+.bars{display:grid;gap:18px}
+.bar-row{display:grid;gap:6px}
+.bl{font-family:var(--f-mono);font-size:15px;color:var(--muted)}
+.bar{display:flex;height:44px;border-radius:4px;overflow:hidden}
+.bar i{font-style:normal;color:#fff;font-weight:600;font-size:18px;display:flex;align-items:center;padding:0 12px;font-variant-numeric:tabular-nums}
+.bar .b1{background:var(--lsp1)}.bar .b2{background:var(--lsp2);justify-content:flex-end}
+.axis{font-size:16px!important;color:var(--muted);margin:0}
+.sf{position:absolute;left:72px;right:72px;bottom:22px;display:flex;justify-content:space-between;
+  font-family:var(--f-mono);font-size:14px;color:var(--muted)}
+.slide[hidden]{display:none}
+.notes{display:none}
+body.show-notes .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;
+  background:#fffbe9;color:#1d1a10;border-top:3px solid var(--host);padding:14px max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  font:16px/1.45 var(--f-body);z-index:20}
+body.show-notes .notes ul{margin:6px 0 0;padding-left:20px}
+.nav{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));display:flex;gap:6px;z-index:30;opacity:.25;transition:opacity .2s}
+.nav:hover,.nav:focus-within{opacity:1}
+.nav button{font:500 13px var(--f-mono);background:#fff;color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:6px 10px;cursor:pointer}
+.nav button:focus-visible{outline:2px solid var(--ler);outline-offset:2px}
+.progress{position:fixed;left:0;bottom:0;height:3px;background:var(--ler);z-index:25;transition:width .25s}
+@media (prefers-reduced-motion:reduce){.progress,.nav{transition:none}}
+</style>
+
+<div class="viewport"><div class="stage" id="stage">
+<section class="slide" data-i="1" aria-label="Diapositivo 1: Abertura">
+
+<div class="cover">
+  <p class="eyebrow">Redes Fixas e Móveis · TP2 · Grupo 2</p>
+  <h1>Engenharia de tráfego<br>com MPLS-TE</h1>
+  <p class="lede">Dois LSP explícitos entre o LERE e o LERW, balanceamento, DiffServ-TE e recuperação de falhas, num domínio MPLS emulado no EVE-NG.</p>
+  <p class="names">José Novais · João Neiva · Afonso Quartas</p>
+</div>
+<footer class="sf"><span>José Novais</span><span>1 / 11</span></footer>
+<aside class="notes"><b>José Novais · 0:30</b><ul><li>Bom dia. Somos o grupo 2: o José, o João e o Afonso.</li><li>Vamos apresentar o TP2: engenharia de tráfego com MPLS-TE num domínio emulado no EVE-NG.</li><li>Eu falo do ambiente e da base de encaminhamento, o João dos LSP e do balanceamento, e o Afonso da diferenciação de tráfego e da resiliência.</li></ul></aside>
+</section>
+<section class="slide" data-i="2" aria-label="Diapositivo 2: Objetivo e ambiente" hidden>
+
+<h2>O que fizemos</h2>
+<div class="cols">
+  <ol class="steps">
+    <li><b>1–2</b> Base: rotas estáticas com LDP, depois OSPF-TE</li>
+    <li><b>3</b> Dois LSP explícitos e disjuntos com RSVP-TE</li>
+    <li><b>4</b> Balanceamento 50/50 e 60/40 entre os LSP</li>
+    <li><b>5</b> Diferenciação de tráfego (DiffServ-TE)</li>
+    <li><b>6</b> Verificação de caminhos, etiquetas e métricas</li>
+    <li><b>7</b> Falhas: reencaminhamento e Fast Reroute</li>
+  </ol>
+  <dl class="facts">
+    <dt>Emulador</dt><dd>EVE-NG 6.2.0-4</dd>
+    <dt>Routers</dt><dd>13 × Cisco IOSv 15.6</dd>
+    <dt>Domínio MPLS</dt><dd>4 LER + 5 LSR</dd>
+    <dt>Clientes</dt><dd>4 routers + 4 hosts</dd>
+    <dt>Medição</dt><dd>ping, IP SLA, iPerf3</dd>
+  </dl>
+</div>
+<footer class="sf"><span>José Novais</span><span>2 / 11</span></footer>
+<aside class="notes"><b>José Novais · 1:00</b><ul><li>O enunciado tem sete pontos; agrupámo-los nestes seis blocos.</li><li>Primeiro montámos a base de encaminhamento: primeiro estática com LDP, depois dinâmica com OSPF e extensões de engenharia de tráfego.</li><li>Sobre essa base criámos dois túneis RSVP-TE com caminho explícito e usámo-los para balanceamento, diferenciação de tráfego e recuperação de falhas.</li><li>Tudo corre no EVE-NG, com 13 routers Cisco IOSv. Para medir usámos ping, IP SLA e, no ponto 5, iPerf3.</li></ul></aside>
+</section>
+<section class="slide" data-i="3" aria-label="Diapositivo 3: Topologia" hidden>
+
+<h2>Topologia</h2>
+<div class="topo-wrap"><svg class="topo" viewBox="0 0 1000 540" role="img" aria-label="Topologia com os dois LSP">
+<polyline class="hl hl1" points="216,274 354,208 630,208 768,274"/>
+<polyline class="hl hl2" points="216,274 354,341 492,274 630,341 768,274"/>
+<line class="ln" x1="60" y1="370" x2="60" y2="274"/>
+<line class="ln" x1="60" y1="274" x2="216" y2="274"/>
+<line class="ln" x1="768" y1="274" x2="925" y2="274"/>
+<line class="ln" x1="925" y1="274" x2="925" y2="370"/>
+<line class="ln" x1="492" y1="141" x2="492" y2="37"/>
+<line class="ln" x1="492" y1="407" x2="492" y2="511"/>
+<line class="ln" x1="216" y1="274" x2="354" y2="208"/>
+<line class="ln" x1="216" y1="274" x2="354" y2="341"/>
+<line class="ln" x1="492" y1="141" x2="354" y2="208"/>
+<line class="ln" x1="492" y1="141" x2="630" y2="208"/>
+<line class="ln" x1="768" y1="274" x2="630" y2="208"/>
+<line class="ln" x1="768" y1="274" x2="630" y2="341"/>
+<line class="ln" x1="492" y1="407" x2="354" y2="341"/>
+<line class="ln" x1="492" y1="407" x2="630" y2="341"/>
+<line class="ln" x1="354" y1="208" x2="630" y2="208"/>
+<line class="ln" x1="354" y1="341" x2="630" y2="341"/>
+<line class="ln" x1="354" y1="208" x2="354" y2="341"/>
+<line class="ln" x1="630" y1="208" x2="630" y2="341"/>
+<line class="ln" x1="354" y1="208" x2="492" y2="274"/>
+<line class="ln" x1="630" y1="208" x2="492" y2="274"/>
+<line class="ln" x1="354" y1="341" x2="492" y2="274"/>
+<line class="ln" x1="630" y1="341" x2="492" y2="274"/>
+<g class="nd host"><rect x="25" y="355" width="70" height="30" rx="4"/><text x="60" y="375">HostA</text></g>
+<g class="nd ce"><rect x="21" y="259" width="78" height="30" rx="4"/><text x="60" y="279">RouterA</text></g>
+<g class="nd ler"><rect x="177" y="259" width="78" height="30" rx="15"/><text x="216" y="279">LERE</text></g>
+<g class="nd lsr"><rect x="315" y="193" width="78" height="30" rx="15"/><text x="354" y="213">LSR1</text></g>
+<g class="nd lsr"><rect x="315" y="326" width="78" height="30" rx="15"/><text x="354" y="346">LSR3</text></g>
+<g class="nd lsr"><rect x="453" y="259" width="78" height="30" rx="15"/><text x="492" y="279">LSR8</text></g>
+<g class="nd ler"><rect x="453" y="126" width="78" height="30" rx="15"/><text x="492" y="146">LERN</text></g>
+<g class="nd ler"><rect x="453" y="392" width="78" height="30" rx="15"/><text x="492" y="412">LERS</text></g>
+<g class="nd lsr"><rect x="591" y="193" width="78" height="30" rx="15"/><text x="630" y="213">LSR6</text></g>
+<g class="nd lsr"><rect x="591" y="326" width="78" height="30" rx="15"/><text x="630" y="346">LSR4</text></g>
+<g class="nd ler"><rect x="729" y="259" width="78" height="30" rx="15"/><text x="768" y="279">LERW</text></g>
+<g class="nd ce"><rect x="886" y="259" width="78" height="30" rx="4"/><text x="925" y="279">RouterB</text></g>
+<g class="nd host"><rect x="890" y="355" width="70" height="30" rx="4"/><text x="925" y="375">HostB</text></g>
+<g class="nd ce"><rect x="453" y="22" width="78" height="30" rx="4"/><text x="492" y="42">RouterD</text></g>
+<g class="nd ce"><rect x="453" y="496" width="78" height="30" rx="4"/><text x="492" y="516">RouterC</text></g>
+</svg></div>
+<p class="legend"><span class="k ler"></span>LER <span class="k lsr"></span>LSR <span class="k ce"></span>router cliente <span class="k host"></span>host
+<span class="sep"></span><span class="k l1"></span>LSP1 (3 saltos) <span class="k l2"></span>LSP2 (4 saltos)</p>
+<footer class="sf"><span>José Novais</span><span>3 / 11</span></footer>
+<aside class="notes"><b>José Novais · 1:00</b><ul><li>Esta é a topologia. A azul estão os quatro LER, que são as fronteiras do domínio MPLS; a cinzento os cinco LSR do núcleo.</li><li>Fora do domínio estão os routers cliente e os hosts. O foco do trabalho é o tráfego do HostA, no Site A, para o HostB, no Site B.</li><li>Os enlaces são /30 do bloco 10.0.0.0/16 e cada LER e LSR tem uma loopback /32, que serve de identificador ao LDP e ao MPLS-TE.</li><li>Os dois caminhos realçados são os LSP de que o João vai falar: o vermelho por cima, com 3 saltos, e o verde por baixo, com 4.</li></ul></aside>
+</section>
+<section class="slide" data-i="4" aria-label="Diapositivo 4: Estático → OSPF-TE" hidden>
+
+<h2>Da base estática ao OSPF-TE</h2>
+<div class="cols two">
+  <section class="card">
+    <h3>Rotas estáticas + LDP</h3>
+    <p>Caminho mais curto LERE → LSR1 → LSR6 → LERW. O LDP distribui as etiquetas, mas sem IGP não há PHP no LERW.</p>
+    <pre>mpls ip
+mpls ldp router-id Loopback0 force</pre>
+  </section>
+  <section class="card">
+    <h3>OSPF área 0 com extensões TE</h3>
+    <p>O OSPF anuncia a banda disponível por enlace; o RSVP reserva até 500 Mbit/s por interface.</p>
+    <pre>router ospf 1
+ mpls traffic-eng router-id Loopback0
+ mpls traffic-eng area 0
+interface Gi0/1
+ mpls traffic-eng tunnels
+ ip rsvp bandwidth 500000</pre>
+  </section>
+</div>
+<footer class="sf"><span>José Novais</span><span>4 / 11</span></footer>
+<aside class="notes"><b>José Novais · 1:00</b><ul><li>Começámos com rotas estáticas pelo caminho com menos saltos e LDP para distribuir as etiquetas.</li><li>Funciona, mas tem uma limitação: sem IGP, o penúltimo salto não aplica PHP para o LERW.</li><li>Depois passámos para OSPF na área 0 com as extensões de engenharia de tráfego: cada router anuncia a banda reservável de cada enlace, e é isso que permite ao LERE calcular e sinalizar túneis com RSVP.</li><li>Passo a palavra ao João.</li></ul></aside>
+</section>
+<section class="slide" data-i="5" aria-label="Diapositivo 5: LSP explícitos" hidden>
+
+<h2>Dois LSP explícitos e disjuntos</h2>
+<table class="paths">
+  <thead><tr><th>Túnel</th><th>Caminho estrito</th><th>Saltos</th><th>Reserva</th></tr></thead>
+  <tbody>
+    <tr><td><span class="k l1"></span>Tunnel0 · LSP1</td><td>LERE → LSR1 → LSR6 → LERW</td><td>3</td><td>10 Mbit/s</td></tr>
+    <tr><td><span class="k l2"></span>Tunnel1 · LSP2</td><td>LERE → LSR3 → LSR8 → LSR4 → LERW</td><td>4</td><td>10 Mbit/s</td></tr>
+  </tbody>
+</table>
+<div class="cols two">
+  <pre>ip explicit-path name LSP2-BAIXO enable
+ next-address 10.0.12.2
+ next-address 10.0.25.2
+ next-address 10.0.26.1
+ next-address 10.0.16.1</pre>
+  <ul class="points">
+    <li>Record-route confirma o caminho real de cada túnel.</li>
+    <li>Sem enlaces nem LSR em comum entre os dois LSP.</li>
+    <li><i>autoroute announce</i> põe os túneis na tabela de rotas do LERE.</li>
+  </ul>
+</div>
+<footer class="sf"><span>João Neiva</span><span>5 / 11</span></footer>
+<aside class="notes"><b>João Neiva · 1:15</b><ul><li>No ponto 3 criámos dois túneis RSVP-TE no LERE, ambos com destino ao LERW.</li><li>O Tunnel0 segue por cima, LSR1 e LSR6, em 3 saltos. O Tunnel1 segue por baixo, LSR3, LSR8 e LSR4, em 4 saltos. Os dois não partilham nenhum enlace nem nenhum LSR.</li><li>Os caminhos são explícitos e estritos: indicamos cada próximo salto, como se vê no exemplo do LSP2. Cada túnel reserva 10 Mbit/s.</li><li>Confirmámos o caminho com o record-route e com traceroute MPLS. Tivemos um problema: o LSR8 enviava uma etiqueta que o LSR4 não esperava; resolvemos voltando a sinalizar o túnel.</li></ul></aside>
+</section>
+<section class="slide" data-i="6" aria-label="Diapositivo 6: Balanceamento" hidden>
+
+<h2>Balanceamento entre os LSP</h2>
+<div class="cols two">
+  <div class="bars" role="img" aria-label="Repartição medida: 50/50 deu 44/56; 60/40 deu 50/50 com 16 fluxos e 59,3/40,7 com 64 fluxos">
+    <div class="bar-row"><span class="bl">50/50 · 16 fluxos</span><div class="bar"><i class="b1" style="width:44%">44%</i><i class="b2" style="width:56%">56%</i></div></div>
+    <div class="bar-row"><span class="bl">60/40 · 16 fluxos</span><div class="bar"><i class="b1" style="width:50%">50%</i><i class="b2" style="width:50%">50%</i></div></div>
+    <div class="bar-row"><span class="bl">60/40 · 64 fluxos</span><div class="bar"><i class="b1" style="width:59.3%">59,3%</i><i class="b2" style="width:40.7%">40,7%</i></div></div>
+    <p class="axis"><span class="k l1"></span>LSP1 <span class="k l2"></span>LSP2 · pacotes medidos no LERE</p>
+  </div>
+  <div>
+    <pre>interface Tunnel0
+ tunnel mpls traffic-eng load-share 3
+interface Tunnel1
+ tunnel mpls traffic-eng load-share 2</pre>
+    <p class="note">O CEF reparte <b>por fluxo</b>, não por pacote. Com poucos fluxos a proporção desvia-se; com 64 fluxos aproxima-se dos 60/40.</p>
+  </div>
+</div>
+<footer class="sf"><span>João Neiva</span><span>6 / 11</span></footer>
+<aside class="notes"><b>João Neiva · 1:30</b><ul><li>No ponto 4 pusemos os dois túneis a partilhar o tráfego para o Site B.</li><li>Com os dois túneis anunciados com o mesmo peso temos 50/50; com load-share 3 e 2 temos 60/40.</li><li>O CEF não divide pacotes um a um: atribui cada fluxo a um túnel, através de um hash dos endereços. Por isso, com 16 fluxos tivemos 44/56 no 50/50 e, por coincidência dos hashes, 50/50 no 60/40.</li><li>Com 64 fluxos, o 60/40 deu 59,3/40,7, o que mostra que os pesos estão bem aplicados e que o desvio diminui com mais fluxos.</li><li>Uma nota prática: o load-share só teve efeito depois de limpar a rota no LERE.</li></ul></aside>
+</section>
+<section class="slide" data-i="7" aria-label="Diapositivo 7: Verificação" hidden>
+
+<h2>Verificação de caminhos e métricas</h2>
+<div class="cols two">
+  <pre>RouterA#traceroute 192.168.20.10 source Lo1
+ 1 10.0.1.2
+ 2 10.0.12.2 [MPLS: Label 38 Exp 0]
+ 3 10.0.25.2 [MPLS: Label 16 Exp 0]
+ 4 10.0.26.1 [MPLS: Label 38 Exp 0]
+ 5 10.0.16.1
+ 6 10.0.2.1
+ 7 192.168.20.10</pre>
+  <table class="metrics">
+    <thead><tr><th></th><th>LSP1</th><th>LSP2</th></tr></thead>
+    <tbody>
+      <tr><td>RTT médio (ping)</td><td>6 ms</td><td>7 ms</td></tr>
+      <tr><td>Perdas (1000 pacotes)</td><td>0</td><td>0</td></tr>
+      <tr><td>Jitter real sem carga</td><td colspan="2">0–4 ms</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="note">O último LSR retira a etiqueta (PHP) e o LERW recebe IP. Os picos de jitter de ~1000 ms vêm do relógio dos IOSv emulados, não da rede.</p>
+<footer class="sf"><span>João Neiva</span><span>7 / 11</span></footer>
+<aside class="notes"><b>João Neiva · 1:00</b><ul><li>No ponto 6 verificámos o percurso salto a salto. Aqui está o traceroute pelo LSP2: vê-se a etiqueta a mudar em cada LSR e, no LSR4, o PHP, ou seja, o LERW já recebe o pacote sem etiqueta.</li><li>Confirmámos também nas tabelas de comutação: o LSR8 só aparece no LSP2.</li><li>Nas métricas, nenhum dos caminhos perdeu pacotes. O LSP2 tem mais 1 ms de RTT médio, coerente com o salto extra, embora no limite da resolução.</li><li>Os máximos de jitter perto de 1000 ms são um artefacto do relógio dos routers emulados. Passo ao Afonso.</li></ul></aside>
+</section>
+<section class="slide" data-i="8" aria-label="Diapositivo 8: DiffServ-TE" hidden>
+
+<h2>Diferenciação de tráfego (DiffServ-TE)</h2>
+<div class="cols two">
+  <ul class="flow">
+    <li><b>Dados</b> TCP 5201 → DSCP AF21 → <span class="k l1"></span>Tunnel0</li>
+    <li><b>Tempo real</b> UDP 5202 → DSCP EF → <span class="k l2"></span>Tunnel1</li>
+    <li>Marcação e PBR à entrada do LERE; EXP copiado da precedência IP.</li>
+    <li>Tunnel1 reserva 10 Mbit/s num <i>sub-pool</i> de 100 Mbit/s.</li>
+  </ul>
+  <table class="metrics">
+    <thead><tr><th>Ensaio (iPerf3)</th><th>Perdas UDP</th></tr></thead>
+    <tbody>
+      <tr><td>Cada classe isolada, até 1 Mbit/s</td><td>0 %</td></tr>
+      <tr><td>Simultâneo, com PBR</td><td>23 %</td></tr>
+      <tr><td>Simultâneo, sem PBR</td><td>22 %</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="note">O estrangulamento está no troço comum (até ao LERE e depois do LERW). Separar caminhos não chega: a classe EF precisa de uma fila prioritária.</p>
+<footer class="sf"><span>Afonso Quartas</span><span>8 / 11</span></footer>
+<aside class="notes"><b>Afonso Quartas · 1:30</b><ul><li>No ponto 5 diferenciámos duas classes. Os dados, TCP na porta 5201, são marcados AF21 e vão pelo Tunnel0. O tempo real, UDP na porta 5202, é marcado EF e vai pelo Tunnel1.</li><li>O Tunnel1 reserva a sua banda num sub-pool próprio, a implementação da Cisco do DiffServ-TE.</li><li>Este ponto foi feito numa segunda instância da topologia, com hosts Alpine, porque os nossos hosts não tinham internet para instalar o iPerf3. A lógica e os endereços IP são os mesmos.</li><li>Com cada classe isolada não houve perdas. Com as duas ao mesmo tempo, o UDP perdeu cerca de 22 a 23 por cento, com ou sem PBR.</li><li>A conclusão é que o congestionamento está no troço que os dois túneis partilham, e aí separar caminhos não ajuda. Para proteger o EF seria preciso uma fila prioritária, LLQ, nesses pontos.</li></ul></aside>
+</section>
+<section class="slide" data-i="9" aria-label="Diapositivo 9: Resiliência" hidden>
+
+<h2>Falha do enlace LSR1–LSR6</h2>
+<table class="metrics wide">
+  <thead><tr><th>Ensaio</th><th>Mecanismo</th><th>Interrupção A → B</th></tr></thead>
+  <tbody>
+    <tr><td>Sem FRR</td><td>LERE sinaliza o caminho de backup (path-option 2)</td><td>≈ 200 ms (20 pacotes)</td></tr>
+    <tr><td>Regresso ao primário</td><td>Reotimização com <i>make-before-break</i></td><td>0</td></tr>
+    <tr><td>Com FRR</td><td>LSR1 desvia pelo Tunnel100 via LSR8</td><td>0</td></tr>
+  </tbody>
+</table>
+<p class="note">No sentido de volta, que segue pelo OSPF e não pelo túnel, um dos fluxos perdeu 6–7 s até o IGP reconvergir. Os túneis MPLS-TE são unidirecionais.</p>
+<footer class="sf"><span>Afonso Quartas</span><span>9 / 11</span></footer>
+<aside class="notes"><b>Afonso Quartas · 1:30</b><ul><li>No ponto 7 simulámos a falha do enlace LSR1–LSR6 com tráfego contínuo, a 10 ms por pacote.</li><li>Sem proteção local, o LERE é notificado e sinaliza o túnel pelo caminho de backup. Perdemos 20 pacotes, cerca de 200 ms.</li><li>Quando o enlace volta, o túnel não regressa sozinho: só na reotimização periódica, ou à mão. Quando forçámos, não houve perdas, porque o IOS faz make-before-break.</li><li>Com Fast Reroute, o LSR1 tem um túnel de desvio pelo LSR8 e troca o tráfego localmente. No sentido protegido, zero perdas.</li><li>Mas a volta não usa o túnel; segue pelo OSPF, e um dos fluxos perdeu 6 a 7 segundos até o OSPF reconvergir. Para proteger os dois sentidos seriam precisos túneis também do LERW para o LERE.</li></ul></aside>
+</section>
+<section class="slide" data-i="10" aria-label="Diapositivo 10: Conclusões" hidden>
+
+<h2>Conclusões</h2>
+<div class="cols three">
+  <section class="card"><h3>Resultados</h3><p>Caminhos explícitos e disjuntos, balanceamento 60/40 verificado com 64 fluxos, recuperação sem perdas com FRR no sentido protegido.</p></section>
+  <section class="card"><h3>Lições</h3><p>O balanceamento é por fluxo. A engenharia de tráfego e o DiffServ completam-se. Túneis unidirecionais deixam a volta exposta.</p></section>
+  <section class="card"><h3>Trabalho futuro</h3><p>Túneis LERW → LERE com FRR, fila prioritária para EF no troço partilhado e convergência mais rápida do IGP.</p></section>
+</div>
+<p class="note">Dificuldades: interfaces em <i>shutdown</i> após reinício, etiqueta inconsistente no LSP2, sem internet nos hosts para o iPerf3.</p>
+<footer class="sf"><span>Afonso Quartas</span><span>10 / 11</span></footer>
+<aside class="notes"><b>Afonso Quartas · 1:00</b><ul><li>Para fechar: conseguimos caminhos explícitos e disjuntos, balanceamento com pesos verificado e recuperação sem perdas com FRR no sentido protegido.</li><li>Três lições: o balanceamento é por fluxo e só se aproxima dos pesos com muitos fluxos; a engenharia de tráfego e o DiffServ completam-se e um não substitui o outro; e túneis unidirecionais deixam a volta sem proteção.</li><li>As principais dificuldades foram práticas: interfaces em shutdown depois de reiniciar o EVE-NG, a etiqueta inconsistente no LSP2 e a falta de internet nos hosts.</li><li>Como trabalho futuro: túneis no sentido inverso com FRR, fila prioritária para EF e convergência mais rápida do OSPF.</li></ul></aside>
+</section>
+<section class="slide" data-i="11" aria-label="Diapositivo 11: Perguntas" hidden>
+
+<div class="cover end">
+  <h1>Perguntas?</h1>
+  <p class="names">José Novais · João Neiva · Afonso Quartas</p>
+</div>
+<footer class="sf"><span>Afonso Quartas</span><span>11 / 11</span></footer>
+<aside class="notes"><b>Afonso Quartas · 0:15</b><ul><li>Obrigado. Estamos disponíveis para perguntas.</li></ul></aside>
+</section>
+</div></div>
+<div class="progress" id="progress"></div>
+<div class="nav">
+  <button id="prev" type="button" aria-label="Anterior">←</button>
+  <button id="next" type="button" aria-label="Seguinte">→</button>
+  <button id="notesBtn" type="button">Notas (N)</button>
+  <button id="fsBtn" type="button">Ecrã inteiro (F)</button>
+</div>
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var stage=document.getElementById('stage'), bar=document.getElementById('progress'), i=0;
+  function fit(){
+    var notes=document.body.classList.contains('show-notes')?0.66:1;
+    var s=Math.min(window.innerWidth/1280,(window.innerHeight*notes)/720);
+    stage.style.transform='scale('+s+')';
+    stage.parentNode.style.alignItems=notes<1?'start':'center';
+  }
+  function go(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(s,k){s.hidden=k!==i});
+    bar.style.width=((i+1)/slides.length*100)+'%';
+    if(location.hash!=='#s'+(i+1)) history.replaceState(null,'','#s'+(i+1));
+  }
+  function notes(){document.body.classList.toggle('show-notes');fit()}
+  function fs(){var d=document.documentElement;try{if(!document.fullscreenElement){d.requestFullscreen&&d.requestFullscreen().catch(function(){})}else{document.exitFullscreen()}}catch(e){}}
+  document.addEventListener('keydown',function(e){
+    if(['ArrowRight','PageDown',' ','Enter'].indexOf(e.key)>-1){e.preventDefault();go(i+1)}
+    else if(['ArrowLeft','PageUp','Backspace'].indexOf(e.key)>-1){e.preventDefault();go(i-1)}
+    else if(e.key==='Home')go(0); else if(e.key==='End')go(slides.length-1);
+    else if(e.key==='n'||e.key==='N')notes(); else if(e.key==='f'||e.key==='F')fs();
+  });
+  stage.addEventListener('click',function(e){var r=stage.getBoundingClientRect();go(e.clientX<r.left+r.width/3?i-1:i+1)});
+  var tx=null;
+  document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
+  document.addEventListener('touchend',function(e){if(tx===null)return;var d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>40)go(d<0?i+1:i-1);tx=null});
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.getElementById('notesBtn').onclick=notes;
+  document.getElementById('fsBtn').onclick=fs;
+  window.addEventListener('resize',fit);
+  var m=/^#s(\d+)$/.exec(location.hash); fit(); go(m?parseInt(m[1],10)-1:0);
+})();
+</script>

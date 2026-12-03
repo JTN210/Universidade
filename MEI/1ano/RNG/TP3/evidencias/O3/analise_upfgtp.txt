@@ -1,0 +1,6 @@
+# O3_i-upf_upfgtp.pcap: 10 pacotes
+      1.0.0.1 -> 10.60.0.2  icmp type 0: 5
+    10.60.0.2 -> 1.0.0.1    icmp type 8: 5
+# O3_psa-upf_upfgtp.pcap: 10 pacotes
+    10.60.0.2 -> 8.8.8.8    icmp type 8: 5
+      8.8.8.8 -> 10.60.0.2  icmp type 0: 5

@@ -1,0 +1,255 @@
+
+- Separadores abertos: LERE, LSR1, LSR6, LSR8, LSR4, LERW, RouterA, HostA
+- Em cada router:  terminal length 0
+- No HostA:        clear
+- Parar um ping/traceroute a meio: Ctrl+Shift+6
+- Os numeros das etiquetas podem ser diferentes dos que estao aqui
+  (sao atribuidos dinamicamente). O que interessa e a logica.
+
+
+==========================================================================
+ 0. ABERTURA (30 s, sem comandos)
+==========================================================================
+DIZER: "Temos um dominio MPLS com 4 LER e 5 LSR, todos Cisco IOSv.
+        O objetivo e levar o trafego do Site A (HostA, atras do RouterA
+        e do LERE) para o Site B (HostB, atras do LERW e do RouterB)
+        usando engenharia de trafego: dois caminhos explicitos,
+        balanceamento entre eles e protecao contra falhas."
+
+
+==========================================================================
+ 1. BASE: OSPF-TE + LDP (pontos 1 e 2)                         ~1,5 min
+==========================================================================
+LERE>> show ip ospf neighbor
+  VER:   10.255.0.11 (LSR1) e 10.255.0.13 (LSR3), ambos FULL.
+  DIZER: "Comecamos com rotas estaticas pelo caminho mais curto e LDP.
+          Depois passamos para OSPF na area 0, que e a base do MPLS-TE."
+
+LERE>> show mpls ldp neighbor
+  VER:   duas sessoes em "State: Oper", com o LSR1 e o LSR3.
+  DIZER: "O LDP distribui etiquetas para todas as rotas do IGP. E o
+          plano MPLS 'normal', usado por exemplo no trafego de volta."
+
+LERE>> show mpls traffic-eng topology brief
+  VER:   aparecem os varios nos (10.255.0.x) com os enlaces e a banda
+         reservavel (500000 kbps).
+  DIZER: "Com as extensoes TE, o OSPF anuncia a banda disponivel em cada
+          enlace. Esta e a base de dados que o LERE usa para calcular e
+          validar os caminhos dos tuneis."
+         (se o output for muito grande, Ctrl+Shift+6 e passar a frente)
+
+
+==========================================================================
+ 2. LSP EXPLICITOS (ponto 3)                                    ~2 min
+==========================================================================
+LERE>> show mpls traffic-eng tunnels brief
+  VER:   LSP1 (Tunnel0) e LSP2 (Tunnel1), ambos up/up, destino
+         10.255.0.3 (LERW). Saida Gi0/1 (para o LSR1) e Gi0/2 (para o
+         LSR3).
+  DIZER: "Criamos dois tuneis RSVP-TE no LERE, ambos para o LERW."
+
+LERE>> show running-config | section ip explicit-path
+  VER:   LSP1-CIMA:  10.0.11.2 -> 10.0.21.2 -> 10.0.15.1
+         LSP2-BAIXO: 10.0.12.2 -> 10.0.25.2 -> 10.0.26.1 -> 10.0.16.1
+  DIZER: "Os caminhos sao explicitos e estritos: indicamos cada salto.
+          LSP1 por cima, LSR1-LSR6, 3 saltos. LSP2 por baixo,
+          LSR3-LSR8-LSR4, 4 saltos. Nao partilham nenhum enlace."
+
+LERE>> show mpls traffic-eng tunnels tunnel 0 | include path option|Record|Bandwidth
+LERE>> show mpls traffic-eng tunnels tunnel 1 | include path option|Record|Bandwidth
+  VER:   "explicit path option 1 is active"; Bandwidth 10000 kbps;
+         Record Route com os enderecos do caminho real.
+  DIZER: "O Record Route confirma que o caminho sinalizado e o que
+          pedimos. Cada tunel reserva 10 Mbit/s."
+
+LSR8>> show ip rsvp reservation
+  VER:   so aparece a reserva do LSP2 (de 10.255.0.1 para 10.255.0.3),
+         10M.
+  DIZER: "No LSR8 so existe a reserva do LSP2, porque o LSP1 nao passa
+          por aqui. A reserva e feita salto a salto pelo RSVP."
+
+LERW>> show mpls traffic-eng tunnels brief
+  VER:   "0 heads, 0 midpoints, 2 tails".
+  DIZER: "O LERW e a cauda dos dois tuneis."
+
+
+==========================================================================
+ 3. BALANCEAMENTO 60/40 (ponto 4)                               ~2 min
+==========================================================================
+LERE>> show ip route 192.168.20.0
+  VER:   duas entradas: via Tunnel0 "traffic share count is 3" e via
+         Tunnel1 "traffic share count is 2".
+  DIZER: "Com autoroute announce os tuneis entram na tabela de rotas.
+          Com load-share 3 e 2 a reparticao e 60/40."
+
+LERE>> show running-config interface Tunnel0 | include load-share
+LERE>> show running-config interface Tunnel1 | include load-share
+
+LERE>> show ip cef exact-route 172.16.0.1 192.168.20.10
+LERE>> show ip cef exact-route 172.16.0.4 192.168.20.10
+  VER:   o primeiro sai por Tunnel0, o segundo por Tunnel1.
+  DIZER: "O CEF reparte por fluxo: faz um hash dos enderecos e cada
+          fluxo vai sempre pelo mesmo tunel, para nao haver reordenacao.
+          Por isso, com poucos fluxos a reparticao desvia-se: com 16
+          fluxos medimos 50/50, com 64 fluxos 59,3/40,7."
+
+(EXTRA)
+LERE>> show ip cef 192.168.20.0 internal
+  VER:   a tabela de hash buckets, com mais buckets para o Tunnel0 do
+         que para o Tunnel1 (proporcao 3:2).
+
+
+==========================================================================
+ 4. CAMINHOS E ETIQUETAS (ponto 6)                              ~2 min
+==========================================================================
+RouterA>> traceroute 192.168.20.10 source 172.16.0.1
+RouterA>> traceroute 192.168.20.10 source 172.16.0.4
+  VER:   o primeiro passa por 10.0.11.2 (LSR1) e 10.0.21.2 (LSR6);
+         o segundo por 10.0.12.2 (LSR3), 10.0.25.2 (LSR8),
+         10.0.26.1 (LSR4). Em cada salto MPLS aparece
+         "[MPLS: Label X Exp 0]".
+  DIZER: "Com origens diferentes, cada fluxo segue o seu tunel. Vemos a
+          etiqueta a mudar em cada LSR. O ultimo LSR ja nao mostra
+          etiqueta: e o PHP, o penultimo salto retira-a e o LERW
+          recebe IP."
+
+LSR1>> show mpls forwarding-table
+  VER:   uma entrada com "Local Label" (ex. 41) e "Outgoing Label"
+         (ex. 16) para Gi0/2, associada ao tunel do LERE
+         (10.255.0.1 0 [...]).
+  DIZER: "O LSR1 so troca a etiqueta: recebe 41 e envia 16 para o LSR6."
+
+LSR6>> show mpls forwarding-table
+  VER:   a entrada do tunel com Outgoing Label "Pop Label" para o LERW.
+  DIZER: "O LSR6 e o penultimo salto do LSP1 e faz o pop."
+
+(EXTRA) LSR4>> show mpls forwarding-table   (mesmo raciocinio no LSP2)
+
+RouterA>> ping 192.168.20.10 source 172.16.0.1 repeat 100
+HostA>>   ping -c 5 192.168.20.10
+  VER:   100 % de sucesso, RTT ~7 ms.
+  DIZER: "Medimos com ping e IP SLA: 0 perdas nos dois LSP, RTT medio
+          de 6 ms no LSP1 e 7 ms no LSP2, por causa do salto extra."
+
+
+==========================================================================
+ 5. FALHA COM FAST REROUTE (ponto 7)                            ~3 min
+==========================================================================
+LSR1>> show mpls traffic-eng fast-reroute database
+  VER:   o LSP do LERE (10.255.0.1 0 [...]) com
+         Out Gi0/2:16, FRR Tu100:16, Status "ready".
+  DIZER: "O LERE pede protecao no Tunnel0. O LSR1 tem um tunel de desvio,
+          o Tunnel100, para o LSR6 pelo LSR8, que protege o enlace
+          LSR1-LSR6. Repare que mantem a etiqueta 16: o LSR6 nem se
+          apercebe do desvio."
+
+LSR1>> show running-config interface Tunnel100
+  VER:   destino 10.255.0.16 (LSR6), caminho explicito BYPASS-LSR8.
+
+--- iniciar trafego ---
+RouterA>> ping 192.168.20.10 source 172.16.0.1 repeat 1000 timeout 1
+
+--- enquanto o ping corre, simular a falha ---
+LSR1>> configure terminal
+LSR1>> interface GigabitEthernet0/2
+LSR1>> shutdown
+LSR1>> end
+LSR1>> show mpls traffic-eng fast-reroute database
+  VER:   Status passou a "active".
+  DIZER: "O LSR1 detetou a falha e desviou localmente o trafego pelo
+          Tunnel100, em poucos milissegundos, sem esperar pelo LERE."
+
+  VER no ping: quase so "!". Se aparecerem alguns "." :
+  DIZER: "Os tuneis MPLS-TE sao unidirecionais. A ida esta protegida
+          pelo FRR, mas a resposta volta pelo OSPF com LDP, que nao tem
+          FRR. Se o fluxo de volta usava aquele enlace, perde pacotes
+          ate o OSPF reconvergir. Nos ensaios: ida 0 perdas, volta ate
+          6-7 s num dos fluxos."
+
+LERE>> show mpls traffic-eng tunnels tunnel 0 | include path option|State
+  VER:   passado pouco tempo, "path option 2 is active".
+  DIZER: "Depois do FRR, o LERE e avisado e muda o tunel para o caminho
+          de backup (path-option 2), sem perdas, por make-before-break.
+          O FRR e uma protecao temporaria."
+
+  DIZER (comparacao): "Sem FRR, so com o reencaminhamento pelo LERE,
+          medimos cerca de 200 ms de interrupcao (20 pacotes a 10 ms)."
+
+
+==========================================================================
+ 6. REPOR E MOSTRAR O REGRESSO (NAO ESQUECER)                     ~1 min
+==========================================================================
+LSR1>> configure terminal
+LSR1>> interface GigabitEthernet0/2
+LSR1>> no shutdown
+LSR1>> end
+
+LERE>> show mpls traffic-eng tunnels tunnel 0 | include State
+  VER:   continua "path option 2 is active".
+  DIZER: "O tunel nao volta sozinho ao caminho principal. So volta na
+          reotimizacao periodica, a cada 3600 s, para nao oscilar se o
+          enlace for instavel. Podemos forca-la:"
+
+LERE>> mpls traffic-eng reoptimize
+LERE>> show mpls traffic-eng tunnels tunnel 0 | include State
+  VER:   "path option 1 is active".
+  DIZER: "Voltou ao LSP1 sem perdas, por make-before-break: o novo LSP
+          e criado antes de o antigo ser removido."
+
+LSR1>> show mpls traffic-eng fast-reroute database
+  VER:   de novo "ready".
+
+NAO fazer "write memory" enquanto a Gi0/2 do LSR1 estiver em shutdown.
+
+
+==========================================================================
+ 7. FECHO (30 s)
+==========================================================================
+DIZER: "Em resumo: dois LSP explicitos e disjuntos, balanceamento 60/40
+        por fluxo, e recuperacao sem perdas no sentido protegido com FRR.
+        A principal limitacao e que os tuneis sao unidirecionais; para
+        proteger a volta seriam precisos tuneis do LERW para o LERE."
+
+
+##########################################################################
+#  SE ELE PERGUNTAR PELO PONTO 5 (DiffServ-TE)
+##########################################################################
+DIZER: "Foi feito noutra instancia da topologia, com a mesma estrutura e
+        os mesmos IP, porque os nossos hosts nao tinham internet para
+        instalar o iPerf3. No LERE, o trafego TCP 5201 e marcado AF21 e
+        vai por PBR para o Tunnel0; o UDP 5202 e marcado EF e vai para o
+        Tunnel1, que reserva 10 Mbit/s num sub-pool de 100 Mbit/s.
+        Com cada classe isolada: 0 perdas. Com as duas em simultaneo, o
+        UDP perdeu 22-23 % com ou sem PBR, porque o estrangulamento esta
+        no troco comum antes do LERE e depois do LERW. Para proteger o EF
+        ai seria precisa uma fila prioritaria (LLQ)."
+
+
+##########################################################################
+#  PERGUNTAS PROVAVEIS
+##########################################################################
+- Porque nao balanceamento por pacote?
+  -> Reordena pacotes do mesmo fluxo e prejudica o TCP.
+- O que e o PHP e para que serve?
+  -> O penultimo salto retira a etiqueta (implicit-null), para o LER de
+     saida fazer so uma pesquisa IP em vez de duas.
+- Diferenca entre LDP e RSVP-TE?
+  -> O LDP segue o caminho do IGP e nao reserva banda; o RSVP-TE
+     sinaliza um caminho escolhido por nos e reserva banda.
+- O que e o autoroute announce?
+  -> Faz o IGP usar o tunel como se fosse uma ligacao direta ao LERW,
+     para o trafego entrar no tunel sem rotas estaticas.
+- Porque e que o jitter maximo era ~1000 ms?
+  -> Artefacto do relogio dos IOSv emulados; nenhum RTT passou de 13 ms.
+
+
+##########################################################################
+#  SE ALGO FALHAR
+##########################################################################
+- Tunel down           -> LERE: interface TunnelX / shutdown / no shutdown
+- Interface admin down -> no shutdown nessa interface
+- Ping do HostA falha  -> ifconfig eth0 (ver se o host ainda tem IP)
+- "source 172.16.0.4" da erro -> show ip interface brief no RouterA e
+  usar outro endereco de loopback (fazer exact-route no LERE para ver
+  por que tunel vai)
+##########################################################################

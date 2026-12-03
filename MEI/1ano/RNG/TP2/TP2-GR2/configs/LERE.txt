@@ -1,0 +1,242 @@
+
+Building configuration...
+
+Current configuration : 5637 bytes
+!
+! Last configuration change at 00:32:42 UTC Fri Nov 13 2026
+!
+version 15.6
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname LERE
+!
+boot-start-marker
+boot-end-marker
+!
+!
+!
+no aaa new-model
+ethernet lmi ce
+!
+!
+!
+mmi polling-interval 60
+no mmi auto-configure
+no mmi pvc
+mmi snmp-timeout 180
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+no ip domain lookup
+ip cef
+no ipv6 cef
+!
+multilink bundle-name authenticated
+mpls traffic-eng tunnels
+!
+!
+!
+!
+!
+redundancy
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Loopback0
+ description Router-ID (LDP / futuro MPLS-TE)
+ ip address 10.255.0.1 255.255.255.255
+!
+interface Tunnel0
+ description LSP1 LERE-LSR1-LSR6-LERW (3 saltos)
+ ip unnumbered Loopback0
+ tunnel mode mpls traffic-eng
+ tunnel destination 10.255.0.3
+ tunnel mpls traffic-eng autoroute announce
+ tunnel mpls traffic-eng priority 1 1
+ tunnel mpls traffic-eng bandwidth 10000
+ tunnel mpls traffic-eng path-option 1 explicit name LSP1-CIMA
+ tunnel mpls traffic-eng path-option 2 explicit name LSP2-BAIXO
+ tunnel mpls traffic-eng record-route
+ tunnel mpls traffic-eng fast-reroute
+ tunnel mpls traffic-eng load-share 3
+ no routing dynamic
+!
+interface Tunnel1
+ description LSP2 LERE-LSR3-LSR8-LSR4-LERW (4 saltos)
+ ip unnumbered Loopback0
+ tunnel mode mpls traffic-eng
+ tunnel destination 10.255.0.3
+ tunnel mpls traffic-eng autoroute announce
+ tunnel mpls traffic-eng priority 1 1
+ tunnel mpls traffic-eng bandwidth 10000
+ tunnel mpls traffic-eng path-option 1 explicit name LSP2-BAIXO
+ tunnel mpls traffic-eng record-route
+ tunnel mpls traffic-eng load-share 2
+ no routing dynamic
+!
+interface GigabitEthernet0/0
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+ media-type rj45
+!
+interface GigabitEthernet0/1
+ description LSR1 Gi0/3
+ ip address 10.0.11.1 255.255.255.252
+ duplex auto
+ speed auto
+ media-type rj45
+ mpls ldp discovery transport-address interface
+ mpls traffic-eng tunnels
+ mpls ip
+ ip rsvp bandwidth 500000
+!
+interface GigabitEthernet0/2
+ description LSR3 Gi0/4
+ ip address 10.0.12.1 255.255.255.252
+ duplex auto
+ speed auto
+ media-type rj45
+ mpls ldp discovery transport-address interface
+ mpls traffic-eng tunnels
+ mpls ip
+ ip rsvp bandwidth 500000
+!
+interface GigabitEthernet0/3
+ description RouterA Gi0/1
+ ip address 10.0.1.2 255.255.255.252
+ duplex auto
+ speed auto
+ media-type rj45
+!
+interface GigabitEthernet0/4
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+ media-type rj45
+!
+interface GigabitEthernet0/5
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+ media-type rj45
+!
+interface GigabitEthernet0/6
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+ media-type rj45
+!
+interface GigabitEthernet0/7
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+ media-type rj45
+!
+router ospf 1
+ mpls traffic-eng router-id Loopback0
+ mpls traffic-eng area 0
+ router-id 10.255.0.1
+ redistribute static subnets route-map LAN-LOCAL
+ network 10.0.11.0 0.0.0.3 area 0
+ network 10.0.12.0 0.0.0.3 area 0
+ network 10.255.0.1 0.0.0.0 area 0
+!
+ip forward-protocol nd
+!
+!
+no ip http server
+no ip http secure-server
+ip route 172.16.0.0 255.255.255.0 10.0.1.1
+ip route 192.168.10.0 255.255.255.0 10.0.1.1
+!
+ip explicit-path name LSP1-CIMA enable
+ next-address 10.0.11.2
+ next-address 10.0.21.2
+ next-address 10.0.15.1
+!
+ip explicit-path name LSP2-BAIXO enable
+ next-address 10.0.12.2
+ next-address 10.0.25.2
+ next-address 10.0.26.1
+ next-address 10.0.16.1
+!
+!
+ip prefix-list LAN-LOCAL seq 5 permit 192.168.10.0/24
+ip prefix-list LAN-LOCAL seq 10 permit 172.16.0.0/24
+!
+route-map LAN-LOCAL permit 10
+ match ip address prefix-list LAN-LOCAL
+!
+!
+mpls ldp router-id Loopback0 force
+!
+control-plane
+!
+banner exec ^C
+**************************************************************************
+* IOSv is strictly limited to use for evaluation, demonstration and IOS  *
+* education. IOSv is provided as-is and is not supported by Cisco's      *
+* Technical Advisory Center. Any use or disclosure, in whole or in part, *
+* of the IOSv Software or Documentation to any third party for any       *
+* purposes is expressly prohibited except as otherwise authorized by     *
+* Cisco in writing.                                                      *
+**************************************************************************^C
+banner incoming ^C
+**************************************************************************
+* IOSv is strictly limited to use for evaluation, demonstration and IOS  *
+* education. IOSv is provided as-is and is not supported by Cisco's      *
+* Technical Advisory Center. Any use or disclosure, in whole or in part, *
+* of the IOSv Software or Documentation to any third party for any       *
+* purposes is expressly prohibited except as otherwise authorized by     *
+* Cisco in writing.                                                      *
+**************************************************************************^C
+banner login ^C
+**************************************************************************
+* IOSv is strictly limited to use for evaluation, demonstration and IOS  *
+* education. IOSv is provided as-is and is not supported by Cisco's      *
+* Technical Advisory Center. Any use or disclosure, in whole or in part, *
+* of the IOSv Software or Documentation to any third party for any       *
+* purposes is expressly prohibited except as otherwise authorized by     *
+* Cisco in writing.                                                      *
+**************************************************************************^C
+!
+line con 0
+ exec-timeout 0 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ login
+ length 0
+ transport input none
+!
+no scheduler allocate
+!
+end
