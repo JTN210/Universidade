@@ -1,0 +1,343 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{xltabular}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{pdflscape}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\newcolumntype{L}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\setlist{nosep,leftmargin=*}
+\renewcommand{\arraystretch}{1.25}
+
+\title{\textbf{Resolução da Prova de Avaliação}\\[2pt]
+\large QoSI -- Qualidade de Serviço na Internet (MEI, Universidade do Minho)}
+\author{}
+\date{6 de janeiro de 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+\begin{center}
+\small Resolução baseada nos slides T01--T06 e nos resumos.
+\end{center}
+
+%=====================================================================
+\section{Domínio DiffServ com 5 serviços}
+
+\subsection*{1 a) Requisitos, classes, escalonamento e AQM/ECN}
+
+\textbf{Proposta de 4 classes:}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}P{3.6cm}P{5.2cm}L@{}}
+\toprule
+\textbf{Classe} & \textbf{Serviços} & \textbf{PHB / DSCP} \\
+\midrule
+C1 -- Tempo real crítico & (i) Telefonia IP & EF (101110) \\
+C2 -- Multimédia & (ii) Videoconferência, (iii) Streaming & AF4x: videoconf.\ AF41, streaming AF42, fora de perfil AF43 \\
+C3 -- Dados elásticos & (iv) TCP de alto débito & AF1x (AF11/12/13 conforme o trTCM) \\
+C4 -- Baixa prioridade & (v) UDP indiferenciado & CS1 (scavenger) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\newgeometry{margin=1.2cm}
+\begin{landscape}
+\footnotesize\renewcommand{\arraystretch}{1.0}
+\noindent\begin{tabularx}{\linewidth}{@{}P{2.0cm}P{4.6cm}P{5.2cm}P{1.4cm}P{3.2cm}P{2.1cm}L@{}}
+\toprule
+\textbf{Serviço} & \textbf{Requisitos QoS} & \textbf{Características do tráfego} & \textbf{Classe} & \textbf{Escalonador / Peso} & \textbf{AQM/ECN (S/N)} & \textbf{Justificação} \\
+\midrule
+(i) Telefonia IP &
+Tolerância muito baixa a perda, atraso e jitter; atraso one-way até 150\,ms. &
+Pacotes pequenos, taxa de emissão constante, inelástico; tempo real rígida. &
+C1 (EF) &
+PQ, com débito limitado por policing no ingress. &
+\textbf{N} &
+A voz não pode esperar, por isso é servida primeiro. Descartar pacotes não faz a fonte abrandar, só piora a chamada. \\
+\midrule
+(ii) Videoconferência &
+Perda baixa--média, atraso muito baixo, jitter baixo; banda garantida. &
+Tamanho variável, taxa adaptativa; tempo real adaptativa, interativa. &
+C2 (AF41) &
+WFQ, 50\%. &
+\textbf{S} (WRED + ECN) &
+Precisa de banda e pouco atraso, por isso tem a maior fatia. O codec adapta-se aos avisos ECN. \\
+\midrule
+(iii) Áudio e vídeo streaming &
+Perda baixa--média, atraso médio, tolera jitter (buffer). &
+Elástico com taxa variável; tempo real adaptativa, armazenado e unidirecional. &
+C2 (AF42) &
+WFQ, 50\% (fila da videoconf.). &
+\textbf{S} (WRED + ECN) &
+Também precisa de banda, mas o buffer aguenta perdas, por isso descarta antes da videoconferência. \\
+\midrule
+(iv) TCP de alto débito &
+Perda baixa, atraso médio--alto, tolera jitter; débito elevado. &
+Taxa variável, elástico, em rajadas; reage à congestão. &
+C3 (AF1x) &
+WFQ, 40\%. &
+\textbf{S} (RED/WRED + ECN) &
+O TCP abranda sozinho, por isso o AQM evita que a fila encha e o ECN avisa sem perder pacotes. \\
+\midrule
+(v) UDP indiferenciado, baixa prioridade &
+Tolera perda, atraso e jitter altos; sem garantias. &
+Não tempo real; UDP sem controlo de congestão. &
+C4 (CS1) &
+WFQ, 10\%. &
+\textbf{AQM: S} / \textbf{ECN: N} &
+Tem pouca banda mas nunca zero. O AQM limita a fila; o ECN não serve porque o UDP o ignora. \\
+\bottomrule
+\end{tabularx}
+\end{landscape}
+\restoregeometry
+
+\noindent Usa-se PQ só para o EF e WFQ para as restantes classes, como nos slides: a PQ sozinha deixaria as outras classes sem serviço, e o WFQ sozinho não garante à voz o atraso mínimo.
+
+\paragraph{Esquema do router do domínio.}
+
+\begin{center}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw,rounded corners=2pt,minimum height=7mm,align=center,fill=gray!8},
+  q/.style={draw,minimum width=18mm,minimum height=6mm,align=center},
+  ar/.style={-{Latex[length=2mm]}}
+]
+\node[align=center] (in) {tráfego\\[-2pt]clientes};
+\node[box,right=5mm of in] (po) {\textbf{INGRESS}\\classifica e\\marca (DSCP)};
+\draw[ar] (in)--(po);
+
+\node[q,right=12mm of po,yshift=19mm,fill=red!15] (c1) {C1 EF};
+\node[q,below=3mm of c1,fill=orange!15] (c2) {C2 AF4x};
+\node[q,below=3mm of c2,fill=blue!10] (c3) {C3 AF1x};
+\node[q,below=3mm of c3,fill=gray!15] (c4) {C4 CS1};
+\foreach \c in {c1,c2,c3,c4} \draw[ar] (po.east) -- (\c.west);
+
+\node[right=2mm of c2,font=\scriptsize] (a2) {WRED+ECN};
+\node[right=2mm of c3,font=\scriptsize] (a3) {WRED+ECN};
+\node[right=2mm of c4,font=\scriptsize] (a4) {RED};
+\node[box,right=27mm of c3,yshift=-4.5mm] (wfq) {WFQ\\{\scriptsize 50/40/10}};
+\node[box,right=27mm of c1] (pq) {PQ\\{\scriptsize estrita}};
+\draw[ar] (c1.east) -- (pq.west);
+\draw[ar] (a2.east) -- (wfq.west); \draw[ar] (a3.east) -- (wfq.west); \draw[ar] (a4.east) -- (wfq.west);
+\draw[ar] (wfq.north) -- node[right,font=\scriptsize,align=left]{quando C1\\está vazia} (wfq.north |- pq.south);
+\node[right=5mm of pq] (link) {link};
+\draw[ar] (pq.east) -- (link);
+\node[below=3mm of c4,font=\scriptsize,align=center] {CORE: classificação BA (só o DSCP)};
+\end{tikzpicture}
+\end{center}
+
+\noindent A C1 é sempre servida primeiro e o resto da banda é dividido pelo WFQ. Os mecanismos do ingress estão na alínea 1 b).
+
+%---------------------------------------------------------------------
+\subsection*{1 b) Mecanismos na periferia do domínio (Ingress/Egress)}
+
+No DiffServ a complexidade fica na periferia, e o core só lê o DSCP. As regras de cada cliente vêm do SLA (SLS/TCS).
+
+{\footnotesize
+\begin{xltabular}{\linewidth}{@{}P{1.4cm}P{2.2cm}LLL@{}}
+\toprule
+\textbf{Ingress/ Egress} & \textbf{Mecanismo} & \textbf{Função} & \textbf{Algoritmo} & \textbf{Justificação} \\
+\midrule
+\endhead
+Ingress & Classificador MF &
+Identifica o fluxo pelo 5-tuplo e interface e atribui-lhe a classe. &
+Filtros/ACLs por 5-tuplo. &
+Classifica-se uma só vez; depois o core só lê o DSCP. \\
+\midrule
+Ingress & Meter &
+Verifica se o tráfego está dentro do perfil contratado. &
+Token bucket, srTCM, trTCM. &
+Sem medir não se sabe se o cliente cumpre o contrato. \\
+\midrule
+Ingress & Marker &
+Escreve o DSCP e remarca o excesso (ex.: AF41 $\rightarrow$ AF43). &
+Cores do srTCM/trTCM mapeadas para DSCP. &
+O excesso passa se houver espaço, mas é o primeiro a ser descartado. \\
+\midrule
+Ingress & Policer / Dropper &
+Descarta o tráfego fora de perfil. &
+Token bucket (taxa + burst). &
+Impede que a voz, com prioridade máxima, ocupe o link todo. \\
+\midrule
+Ingress & Controlo de admissão &
+Limita o número de chamadas VoIP e videoconferência. &
+CAC com base na banda reservada. &
+É melhor recusar uma chamada nova do que estragar as que existem. \\
+\midrule
+Egress & Shaper &
+Atrasa pacotes para que o tráfego que sai cumpra o perfil acordado. &
+Token bucket ou leaky bucket. &
+Evita descartes no domínio seguinte, trocando perda por atraso. \\
+\midrule
+Egress & Meter (SLA) &
+Mede o tráfego que sai por classe. &
+Contadores por classe, NetFlow/IPFIX. &
+Prova ao cliente que o SLA foi cumprido. \\
+\bottomrule
+\end{xltabular}
+}
+
+%=====================================================================
+\section{Monitorização ativa e passiva}
+
+\subsection*{2 a) Medição ativa na monitorização End2End e PDU proposto}
+
+Na medição ativa injetam-se pacotes de prova (probes) entre dois pontos de medição nas extremidades do caminho e mede-se o que lhes acontece (atraso, perda, jitter), como faz o ping ou o OWAMP. As suas vantagens são a versatilidade e a facilidade de estimar a QoS, e o PDU deve incluir o número de sequência, a estampilha temporal e os identificadores dos nós.
+
+{\footnotesize
+\begin{xltabular}{\linewidth}{@{}P{2.3cm}LP{3.0cm}L@{}}
+\toprule
+\textbf{Metodologia Ativa} & \textbf{Vantagens} & \textbf{PDU proposto (campo)} & \textbf{Justificação} \\
+\midrule
+\endhead
+Probes UDP entre os pontos de medição de origem e destino (tipo OWAMP) &
+Mede diretamente edge-to-edge, sem combinar medições de vários pontos. &
+Estampilha temporal de envio $T_1$ &
+O recetor regista a chegada $T_2$ e o atraso é $T_2 - T_1$. \\
+\midrule
+& Facilidade em estimar a perda. &
+Número de sequência &
+Um número em falta indica um pacote perdido. \\
+\midrule
+& Mede o jitter sem sincronizar relógios. &
+Sequência + estampilha &
+O jitter é a diferença entre atrasos de pacotes seguidos, por isso o erro do relógio anula-se. \\
+\midrule
+& Versatilidade: mede quando e onde se quiser, mesmo sem tráfego real. &
+PDU pequeno &
+Reduz o overhead, que é a principal desvantagem da medição ativa. \\
+\midrule
+& Ajuda a localizar problemas. &
+Identificadores dos nós &
+Indicam por onde a probe passou. \\
+\bottomrule
+\end{xltabular}
+}
+
+\paragraph{PDU proposto (payload UDP).}
+
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize,
+  f/.style={draw,minimum width=95mm,minimum height=6mm,anchor=north,align=center}]
+\node[f,fill=gray!15] (ip) {Cabeçalho IP};
+\node[f,fill=gray!15,below=0pt of ip] (udp) {Cabeçalho UDP};
+\node[f,below=0pt of udp] (b) {Número de sequência};
+\node[f,below=0pt of b] (c) {Estampilha temporal de envio $T_1$};
+\node[f,below=0pt of c] (h) {Identificadores dos nós};
+\end{tikzpicture}
+\end{center}
+
+%---------------------------------------------------------------------
+\subsection*{2 b) Estratégias para reduzir os dados da medição passiva}
+
+{\footnotesize
+\begin{xltabular}{\linewidth}{@{}P{2.2cm}LLL@{}}
+\toprule
+\textbf{Estratégia} & \textbf{Explicação} & \textbf{Contributo} & \textbf{Exemplo} \\
+\midrule
+\endhead
+Filtragem &
+Guarda só o tráfego que cumpre um critério definido à partida (IP, protocolo, porta). &
+Reduz o volume ao tráfego de interesse, com resultados exatos, mas só responde a perguntas previstas. &
+Monitorizar só o tráfego de um cliente para verificar o SLA. \\
+\midrule
+Agregação &
+Agrupa o tráfego (por exemplo, por fluxo) e guarda só contadores por grupo. &
+Reduz muito o volume e é exata para o agregado, mas perde o detalhe de cada pacote. &
+NetFlow / IPFIX; contadores SNMP por interface. \\
+\midrule
+Amostragem &
+Escolhe só alguns pacotes ou fluxos (por contagem, por tempo ou aleatoriamente). &
+Reduz o volume com pouco processamento, mas o resultado é aproximado. &
+1 em cada $n$ pacotes; NetFlow amostrado (PSAMP). \\
+\midrule
+Truncagem (snap length) &
+Guarda só os cabeçalhos de cada pacote, sem o payload. &
+Reduz o armazenamento e protege a privacidade. &
+\texttt{tcpdump -s 40} (cabeçalhos IP+TCP). \\
+\bottomrule
+\end{xltabular}
+}
+
+\noindent As estratégias podem combinar-se, por exemplo filtrar o tráfego relevante, amostrar e depois agregar por fluxo.
+
+%=====================================================================
+\section{Encaminhamento IP}
+
+\subsection*{3 i) Protocolo de encaminhamento interno para um ISP}
+
+\textbf{Escolha: OSPF.}
+
+\paragraph{Justificação.}
+Escolheria o OSPF porque é um protocolo link state: cada router conhece a topologia completa e calcula os caminhos com o Dijkstra, o que dá convergência rápida e evita ciclos e count-to-infinity. Escala bem graças à divisão em áreas, é classless e é uma norma aberta, suportada por vários fabricantes. O RIP não serve porque está limitado a 15 saltos e converge lentamente, e o EIGRP é de origem Cisco.
+
+\paragraph{Cuidados na configuração.}
+Deve-se fazer um desenho hierárquico, com uma área 0 robusta e áreas sem demasiados routers, e um endereçamento que permita sumarizar rotas nos ABR. Nas áreas de acesso convém usar áreas stub para não receberem rotas externas. Os custos dos links devem ser ajustados, porque com $10^8/\mathrm{BW}$ os links de 100\,Mbps ou mais ficam todos com custo 1. Por fim, convém controlar a eleição do DR/BDR e garantir que os routers têm memória e CPU suficientes para a LSDB e o Dijkstra.
+
+%---------------------------------------------------------------------
+\subsection*{3 ii) BGP (Border Gateway Protocol)}
+
+\paragraph{a) Objetivos e princípios gerais de funcionamento.}
+O BGP é o protocolo de encaminhamento entre Sistemas Autónomos (AS). É do tipo path vector: cada rota leva a lista de ASs atravessados e outros atributos. O seu objetivo principal não é o caminho mais curto, mas aplicar políticas (comerciais, administrativas ou de segurança) sobre que rotas se aprendem e anunciam. Os vizinhos são configurados explicitamente e comunicam por TCP (porta 179); no início trocam a tabela completa e depois só enviam updates incrementais. O router guarda todas as rotas recebidas, mas escolhe e anuncia apenas a melhor para cada prefixo. Justifica-se usar BGP em ASs de trânsito, com multi-homing ou quando há políticas a aplicar; com uma só ligação basta uma rota por defeito.
+
+\paragraph{b) Mensagens protocolares.}
+
+{\small
+\begin{xltabular}{\linewidth}{@{}P{3.0cm}L@{}}
+\toprule
+\textbf{Mensagem} & \textbf{Função} \\
+\midrule
+OPEN & Abre a sessão e negoceia parâmetros (versão, n.º do AS, hold time, identificador). \\
+UPDATE & Anuncia prefixos com os seus atributos ou retira (withdraw) prefixos que deixaram de estar acessíveis. \\
+NOTIFICATION & Indica um erro; depois a sessão é fechada. \\
+KEEPALIVE & Mantém a sessão ativa (a cada 60\,s; hold time de 180\,s). \\
+\bottomrule
+\end{xltabular}
+}
+
+\paragraph{c) Relações entre vizinhos: eBGP e iBGP.}
+No eBGP os vizinhos estão em ASs diferentes; ao anunciar uma rota, o router acrescenta o seu AS ao AS\_PATH e muda o NEXT\_HOP. No iBGP os vizinhos estão no mesmo AS e servem para propagar as rotas externas dentro dele, sem alterar o AS\_PATH nem o NEXT\_HOP. Como as rotas aprendidas por iBGP não são reanunciadas a outros vizinhos iBGP (para evitar ciclos), o iBGP exige uma full mesh, que se pode evitar com Route Reflectors ou Confederations.
+
+\paragraph{d) Atributos BGP.}
+Os atributos podem ser obrigatórios ou opcionais, e transitivos ou não transitivos.
+
+{\small
+\begin{xltabular}{\linewidth}{@{}P{3.0cm}P{3.0cm}L@{}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo} & \textbf{Significado / uso} \\
+\midrule
+ORIGIN & obrigatório & Como a rota entrou no BGP (IGP, EGP ou incomplete). \\
+AS\_PATH & obrigatório & Lista de ASs atravessados; usado para escolher a rota mais curta, detetar ciclos e aplicar políticas. \\
+NEXT\_HOP & obrigatório & IP para onde enviar o tráfego. \\
+Weight (Cisco) & local ao router & Maior é preferido; é o primeiro critério de seleção. \\
+\bottomrule
+\end{xltabular}
+}
+
+\noindent A melhor rota é escolhida aplicando estes critérios em sequência (weight mais alto, \ldots, AS\_PATH mais curto, \ldots, ORIGIN, \ldots) até sobrar uma.
+
+\paragraph{e) Filtragem e condicionamento de anúncios de rotas.}
+A filtragem é a base das políticas BGP: os filtros \texttt{in} decidem que rotas se aprendem e os filtros \texttt{out} que rotas se anunciam. Pode filtrar-se por prefixo, com \texttt{access-list} e \texttt{distribute-list}, ou pelo AS\_PATH, com \texttt{ip as-path access-list} e expressões regulares aplicadas num route-map. No exemplo dos slides, o router do AS 1 só aceita rotas originadas no AS vizinho 4:
+\begin{verbatim}
+ip as-path access-list 1 permit ^4$
+router bgp 1
+ neighbor 4.4.4.4 remote-as 4
+ neighbor 4.4.4.4 route-map foo in
+route-map foo permit 10
+ match as-path 1
+\end{verbatim}
+O condicionamento usa route-maps para alterar atributos em vez de só aceitar ou rejeitar rotas. Um exemplo é o AS-path prepend (\texttt{set as-path prepend 209 209}): ao anunciar um prefixo com o AS\_PATH mais longo por uma das saídas, o tráfego de entrada para esse prefixo passa a preferir a outra saída, mantendo-se a redundância. Deve evitar-se redistribuir o OSPF no BGP, porque a instabilidade interna passaria a gerar updates BGP sucessivos.
+
+\end{document}

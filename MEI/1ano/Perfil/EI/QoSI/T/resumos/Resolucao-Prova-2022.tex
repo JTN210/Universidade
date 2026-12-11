@@ -1,0 +1,234 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{xltabular}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{pdflscape}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\newcolumntype{L}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\setlist{nosep,leftmargin=*}
+\renewcommand{\arraystretch}{1.25}
+
+\title{\textbf{Resolução da Prova de Avaliação}\\[2pt]
+\large QoSI -- Qualidade de Serviço na Internet (MEI, Universidade do Minho)}
+\author{}
+\date{Prova de 2022}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+\begin{center}
+\small Resolução baseada nos slides T01--T06 e nos resumos.
+\end{center}
+
+%=====================================================================
+\section{Domínio DiffServ do ISP}
+
+Proponho 4 classes, uma por serviço: (i) Telefonia IP $\rightarrow$ EF; (ii) Áudio e vídeo streaming $\rightarrow$ AF4x; (iii) TCP de alto débito $\rightarrow$ AF1x; (iv) Tráfego indiferenciado de baixa prioridade $\rightarrow$ CS1.
+
+\subsection*{1 a) Mecanismos de QoS no Ingress, Core e Egress}
+
+No DiffServ a complexidade fica na periferia: o Ingress classifica, mede e marca o tráfego de acordo com o SLA de cada cliente, e o Core só lê o DSCP e aplica o PHB correspondente.
+
+{\small
+\begin{xltabular}{\linewidth}{@{}P{2.0cm}P{3.4cm}L@{}}
+\toprule
+\textbf{Ingress/ Core/ Egress} & \textbf{Mecanismo} & \textbf{Função / Justificação} \\
+\midrule
+\endhead
+Ingress & Classificador MF (Multi-Field) &
+Identifica o serviço pelo 5-tuplo e interface e atribui-lhe a classe. Classifica-se uma só vez, à entrada, para o Core não ter de o fazer. \\
+\midrule
+Ingress & Meter (token bucket, srTCM, trTCM) &
+Verifica se o tráfego do cliente está dentro do perfil contratado no SLA. Sem medir não se sabe se o cliente cumpre o contrato. \\
+\midrule
+Ingress & Marker &
+Escreve o DSCP (EF, AF4x, AF1x, CS1) e remarca o excesso com maior precedência de descarte (ex.: AF11 $\rightarrow$ AF13), que passa se houver espaço. \\
+\midrule
+Ingress & Policer / Dropper &
+Descarta o tráfego fora de perfil, sobretudo na voz (EF), para que esta não ocupe o link todo. \\
+\midrule
+Ingress & Controlo de admissão &
+Limita o número de chamadas VoIP aceites: é melhor recusar uma chamada nova do que estragar as que existem. \\
+\midrule
+Core & Classificador BA (Behavior Aggregate) &
+Coloca cada pacote na fila da sua classe lendo só o DSCP. É simples e rápido, o que permite escalar. \\
+\midrule
+Core & Gestão de filas (AQM: WRED + ECN) &
+Descarta primeiro os pacotes com maior precedência de descarte e avisa as fontes antes de as filas encherem. \\
+\midrule
+Core & Escalonamento (PQ + WFQ) &
+Dá a cada classe o tratamento do seu PHB (detalhado na alínea b). \\
+\midrule
+Egress & Classificador BA + Marker &
+Remarca o DSCP, se necessário, de acordo com o acordo com o domínio seguinte. \\
+\midrule
+Egress & Shaper (token bucket ou leaky bucket) &
+Atrasa pacotes para que o tráfego que sai cumpra o perfil acordado, evitando descartes no domínio seguinte. \\
+\midrule
+Egress & Meter (SLA) &
+Mede o tráfego que sai por classe, para provar ao cliente que o SLA foi cumprido. \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsection*{1 b) Estratégia de queuing: escalonamento e AQM}
+
+Usa-se PQ para a voz e WFQ para as restantes classes, como no exemplo dos slides: a PQ sozinha deixaria as outras classes sem serviço, e o WFQ sozinho não garante à voz o atraso mínimo.
+
+\begin{center}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw,rounded corners=2pt,minimum height=7mm,align=center,fill=gray!8},
+  q/.style={draw,minimum width=27mm,minimum height=6mm,align=center},
+  ar/.style={-{Latex[length=2mm]}}
+]
+\node[box] (po) {Classificador\\BA (DSCP)};
+\node[q,right=12mm of po,yshift=19mm,fill=red!15] (c1) {EF (voz)};
+\node[q,below=3mm of c1,fill=orange!15] (c2) {AF4x (streaming)};
+\node[q,below=3mm of c2,fill=blue!10] (c3) {AF1x (TCP)};
+\node[q,below=3mm of c3,fill=gray!15] (c4) {CS1};
+\foreach \c in {c1,c2,c3,c4} \draw[ar] (po.east) -- (\c.west);
+\node[right=2mm of c2,font=\scriptsize] (a2) {WRED+ECN};
+\node[right=2mm of c3,font=\scriptsize] (a3) {WRED+ECN};
+\node[right=2mm of c4,font=\scriptsize] (a4) {RED};
+\node[box,right=27mm of c3,yshift=-4.5mm] (wfq) {WFQ\\{\scriptsize 50/40/10}};
+\node[box,right=27mm of c1] (pq) {PQ\\{\scriptsize estrita}};
+\draw[ar] (c1.east) -- (pq.west);
+\draw[ar] (a2.east) -- (wfq.west); \draw[ar] (a3.east) -- (wfq.west); \draw[ar] (a4.east) -- (wfq.west);
+\draw[ar] (wfq.north) -- node[right,font=\scriptsize,align=left]{quando EF\\está vazia} (wfq.north |- pq.south);
+\node[right=5mm of pq] (link) {link};
+\draw[ar] (pq.east) -- (link);
+\end{tikzpicture}
+\end{center}
+
+{\small
+\begin{xltabular}{\linewidth}{@{}P{5.2cm}L@{}}
+\toprule
+\textbf{Esquema de escalonamento / algoritmo} & \textbf{Justificação} \\
+\midrule
+\endhead
+PQ (prioridade estrita) para EF &
+A voz é inelástica e não tolera atraso nem jitter, por isso é servida sempre primeiro. O policing no Ingress impede que deixe as outras classes sem serviço. \\
+\midrule
+WFQ para AF4x, AF1x e CS1 (pesos 50/40/10) &
+Garante a cada classe uma parte da banda. O streaming fica com a maior fatia porque precisa de débito mínimo; o TCP aproveita o resto; a CS1 tem pouco, mas nunca zero. Como é work-conserving, a banda não usada é aproveitada pelas outras classes. \\
+\midrule
+Sem AQM na fila EF &
+Descartar pacotes de voz não faz a fonte abrandar, só piora a chamada. A fila é curta graças ao policing. \\
+\midrule
+WRED + ECN em AF4x e AF1x &
+O TCP e o streaming adaptativo reagem à congestão. O WRED descarta primeiro os pacotes fora de perfil (AFx2, AFx3), e o ECN avisa a fonte sem perder pacotes. \\
+\midrule
+RED em CS1 &
+Descarta cedo para que a fila de baixa prioridade não ocupe os buffers todos. O ECN só serve se o transporte o suportar. \\
+\bottomrule
+\end{xltabular}
+}
+
+%=====================================================================
+\section{Monitorização de redes e serviços}
+
+\subsection*{2 a) Metodologias de medição ativa e passiva}
+
+{\small
+\begin{xltabular}{\linewidth}{@{}P{2.3cm}LLL@{}}
+\toprule
+\textbf{Metodologia} & \textbf{Explicação} & \textbf{Vantagens} & \textbf{Desvantagens} \\
+\midrule
+\endhead
+Ativa &
+Injeta na rede pacotes de prova (probes) e mede o que lhes acontece: atraso, perda, jitter. Ex.: ping, OWAMP. &
+Versatilidade: mede quando e onde se quiser, mesmo sem tráfego real. Facilidade em estimar a QoS, em nós individuais ou edge-to-edge. &
+É intrusiva: o overhead das probes tem de ser controlado para não afetar o tráfego real, sobretudo em redes multiserviço. \\
+\midrule
+Passiva &
+Observa o tráfego real da rede, sem injetar pacotes. Ex.: SNMP, NetFlow, tcpdump, Wireshark. &
+Não é intrusiva e mede o tráfego real dos utilizadores. Adequada para troubleshooting. &
+Grandes volumes de dados. Medir edge-to-edge exige combinar medidas hop-by-hop, com dificuldades de processamento e sincronização. \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsection*{2 b) Volumes de dados na medição passiva}
+
+Nas redes atuais os links são de alto débito, por isso a medição passiva gera enormes volumes de dados para guardar e analisar, com elevada carga de processamento, muitas vezes em tempo real. A cifragem e as portas dinâmicas tornam ainda mais difícil identificar o tráfego.
+
+{\small
+\begin{xltabular}{\linewidth}{@{}LP{2.6cm}L@{}}
+\toprule
+\textbf{Dificuldade} & \textbf{Estratégia} & \textbf{Justificação} \\
+\midrule
+\endhead
+Demasiado tráfego para guardar e analisar. &
+Filtragem &
+Guarda só o tráfego de interesse (ex.: de um cliente ou de uma aplicação). O resultado é exato, mas só responde a perguntas previstas. \\
+\midrule
+Guardar cada pacote ocupa demasiada memória. &
+Agregação (fluxos: NetFlow / IPFIX) &
+Guarda só contadores por fluxo (bytes, pacotes, início e fim), o que reduz muito o volume. Perde-se o detalhe de cada pacote. \\
+\midrule
+Carga de processamento em tempo real nos links rápidos. &
+Amostragem (ex.: 1 em cada $n$) &
+Processa só alguns pacotes, com muito pouco esforço. O resultado é aproximado. \\
+\midrule
+O payload ocupa espaço e muitas vezes vai cifrado. &
+Truncagem (snap length) &
+Guarda só os cabeçalhos, o que reduz o armazenamento e protege a privacidade. \\
+\bottomrule
+\end{xltabular}
+}
+
+\noindent As estratégias podem combinar-se, por exemplo filtrar o tráfego relevante, amostrar e depois agregar por fluxo.
+
+\subsection*{2 c) PDU para a medição ativa fim-a-fim}
+
+O PDU é uma probe UDP pequena, enviada entre os pontos de medição de origem e destino, com os campos que os slides indicam: número de sequência, estampilha temporal e identificadores dos nós.
+
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize,
+  f/.style={draw,minimum width=95mm,minimum height=6mm,anchor=north,align=center}]
+\node[f,fill=gray!15] (ip) {Cabeçalho IP};
+\node[f,fill=gray!15,below=0pt of ip] (udp) {Cabeçalho UDP};
+\node[f,below=0pt of udp] (b) {Número de sequência};
+\node[f,below=0pt of b] (c) {Estampilha temporal de envio $T_1$};
+\node[f,below=0pt of c] (h) {Identificadores dos nós};
+\end{tikzpicture}
+\end{center}
+
+{\small
+\begin{xltabular}{\linewidth}{@{}P{4.2cm}L@{}}
+\toprule
+\textbf{Campo específico} & \textbf{Justificação} \\
+\midrule
+\endhead
+Cabeçalhos IP + UDP &
+UDP é simples e não retransmite, por isso as perdas medidas são as reais. Probes pequenas reduzem o overhead. \\
+\midrule
+Número de sequência &
+Um número em falta indica um pacote perdido. \\
+\midrule
+Estampilha temporal $T_1$ &
+O recetor regista a chegada $T_2$ e o atraso one-way é $T_2 - T_1$. \\
+\midrule
+Sequência + estampilha &
+O jitter é a diferença entre atrasos de pacotes seguidos, por isso o erro do relógio anula-se. \\
+\midrule
+Identificadores dos nós &
+Indicam a origem, o destino e por onde a probe passou, o que ajuda a localizar problemas. \\
+\bottomrule
+\end{xltabular}
+}
+
+\end{document}
