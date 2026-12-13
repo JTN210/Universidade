@@ -1,0 +1,321 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,booktabs,tabularx,array,enumitem,xcolor,listings}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\newtcolorbox{erro}[1]{colback=red!4,colframe=red!60!black,fonttitle=\bfseries,title={#1},breakable}
+\newtcolorbox{ideia}{colback=blue!4,colframe=blue!50!black,fonttitle=\bfseries,title=Regra para decorar,breakable}
+\newcommand{\tua}[1]{\textcolor{red!70!black}{\textbf{Tua resposta:} #1}\par}
+\newcommand{\certa}[1]{\textcolor{green!45!black}{\textbf{Resposta certa:} #1}\par}
+
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,frame=single,framerule=0.3pt,
+  keywordstyle=\bfseries,language=Python,showstringspaces=false,aboveskip=4pt,belowskip=4pt}
+
+\title{\textbf{ESR --- Questões de Revisão, Cap.~2}\\[2pt]\large Correção da tua tentativa e respostas a todas as perguntas}
+\author{Blackboard: ``ESR-24-25-Questões de Revisão-Chapter 2: Application Layer''}
+\date{Tentativa de 13/12/2026 --- \textbf{105 / 120}}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+%=====================================================================
+\section{Resumo da tua tentativa}
+%=====================================================================
+
+As perguntas aparecem por ordem aleatória, por isso os números abaixo são os da \textbf{tua} tentativa.
+Algumas perguntas valem \textbf{0/0} (não contam para a nota), mas mostram na mesma se acertaste.
+Os 15 pontos que perdeste foram na P17 (5 pontos) e na P18 (10 pontos).
+
+\begin{center}
+\begin{tabularx}{\textwidth}{c l c L}
+\toprule
+\# & Pergunta & Nota & Resultado \\
+\midrule
+1  & 2.6-1 CDNs                        & 10/10 & Certa \\
+2  & 2.7-1 Ações do cliente UDP         & 10/10 & Certa \\
+3  & 2.1-4 Serviços do TCP              & 0/0   & \textbf{Errada}: marcaste A (débito garantido) \\
+4  & 2.6-3 O que é o DASH               & 10/10 & Certa \\
+5  & 2.7-3 Ações do cliente TCP         & 0/0   & \textbf{Errada}: item 2 (como se identifica o servidor) \\
+6  & 2.1-3 Serviços do UDP              & 10/10 & Certa \\
+7  & 2.6-2 Atraso de playout mínimo     & 0/0   & \textbf{Errada}: ``não é possível'' em vez de 4 \\
+8  & 2.7-4 Ações do servidor TCP        & 0/0   & \textbf{Errada}: item 3 (por que socket se envia) \\
+9  & 2.7-5 O que faz o \texttt{connect()} & 10/10 & Certa (C) \\
+10 & 2.6-1 Atraso de playout mínimo     & 0/0   & \textbf{Errada}: ``não é possível'' em vez de 4 \\
+11 & 2.1-2 Paradigma P2P                & 0/0   & Certa \\
+12 & 2.7-1 Sockets UDP                  & 10/10 & Certa \\
+13 & 2.6-4 Manifest file                & 10/10 & Certa \\
+14 & 2.7-2 Sockets TCP                  & 0/0   & \textbf{Errada}: marcaste também H \\
+15 & 2.7-3 Resposta do servidor UDP     & 10/10 & Certa \\
+16 & 2.6-3 Máximo de chunks no buffer   & 0/0   & \textbf{Errada}: 4 em vez de 5 \\
+17 & 2.6-2 Definições de streaming      & 5/10  & \textbf{Meia certa}: trocaste Chunk, DASH e OTT \\
+18 & 2.1-1 Paradigma cliente-servidor   & 0/10  & \textbf{Errada}: marcaste também A \\
+19 & 2.7-4 Quantos sockets?             & 10/10 & Certa \\
+20 & 2.6-5 Netflix                     & 10/10 & Certa (B) \\
+21 & 2.7-2 Ações do servidor UDP        & 0/0   & Certa \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Nas perguntas 20 e 21 acertaste tudo.
+
+%=====================================================================
+\section{Onde erraste e porquê}
+%=====================================================================
+
+\begin{erro}{P18 --- 2.1-1 Cliente-servidor (a que te tirou 10 pontos)}
+\tua{A, B, C, D}
+\certa{B, C, D}
+
+\textbf{Porque é que a A está errada:} ``um processo pede serviço a quem contacta \emph{e} presta serviço a quem o contacta'' é a definição de \textbf{P2P}.
+No cliente-servidor os papéis são fixos: o cliente \emph{só pede} e o servidor \emph{só serve}. Os clientes nem falam diretamente entre si.
+
+\textbf{Porque é que B, C e D estão certas:} o servidor tem um \textbf{IP bem conhecido} (B) e está \textbf{sempre ligado} (C), para os clientes o poderem encontrar a qualquer momento. O \textbf{HTTP} é o exemplo clássico: o browser pede e o servidor web responde (D).
+
+Nesta pergunta, uma opção errada no meio das certas põe a nota a \textbf{zero}. Nas perguntas ``check all that apply'', marca só o que tens a certeza.
+\end{erro}
+
+\begin{erro}{P17 --- 2.6-2 Definições de streaming (perdeste 5 pontos)}
+\begin{tabularx}{\textwidth}{L l l}
+\toprule
+Definição & Tua resposta & Certa \\
+\midrule
+1. Unidade de vídeo, codificada em várias taxas, cada uma num ficheiro & \textcolor{red!70!black}{DASH} & \textbf{Chunk} \\
+2. Ficheiro com a localização e a taxa dos ficheiros de cada segmento & Manifest & \textbf{Manifest} \\
+3. O cliente adapta a taxa do vídeo ao congestionamento da rede & \textcolor{red!70!black}{OTT} & \textbf{DASH} \\
+4. CDN que guarda conteúdo nas redes de acesso, perto dos clientes & Enter deep & \textbf{Enter deep} \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Item 1:} o DASH não é uma unidade de vídeo, é o \emph{método} de streaming. A unidade é o \textbf{chunk} (pedaço de poucos segundos). Cada chunk existe em várias qualidades, cada uma no seu ficheiro.
+
+\textbf{Item 3:} \textbf{OTT (Over The Top)} quer dizer só que o vídeo vai ``por cima'' da Internet normal, sem ajuda da rede do operador (ex.: Netflix, YouTube). O OTT não adapta nada.
+Quem adapta a taxa à largura de banda é o \textbf{DASH} (\emph{Dynamic Adaptive Streaming over HTTP}): o ``Adaptive'' está no nome. O cliente mede a largura de banda e, chunk a chunk, pede a qualidade que cabe.
+
+\textbf{Truque:} se a definição fala em \emph{adaptar}, é DASH. Se fala numa \emph{unidade} ou \emph{pedaço} de vídeo, é chunk.
+\end{erro}
+
+\begin{erro}{P3 --- 2.1-4 Serviços que o TCP dá à aplicação}
+\tua{A, B, D, E}
+\certa{B, D, E}
+
+\textbf{Porque é que a A está errada:} o TCP \textbf{não garante débito} (\emph{throughput}). O TCP corre por cima do IP, que é \emph{best effort}. Se a rede estiver congestionada, o controlo de congestionamento do TCP até \emph{baixa} a taxa de envio. Não há nenhuma opção do socket que reserve uma taxa mínima.
+
+\textbf{O que o TCP dá mesmo:} controlo de fluxo (B: não afoga o buffer do recetor), controlo de congestionamento (D: não afoga a rede) e entrega fiável (E: retransmite o que se perde).
+
+\textbf{Os ``nunca'':} débito garantido (A) e entrega em tempo real (F) \textbf{nenhum} protocolo de transporte da Internet garante, nem o TCP nem o UDP.
+\end{erro}
+
+\begin{erro}{P14 --- 2.7-2 Características de um socket TCP}
+\tua{A, C, F, G, H}
+\certa{A, C, F, G}
+
+\textbf{Porque é que a H está errada:} ``a aplicação indica o IP e a porta de destino em cada envio'' é do \textbf{UDP} (\texttt{sendto(msg, (ip, porta))}).
+No TCP, o endereço do servidor dá-se \textbf{uma só vez}, no \texttt{connect()}. A partir daí o socket já está ligado àquele servidor e basta \texttt{send(msg)}, sem endereço.
+
+\textbf{As certas:} só o TCP tem \texttt{accept()} (A), cria um socket novo por cliente (C), é um ``tubo'' fiável e ordenado de bytes (F) e é criado com \texttt{SOCK\_STREAM} (G).
+\end{erro}
+
+\begin{erro}{P5 --- 2.7-3 Ações do cliente TCP, item 2 (como se identifica o servidor)}
+\tua{``The client must explicitly include the server's IP address, port \#, when sending''}
+\certa{``The client uses \texttt{connect()} to explicitly bind its socket to a specific server, and so the server IP address and port number need not be explicitly stated in a send operation.''}
+
+É o mesmo erro da P14. A tua resposta descreve o \textbf{cliente UDP} (na P2, a do UDP, essa resposta estava certa).
+No TCP, o \texttt{connect((serverName, serverPort))} faz o 3-way handshake e fixa o socket àquele servidor. Depois disso, \texttt{clientSocket.send(msg)} já não leva endereço nenhum.
+\end{erro}
+
+\begin{erro}{P8 --- 2.7-4 Ações do servidor TCP, item 3 (por que socket se envia)}
+\tua{``Send using the socket created using \texttt{socket(AF\_INET, SOCK\_STREAM)}''}
+\certa{``Send using a socket \textbf{not} explicitly created via a call to \texttt{socket()}''}
+
+\textbf{Porquê:} no servidor TCP o socket que crias com \texttt{socket()} é o \textbf{socket de boas-vindas}. Esse só serve para fazer \texttt{bind}, \texttt{listen} e \texttt{accept}, e nunca se usa para enviar dados.
+Cada \texttt{accept()} devolve um \textbf{socket novo}, o \texttt{connectionSocket}, ligado só àquele cliente. É por esse que se envia. Tu não o crias com \texttt{socket()}: é o \texttt{accept()} que o cria por ti.
+
+\begin{lstlisting}
+serverSocket = socket(AF_INET, SOCK_STREAM)   # boas-vindas: NAO envia dados
+serverSocket.bind(('', 12000)); serverSocket.listen(1)
+connectionSocket, addr = serverSocket.accept() # criado pelo accept()
+connectionSocket.send(resp)                    # envia-se por ESTE
+\end{lstlisting}
+\end{erro}
+
+\begin{erro}{P7 e P10 --- Menor atraso de playout inicial possível}
+\tua{``It isn't possible'' (nas duas)}
+\certa{\textbf{4} (P7: opção A; P10: opção D)}
+
+\textbf{Porque é possível:} ``não é possível'' só seria certo se algum chunk chegasse tão tarde que nenhum atraso o salvasse. Isso não acontece: o atraso de playout é um valor que \emph{escolhes}, e com atraso suficiente todos os chunks chegam a tempo. A pergunta é qual é o \emph{menor} que ainda funciona.
+
+\textbf{Como se calcula.} Lendo a escada preta do gráfico (uma unidade por linha cinzenta):
+
+\begin{center}
+\begin{tabular}{l*{11}{c}}
+\toprule
+Chunk $k$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 \\
+Chega em $t$ & 10 & 12 & 13 & 13 & 14 & 17 & 19 & 20 & 22 & 23 & 24 \\
+$\text{chegada} - (k-1)$ & 10 & 11 & 11 & 10 & 10 & 12 & 13 & 13 & \textbf{14} & \textbf{14} & \textbf{14} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+O playout toca 1 chunk por unidade de tempo. Com atraso $d$, o chunk $k$ toca em $10 + d + (k-1)$.
+Cada chunk tem de chegar até ao seu instante de playout:
+\[
+\text{chegada}(k) \le 10 + d + (k-1) \iff \text{chegada}(k) - (k-1) \le 10 + d .
+\]
+O pior caso é 14, logo $10 + d \ge 14$, ou seja, $\boldsymbol{d = 4}$.
+
+\textbf{Confirmação:} com $d = 4$, os chunks 9, 10 e 11 chegam em 22, 23 e 24 e tocam exatamente em 22, 23 e 24. Chegam à justa, e o enunciado diz que isso conta como certo.
+Com $d = 3$, o chunk 9 tocaria em 21 mas só chega em 22, e perdia-se.
+\end{erro}
+
+\begin{erro}{P16 --- 2.6-3 Máximo de chunks no buffer (com atraso 6)}
+\tua{4 (opção A)}
+\certa{\textbf{5} (opção F)}
+
+\textbf{Buffer = chunks já recebidos $-$ chunks já tocados.}
+Com atraso 6, o primeiro chunk só toca em $t = 16$. Mas em $t = 14$ já chegaram os chunks 1, 2, 3, 4 e 5. Entre $t = 14$ e $t = 16$ estão \textbf{5 chunks à espera} e nenhum saiu.
+
+O 4 é o que ficas a ver \emph{logo depois} de $t = 16$, quando o chunk 1 já saiu ($5 - 1 = 4$). A seta ``buffered video'' do gráfico está desenhada em $t = 16$, e por isso engana.
+O máximo é \textbf{antes} de o playout começar.
+
+\begin{center}
+\begin{tabular}{lccccccc}
+\toprule
+$t$ & 13 & 14--15 & 16 & 17 & 18 & 19 & 20 \\
+Recebidos & 4 & 5 & 5 & 6 & 6 & 7 & 8 \\
+Tocados   & 0 & 0 & 1 & 2 & 3 & 4 & 5 \\
+\textbf{No buffer} & 4 & \textbf{5} & 4 & 4 & 3 & 3 & 3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{erro}
+
+\begin{erro}{Correção a um ficheiro antigo: P9 --- 2.7-5 O que faz o \texttt{connect()}?}
+A tua resposta foi a \textbf{C}, e o Blackboard deu-a como \textbf{certa}: \emph{``cria um socket novo no cliente e liga esse socket ao servidor indicado''}.
+O ficheiro de respostas que te fiz antes dizia A, e \textbf{estava errado}. Já está corrigido aqui e no resumo.
+
+\textbf{Porque não é a A:} a primeira metade está certa (o cliente contacta o servidor TCP). Mas a segunda metade diz que, se já houver servidores na ligação, este novo servidor junta-se a ela. Isso é falso: uma ligação TCP é sempre \textbf{ponto-a-ponto}, só entre 1 cliente e 1 servidor. Uma frase falsa estraga a opção toda.
+
+\textbf{Porque não é a B:} está ao contrário. Quem chama o \texttt{connect()} é o \textbf{cliente}, e o servidor só espera no \texttt{accept()}.
+\end{erro}
+
+%=====================================================================
+\section{Respostas a todas as perguntas (por tema)}
+%=====================================================================
+
+Os números ``P'' são os da \textbf{primeira} versão do questionário (a do ficheiro ``Ver avaliação''), porque a ordem muda em cada tentativa. Guia-te pelo código (ex.: 2.1-1).
+
+\subsection{Cliente-servidor vs P2P e serviços de transporte (2.1)}
+
+\textbf{2.1-1 Características do cliente-servidor: B, C, D.}
+Há um servidor com IP bem conhecido, sempre ligado, e o HTTP usa esta estrutura.
+A (cada processo pede e serve) e E (não há servidor sempre ligado) são P2P.
+
+\textbf{2.1-2 Características do P2P: C, D.}
+Não há servidor sempre ligado, e cada processo pede serviço aos outros e serve quem o contacta. A, B e E são de cliente-servidor.
+
+\textbf{2.1-4 Serviços do TCP: B, D, E.}
+Controlo de fluxo, controlo de congestionamento e entrega sem perdas. A (débito garantido) e F (tempo real) ninguém dá. C (best effort) é o UDP.
+
+\textbf{2.1-3 Serviços do UDP: só C (best effort).}
+O UDP não garante entrega, ordem, débito nem tempo, e não tem controlo de fluxo nem de congestionamento.
+
+\begin{ideia}
+TCP = fiável + fluxo + congestionamento. UDP = best effort e mais nada. Débito e tempo \textbf{ninguém} garante.
+\end{ideia}
+
+\subsection{Streaming de vídeo e CDNs (2.6)}
+
+\textbf{2.6-1 CDNs: A.} Guardam e servem várias cópias dos vídeos em vários sites espalhados geograficamente.
+Um ``mega-servidor'' central (B) não escala e é um ponto único de falha. Push com machine learning (C) e clientes a trocar vídeo entre si (D) não são o que uma CDN faz.
+
+\textbf{2.6-3 O que é o DASH: A.} Cada chunk está guardado em várias taxas. O cliente pede chunk a chunk, na taxa que cabe na largura de banda \emph{nesse momento}.
+A C está errada: o cliente pede \emph{uma} versão de cada chunk, e escolhe-a pela largura de banda, não pelo tamanho do ecrã.
+
+\textbf{2.6-4 Manifest file: C.} Diz ao cliente onde buscar cada segmento e em que taxas está codificado.
+
+\textbf{2.6-2 Definições:} 1 Chunk, 2 Manifest, 3 DASH, 4 Enter deep. O contrário do \emph{enter deep} é o \emph{bring home}: poucos clusters grandes, perto dos IXPs.
+
+\textbf{2.6-5 Netflix: só B.} O cliente pede chunks, e cada um pode vir numa taxa diferente e de um servidor diferente.
+A é falsa (a qualidade muda durante o vídeo) e C também (o cliente pode mudar de servidor a meio).
+
+\textbf{Playout (gráfico das escadas):} menor atraso inicial = \textbf{4}. Máximo de chunks no buffer com atraso 6 = \textbf{5}. As contas estão na secção anterior.
+
+\subsection{Programação com sockets (2.7)}
+
+\begin{lstlisting}
+# UDP cliente
+clientSocket = socket(AF_INET, SOCK_DGRAM)
+clientSocket.sendto(msg, (serverName, serverPort))   # endereco em CADA envio
+# UDP servidor
+serverSocket = socket(AF_INET, SOCK_DGRAM); serverSocket.bind(('', serverPort))
+msg, clientAddress = serverSocket.recvfrom(2048)     # endereco vem no datagrama
+serverSocket.sendto(resp, clientAddress)
+# TCP cliente
+clientSocket = socket(AF_INET, SOCK_STREAM)
+clientSocket.connect((serverName, serverPort))       # endereco so aqui
+clientSocket.send(msg)
+# TCP servidor
+serverSocket = socket(AF_INET, SOCK_STREAM); serverSocket.bind(('', serverPort))
+serverSocket.listen(1)
+connectionSocket, addr = serverSocket.accept()       # socket novo por cliente
+connectionSocket.send(resp)
+\end{lstlisting}
+
+\textbf{2.7-1 Socket UDP: B, D, G, H.} Clientes diferentes falam para o mesmo socket, a transferência de datagramas não é fiável, o endereço vai em cada envio e o socket cria-se com \texttt{SOCK\_DGRAM}.
+
+\textbf{2.7-2 Socket TCP: A, C, F, G.} Tem \texttt{accept()}, cria um socket novo por cliente, é um ``tubo'' fiável e ordenado e cria-se com \texttt{SOCK\_STREAM}. B, D, E e H são de UDP.
+
+\medskip
+\textbf{Perguntas de associar} (com o texto das opções do Blackboard):
+
+\begin{tabularx}{\textwidth}{l l L}
+\toprule
+Pergunta & Ação & Resposta certa \\
+\midrule
+2.7-1 Cliente UDP & Criar socket & Use the call \texttt{socket(AF\_INET, SOCK\_DGRAM)} \\
+ & Identificar o servidor & The client explicitly includes the destination IP address and port \#, when sending \\
+ & Enviar & Send using the socket created using \texttt{socket(AF\_INET, SOCK\_DGRAM)} \\
+\midrule
+2.7-3 Cliente TCP & Criar socket & Use the call \texttt{socket(AF\_INET, SOCK\_STREAM)} \\
+ & Identificar o servidor & The client uses \texttt{connect()} to bind its socket to a specific server; IP and port need not be stated in a send \\
+ & Enviar & Send using the socket created using \texttt{socket(AF\_INET, SOCK\_STREAM)} \\
+\midrule
+2.7-4 Servidor TCP & Criar socket & Use the call \texttt{socket(AF\_INET, SOCK\_STREAM)} \\
+ & Identificar o cliente & As the result of an \texttt{accept()}, a new socket is created, which binds the client and server together \\
+ & Enviar & Send using a socket \textbf{not} explicitly created via a call to \texttt{socket()} \\
+\midrule
+2.7-2 Servidor UDP & Criar socket & Use the call \texttt{socket(AF\_INET, SOCK\_DGRAM)} \\
+ & Identificar o cliente & The server explicitly includes the destination IP address and port \#, when sending \\
+ & Enviar & Send using the socket created using \texttt{socket(AF\_INET, SOCK\_DGRAM)} \\
+ & Como sabe IP e porta & The server determines the client IP address and port \# from an earlier datagram sent by this client \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\textbf{2.7-3 Resposta do servidor UDP: A.} O servidor tira o IP e a porta do cliente do datagrama recebido e tem de os indicar explicitamente no envio.
+D é o TCP (\texttt{accept()}). B está errada porque a porta do \emph{cliente} não é bem conhecida. C também, porque o DNS não serve para descobrir o cliente.
+
+\textbf{2.7-5 O que faz o \texttt{connect()}: C.} Cria um socket novo no cliente e liga-o ao servidor indicado. (Ver a correção na secção anterior.)
+
+\textbf{2.7-4 Quantos sockets? (5 ligações TCP na porta 80): 6.} São 5 sockets de ligação (um por cliente, criados pelo \texttt{accept()}) mais 1 socket de boas-vindas em \texttt{listen} na porta 80.
+
+\begin{ideia}
+\begin{itemize}
+  \item \textbf{UDP}: 1 socket serve todos os clientes, e o endereço vai em \textbf{cada} \texttt{sendto}.
+  \item \textbf{TCP}: 1 socket de boas-vindas + 1 socket por cliente. O endereço só se dá no \texttt{connect}, e envia-se pelo socket do \texttt{accept()}.
+\end{itemize}
+\end{ideia}
+
+\end{document}

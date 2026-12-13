@@ -1,0 +1,978 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,booktabs,tabularx,array,enumitem,xcolor,listings}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% caixas
+\newtcolorbox{teste}{colback=red!4,colframe=red!60!black,fonttitle=\bfseries,title=No teste,breakable}
+\newtcolorbox{ideia}{colback=blue!4,colframe=blue!50!black,fonttitle=\bfseries,title=Ideia-chave,breakable}
+\newtcolorbox{exemplo}[1][]{colback=green!4,colframe=green!40!black,fonttitle=\bfseries,title={Exemplo resolvido#1},breakable}
+
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,frame=single,framerule=0.3pt,
+  keywordstyle=\bfseries,language=Python,showstringspaces=false,aboveskip=4pt,belowskip=4pt}
+
+\title{\textbf{Engenharia de Serviços em Rede}\\[2pt]\large Resumo para o teste}
+\author{Cap.~2 (Aplicações) \textperiodcentered{} Multicast \textperiodcentered{} Cap.~9 (Multimédia)\\ SIP \textperiodcentered{} RTP/RTCP \textperiodcentered{} SCTP \textperiodcentered{} QUIC}
+\date{Baseado nos slides 1--4, fichas de autoavaliação 1--4, exame 2024/25 e Questões de Revisão do Cap.~2}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Camada de aplicação (Cap.~2)}
+%=====================================================================
+
+\subsection{Princípios das aplicações em rede}
+
+\begin{itemize}
+  \item Uma aplicação em rede é um conjunto de programas que correm em \textbf{sistemas finais diferentes} e comunicam pela rede (ex.: o browser e o servidor web).
+  \item Os equipamentos do núcleo da rede (routers, switches) \textbf{não correm aplicações}. Por isso basta escrever software para as pontas, e as aplicações desenvolvem-se e espalham-se depressa.
+  \item \textbf{Princípio end-to-end}: a inteligência (lógica da aplicação) fica nos sistemas finais e não no núcleo. Os slides chamam-lhe \emph{complexity at network edge}.
+\end{itemize}
+
+\subsubsection*{Arquiteturas: cliente-servidor vs P2P}
+
+\textbf{Cliente-servidor}
+\begin{itemize}
+  \item \textbf{Servidor}: sempre ligado, \textbf{IP permanente}, escala com data centers.
+  \item \textbf{Clientes}: falam com o servidor, podem estar ligados só às vezes, podem ter \textbf{IP dinâmico} e \textbf{não falam diretamente entre si}.
+  \item Ex.: Web (HTTP), e-mail.
+\end{itemize}
+
+\textbf{P2P (peer-to-peer)}
+\begin{itemize}
+  \item \textbf{Não há servidor sempre ligado}: sistemas finais quaisquer falam diretamente uns com os outros.
+  \item Cada peer \textbf{pede serviço a outros e serve outros em troca}.
+  \item \textbf{Self-scalability}: cada peer novo traz procura, mas também \textbf{capacidade} nova.
+  \item Os peers ligam-se e desligam-se e mudam de IP (\emph{churn}), por isso a gestão é complexa.
+  \item Ex.: BitTorrent (ficheiros), KanKan (streaming), Skype antigo (VoIP).
+\end{itemize}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L}
+\toprule
+ & Cliente-servidor & P2P \\
+\midrule
+Foco & Troca de dados & Conectividade, comunicação \\
+Transmissão & O servidor presta todos os serviços & Os peers são servidores \emph{e} clientes \\
+Custo & Mais caro (servidores, data centers) & Mais barato, sem servidor central \\
+Gestão & Simples & Complexa \\
+Desempenho & Robusto, pode ser expandido & Pode piorar com muitos peers \\
+Largura de banda & Depende sobretudo da ligação do servidor & Não pré-alocada, depende dos recursos de cada peer \\
+Segurança & Servidor único, mais seguro & Depende dos peers \\
+Falhas & Servidor = ponto único de falha & Resiliente à saída de peers \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection*{Processos, sockets e endereçamento}
+\begin{itemize}
+  \item \textbf{Processo} = programa a correr num host. No mesmo host comunicam por IPC (do SO). Em hosts diferentes comunicam \textbf{trocando mensagens}.
+  \item \textbf{Processo cliente} = quem \textbf{inicia} a comunicação. \textbf{Processo servidor} = quem \textbf{espera} ser contactado. Mesmo numa aplicação P2P cada peer tem processos cliente e servidor.
+  \item \textbf{Socket} = a ``porta'' entre o processo e a camada de transporte. Do lado de cima controla o programador, do lado de baixo controla o SO.
+  \item Os sockets podem ser \textbf{TCP} (stream), \textbf{UDP} (datagram) ou \textbf{raw} (acesso direto a ICMP ou à camada 2).
+  \item O \textbf{IP sozinho não chega} para identificar um processo, porque no mesmo host correm muitos. O identificador é \textbf{IP + porta} (ex.: HTTP 80, SMTP 25).
+\end{itemize}
+
+\subsubsection*{O que define um protocolo de aplicação}
+\begin{itemize}
+  \item \textbf{Tipos} de mensagens (pedido, resposta), a \textbf{sintaxe} (campos e como se separam), a \textbf{semântica} (o que significam os campos) e as \textbf{regras} de quando e como enviar e responder.
+  \item \textbf{Abertos}: definidos em RFCs, o que garante interoperabilidade (HTTP, SMTP). \textbf{Proprietários}: Skype, Zoom.
+\end{itemize}
+
+\subsection{Que serviço de transporte precisa uma aplicação?}
+
+Quatro dimensões: \textbf{integridade dos dados} (aceita perdas?), \textbf{tempo} (atraso baixo?), \textbf{débito} (precisa de um mínimo, ou é \emph{elástica}?) e \textbf{segurança}.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{l l L l}
+\toprule
+Aplicação & Perdas & Débito & Sensível ao tempo \\
+\midrule
+Transferência de ficheiros, e-mail, Web & não tolera & elástico & não \\
+Áudio/vídeo em tempo real & tolera & áudio kbps--1\,Mbps; vídeo 10\,kbps--5\,Mbps & sim, dezenas de ms \\
+Áudio/vídeo gravado (streaming) & tolera & igual ao anterior & sim, alguns segundos \\
+Jogos interativos & tolera & poucos kbps para cima & sim, dezenas de ms \\
+Mensagens instantâneas & não tolera & elástico & sim e não \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{L L}
+\toprule
+\textbf{TCP} & \textbf{UDP} \\
+\midrule
+Transporte \textbf{fiável} entre processos & Transporte \textbf{não fiável} (best effort) \\
+\textbf{Controlo de fluxo}: não afoga o recetor & Sem controlo de fluxo \\
+\textbf{Controlo de congestão}: trava o emissor quando a rede está cheia & Sem controlo de congestão \\
+\textbf{Orientado à ligação} (handshake antes dos dados) & Sem ligação \\
+\emph{Não dá}: tempo, débito mínimo, segurança & \emph{Não dá}: nada disto \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Então porque existe o UDP?} É simples, não tem handshake nem retransmissões que atrasem, e a aplicação controla quando e quanto envia. É bom para tempo real e para quem quer implementar os seus próprios mecanismos (ex.: QUIC).
+
+\textbf{TLS}: TCP e UDP ``puros'' não cifram (uma password vai em claro). O TLS dá ligações TCP \textbf{cifradas}, \textbf{integridade} dos dados e \textbf{autenticação} das pontas. É implementado \textbf{na camada de aplicação}: a aplicação usa uma biblioteca TLS, que por sua vez usa o TCP.
+
+\begin{center}
+\begin{tabular}{l l l}
+\toprule
+Aplicação & Protocolo de aplicação & Transporte \\
+\midrule
+E-mail & SMTP & TCP \\
+Terminal remoto & Telnet & TCP \\
+Web & HTTP/1.1, \textbf{HTTP/3} & TCP, \textbf{QUIC/UDP} \\
+Ficheiros & FTP & TCP \\
+Streaming multimédia & HTTP + DASH & TCP \\
+Telefonia na Internet & SIP, RTP ou proprietário & UDP (ou TCP) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{teste}
+\begin{itemize}
+  \item \textbf{TCP dá}: fiabilidade, controlo de fluxo, controlo de congestão. \textbf{UDP dá}: só best effort.
+  \item \textbf{Débito garantido e tempo garantido nenhum dos dois dá.} É uma ``rasteira'' clássica nas perguntas de escolha múltipla.
+  \item Cliente-servidor = servidor sempre ligado + IP conhecido + HTTP. P2P = sem servidor sempre ligado + cada peer pede \emph{e} serve.
+\end{itemize}
+\end{teste}
+
+\subsection{Distribuição de ficheiros: cliente-servidor vs P2P}
+
+Queremos o tempo mínimo para distribuir um ficheiro de tamanho $F$ a $N$ peers. Notação: $u_s$ = upload do servidor; $u_i$, $d_i$ = upload e download do peer $i$; $d_{min} = \min_i d_i$. Assume-se que o núcleo da rede tem largura de banda de sobra, e que o gargalo está no acesso.
+
+\paragraph{Cliente-servidor.}
+\begin{itemize}
+  \item O servidor tem de enviar $N$ cópias, uma de cada vez, e demora $NF/u_s$.
+  \item O cliente mais lento demora $F/d_{min}$ a descarregar.
+\end{itemize}
+\[ \boxed{D_{c\text{-}s} \;\geq\; \max\left\{ \frac{NF}{u_s},\; \frac{F}{d_{min}} \right\}} \qquad \text{cresce \textbf{linearmente} com } N \]
+
+\paragraph{P2P.}
+\begin{itemize}
+  \item O servidor só tem de enviar \textbf{uma} cópia, em $F/u_s$.
+  \item O cliente mais lento continua a demorar $F/d_{min}$.
+  \item No total os clientes têm de receber $NF$ bits, e a taxa máxima de upload agregada é $u_s + \sum u_i$.
+\end{itemize}
+\[ \boxed{D_{P2P} \;\geq\; \max\left\{ \frac{F}{u_s},\; \frac{F}{d_{min}},\; \frac{NF}{u_s + \sum_{i=1}^{N} u_i} \right\}} \]
+O numerador cresce com $N$, mas o denominador também, porque cada peer traz capacidade. Por isso o P2P escala muito melhor e é sempre $\leq$ cliente-servidor nas mesmas condições.
+
+\begin{exemplo}[ (exame 2024/25)]
+$F = 4$\,Gbit, $u_s = 1$\,Gbps, $d_i = 500$\,Mbps, $u_i = 100$\,Mbps.
+\begin{itemize}
+  \item C-S, $N=10$: $\max\{10\cdot 4/1,\; 4/0{,}5\} = \max\{40, 8\} = \mathbf{40\,s}$. Mesmo com download infinito nunca desce de 40\,s, e se $N$ duplica o tempo duplica (80\,s).
+  \item C-S, $N=100$ e $d_i = 2$\,Gbps: $100\cdot 4/1 = \mathbf{400\,s}$. Aumentar o download dos clientes não ajuda, porque o gargalo é o servidor.
+  \item No C-S o \textbf{upload dos clientes não entra} na fórmula. No P2P entra.
+  \item P2P, $N=30$: $\max\{4/1,\; 4/0{,}5,\; 30\cdot 4/(1 + 30\cdot 0{,}1)\} = \max\{4, 8, 30\} = \mathbf{30\,s}$ (contra 120\,s em C-S).
+\end{itemize}
+Atenção às unidades: se o enunciado disser $1\,\text{k} = 1024$, então $4\,\text{Gbit} = 4\cdot 1024^3$ bits, mas $1\,\text{Gbps} = 10^9$\,bit/s.
+\end{exemplo}
+
+\subsection{BitTorrent}
+\begin{itemize}
+  \item O ficheiro é dividido em \textbf{chunks de 256\,kB}. O \textbf{torrent} é o grupo de peers que trocam chunks de um ficheiro. O \textbf{tracker} regista quem participa.
+  \item \textbf{Entrar}: o peer chega sem chunks, regista-se no tracker, recebe uma lista de peers e liga-se a um subconjunto deles (os ``vizinhos''). Enquanto descarrega também envia. Pode mudar de vizinhos.
+  \item Quando tem o ficheiro todo pode sair (egoísta) ou ficar a servir (altruísta).
+  \item \textbf{Pedir chunks}: pergunta periodicamente aos vizinhos que chunks têm e pede primeiro os \textbf{mais raros} (\emph{rarest first}), para que não desapareçam.
+  \item \textbf{Enviar chunks, tit-for-tat}: envia aos \textbf{4 peers que lhe mandam a maior taxa}. Os outros ficam \emph{choked}. Reavalia o top-4 a cada \textbf{10\,s}.
+  \item A cada \textbf{30\,s} escolhe 1 peer ao acaso e começa a enviar-lhe (\textbf{optimistic unchoke}). Se esse peer retribuir, pode entrar no top-4. Assim quem tem mais upload encontra melhores parceiros e recebe mais depressa.
+\end{itemize}
+
+\subsection{Vídeo, streaming e CDNs}
+
+\subsubsection*{Codificação de vídeo}
+\begin{itemize}
+  \item Vídeo = sequência de imagens a taxa constante (ex.: 24 imagens/s). Imagem = matriz de píxeis, cada um representado por bits.
+  \item A compressão aproveita a redundância:
+  \begin{itemize}
+    \item \textbf{Espacial} (dentro da imagem): em vez de $N$ valores da mesma cor, envia ``cor roxa, $N$ vezes''.
+    \item \textbf{Temporal} (entre imagens): em vez da imagem $i{+}1$ completa, envia só as diferenças para a imagem $i$.
+  \end{itemize}
+  \item \textbf{CBR} (constant bit rate): taxa de codificação fixa. \textbf{VBR} (variable bit rate): a taxa muda conforme a compressão espacial e temporal possível.
+  \item Exemplos: MPEG-1 (CD-ROM) 1,5\,Mbps; MPEG-2 (DVD) 3--6\,Mbps; MPEG-4 (Internet) 64\,kbps--12\,Mbps.
+  \item Compromisso: menos bits poupam largura de banda, mas custam mais processamento e perda de qualidade.
+\end{itemize}
+
+\subsubsection*{Os desafios do streaming}
+\begin{itemize}
+  \item O vídeo é mais de 80\% do tráfego da Internet (Netflix, YouTube...).
+  \item \textbf{Escala}: como chegar a milhares de milhões de utilizadores? Um mega-servidor não chega.
+  \item \textbf{Heterogeneidade}: os utilizadores têm capacidades diferentes (rede móvel vs fibra).
+  \item A largura de banda varia com o tempo (congestão em casa, no acesso, no núcleo, no servidor), e perdas e atrasos estragam o playout.
+  \item Solução: uma \textbf{infraestrutura distribuída na camada de aplicação} (DASH + CDN).
+\end{itemize}
+
+\subsubsection*{DASH: Dynamic Adaptive Streaming over HTTP}
+\begin{itemize}
+  \item \textbf{Servidor}: divide o vídeo em \textbf{chunks}. Cada chunk é codificado em \textbf{várias taxas} (qualidades), cada uma num ficheiro diferente, e os ficheiros são replicados por nós da CDN. O \textbf{manifest file} dá os URLs de cada chunk em cada taxa.
+  \item \textbf{Cliente}: mede periodicamente a largura de banda, consulta o manifest e pede \textbf{um chunk de cada vez}, escolhendo a \textbf{maior taxa sustentável} nesse momento. Pode mudar de taxa \emph{e de servidor} de chunk para chunk.
+  \item A \textbf{inteligência está no cliente}, que decide:
+  \begin{itemize}
+    \item \textbf{quando} pedir (para o buffer não esvaziar nem transbordar);
+    \item \textbf{que taxa} pedir (mais qualidade se houver mais largura de banda);
+    \item \textbf{onde} pedir (servidor perto ou com mais largura de banda).
+  \end{itemize}
+  \item Norma MPEG-DASH (ISO/IEC 23009-1). O equivalente da Apple é o \textbf{HLS} (HTTP Live Streaming).
+\end{itemize}
+
+\subsubsection*{CDN: Content Distribution Network}
+\textbf{Opção 1: um mega-servidor.} Não escala:
+\begin{itemize}
+  \item é um \textbf{ponto único de falha};
+  \item é um ponto de \textbf{congestão};
+  \item fica com um \textbf{caminho longo} para clientes distantes;
+  \item manda \textbf{várias cópias do mesmo vídeo} pelo mesmo link de saída.
+\end{itemize}
+\textbf{Opção 2: CDN}, que guarda e serve várias cópias em vários sites espalhados geograficamente:
+\begin{itemize}
+  \item \textbf{Enter deep} (Akamai, cerca de 325\,000 servidores em mais de 135 países): servidores \textbf{dentro} de muitas redes de acesso, a 1 salto do utilizador.
+  \item \textbf{Bring home} (Limelight): menos clusters (dezenas), maiores, em \textbf{POPs perto} das redes de acesso, mas não dentro delas.
+\end{itemize}
+
+\textbf{Como o cliente chega à CDN (redireção por DNS):}
+\begin{enumerate}
+  \item O Bob tira o URL \texttt{netcinema.com/6Y7B23V} da página web.
+  \item O DNS local do Bob tenta resolver esse nome.
+  \item O DNS autoritativo da netcinema devolve outro nome, \texttt{KingCDN.com/NetC6y\&B23V}.
+  \item O DNS autoritativo da KingCDN resolve esse nome e devolve o \textbf{IP do servidor da CDN} mais adequado.
+  \item O Bob pede o vídeo a esse servidor, por streaming HTTP.
+\end{enumerate}
+
+\textbf{OTT (over the top)}: o serviço corre ``por cima'' da Internet e tem de lidar com a congestão. Tem de decidir de que nó da CDN buscar o conteúdo, como o cliente se comporta com congestão, e que conteúdo pôr em que nó.
+
+\textbf{Netflix}: o registo e a contabilidade estão na cloud (Amazon), que também envia as várias versões dos vídeos para os servidores da CDN. O Bob escolhe um vídeo e recebe o \textbf{manifest}. Depois faz \textbf{streaming DASH} a partir dos servidores da CDN.
+
+\subsubsection*{Playout delay (exercício do gráfico em escada)}
+
+O servidor envia chunks a taxa constante (escada vermelha). Chegam com atraso variável (escada preta) e são reproduzidos a taxa constante depois de um atraso inicial (escada azul). Um chunk que chega \emph{depois} da sua hora de playout perde-se.
+
+\begin{exemplo}[ (Questões de Revisão, 2.6)]
+Chegadas lidas do gráfico (1 chunk por unidade de tempo; o 1.\textordmasculine{} chega em $t=10$):
+
+\begin{center}\small
+\begin{tabular}{l*{11}{c}}
+\toprule
+Chunk $k$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 \\
+Chega em & 10 & 12 & 13 & 13 & 14 & 17 & 19 & 20 & 22 & 23 & 24 \\
+Toca em (atraso 6) & 16 & 17 & 18 & 19 & 20 & 21 & 22 & 23 & 24 & 25 & 26 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Menor atraso inicial $d$}: o chunk $k$ toca em $10 + d + (k-1)$, que tem de ser $\geq$ chegada($k$). Logo $d \geq \max_k[\text{chegada}(k) - (k-1)] - 10 = 14 - 10 = \mathbf{4}$. Com $d=3$ o chunk 9 tocaria em 21 mas só chega em 22.
+
+\textbf{Buffer máximo (com atraso 6)} = recebidos $-$ tocados. Entre $t=14$ e $t=16$ já chegaram 5 chunks e nenhum tocou, por isso o máximo é \textbf{5}.
+\end{exemplo}
+
+\subsection{Programação com sockets}
+
+Aplicação de exemplo: o cliente lê uma linha do teclado e envia-a ao servidor, o servidor converte-a para maiúsculas e devolve-a, e o cliente mostra-a.
+
+\subsubsection*{UDP: sem ligação}
+\begin{itemize}
+  \item Não há handshake. O emissor \textbf{junta explicitamente o IP e a porta de destino a cada pacote}, e o recetor tira o IP e a porta do emissor do pacote recebido.
+  \item Os dados podem perder-se ou chegar fora de ordem. Do ponto de vista da aplicação, o UDP transfere grupos de bytes (``datagramas'') sem fiabilidade.
+  \item O servidor usa \textbf{um único socket} para todos os clientes.
+\end{itemize}
+\begin{minipage}[t]{0.49\textwidth}
+\begin{lstlisting}[title=UDPClient]
+from socket import *
+clientSocket = socket(AF_INET, SOCK_DGRAM)
+clientSocket.sendto(msg.encode(),
+                    (serverName, serverPort))
+resp, serverAddress = \
+    clientSocket.recvfrom(2048)
+clientSocket.close()
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\begin{lstlisting}[title=UDPServer]
+serverSocket = socket(AF_INET, SOCK_DGRAM)
+serverSocket.bind(('', 12000))
+while True:
+    msg, clientAddress = \
+        serverSocket.recvfrom(2048)
+    serverSocket.sendto(msg.upper(),
+                        clientAddress)
+\end{lstlisting}
+\end{minipage}
+
+\subsubsection*{TCP: orientado à ligação}
+\begin{itemize}
+  \item O processo servidor tem de estar a correr antes e ter um \textbf{socket de boas-vindas} (\texttt{listen}).
+  \item O cliente cria o socket e faz \texttt{connect} para o IP e a porta do servidor. Aí o TCP do cliente estabelece a ligação com o TCP do servidor (3-way handshake).
+  \item Quando é contactado, o servidor faz \texttt{accept()}, que \textbf{cria um socket novo só para esse cliente}. Assim o servidor fala com vários clientes ao mesmo tempo, distinguidos pela porta de origem.
+  \item Do ponto de vista da aplicação, o TCP é um ``tubo'' de bytes \textbf{fiável e ordenado}. Depois do \texttt{connect} já não se indica o endereço em cada envio.
+\end{itemize}
+\begin{minipage}[t]{0.49\textwidth}
+\begin{lstlisting}[title=TCPClient]
+clientSocket = socket(AF_INET, SOCK_STREAM)
+clientSocket.connect((serverName, 12000))
+clientSocket.send(msg.encode())
+resp = clientSocket.recv(1024)
+clientSocket.close()
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\begin{lstlisting}[title=TCPServer]
+serverSocket = socket(AF_INET, SOCK_STREAM)
+serverSocket.bind(('', 12000))
+serverSocket.listen(1)
+while True:
+    connSocket, addr = serverSocket.accept()
+    s = connSocket.recv(1024)
+    connSocket.send(s.upper())
+    connSocket.close()  # nao o welcoming
+\end{lstlisting}
+\end{minipage}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{l L L}
+\toprule
+ & \textbf{Socket UDP} & \textbf{Socket TCP} \\
+\midrule
+Criar & \texttt{socket(AF\_INET, SOCK\_DGRAM)} & \texttt{socket(AF\_INET, SOCK\_STREAM)} \\
+Serviço & Datagramas, não fiável & Byte-stream fiável e ordenado (``tubo'') \\
+Destino & IP + porta \textbf{em cada} \texttt{sendto} & Só no \texttt{connect}; depois é \texttt{send} \\
+Servidor & 1 socket para todos os clientes & 1 de boas-vindas + 1 por cliente (\texttt{accept}) \\
+Responder & Tira o endereço do \texttt{recvfrom} e põe-no no \texttt{sendto} & Escreve no \texttt{connectionSocket} desse cliente \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{teste}
+\begin{itemize}
+  \item \textbf{Quantos sockets?} Um servidor web com 5 ligações TCP na porta 80 tem \textbf{6 sockets}: 5 de ligação mais o de boas-vindas.
+  \item \textbf{O que faz o \texttt{connect()}?} No Blackboard a resposta certa é: \emph{``cria um socket novo no cliente e liga-o ao servidor indicado''}. A opção ``o cliente contacta o servidor e, se já houver servidores na ligação, junta este'' está \textbf{errada}, porque uma ligação TCP é sempre ponto-a-ponto (1 cliente, 1 servidor).
+  \item No servidor TCP, envia-se pelo socket que o \texttt{accept()} devolve, ou seja, um socket \textbf{não criado explicitamente com \texttt{socket()}}.
+  \item Num servidor UDP, o IP e a porta do cliente vêm do datagrama recebido (\texttt{recvfrom}) e têm de ser indicados explicitamente no \texttt{sendto}. O \texttt{accept()} é só do TCP.
+\end{itemize}
+\end{teste}
+
+\subsection{Digitalização}
+\begin{itemize}
+  \item \textbf{Texto}: cada carácter passa a um código binário. Com $n$ bits há $2^n$ símbolos; o ASCII (1961) usa 8 bits, o que dá 256.
+  \item \textbf{Imagem}: matriz de píxeis, cada um com um código de cor. Com 4 bits há 16 cores, com 8 bits 256, e com \textbf{24 bits} (RGB, 8 por componente) 16,7 milhões (\emph{true color}). O CMYK é usado na impressão. Uma imagem $1920\times1080$ tem cerca de 2\,MP.
+  \item \textbf{Áudio}: amostrar o sinal ao longo do tempo e converter cada amostra em bits. Mais amostras e mais bits dão melhor som, mas ficheiros maiores. WAV: 44,1\,kHz e 16 bits por amostra. MP3: com compressão, usado em streaming.
+\end{itemize}
+
+%=====================================================================
+\section{Multicast: comunicação em grupo}
+%=====================================================================
+
+\subsection{Motivação}
+\begin{itemize}
+  \item Há aplicações ponto-a-multiponto e multiponto-a-multiponto (IPTV, conferências, distribuição de software).
+  \item Usar \textbf{vários unicasts} é caro: a fonte tem de manter a lista completa de recetores e envia muitas cópias iguais, o que gasta processamento e transmissão.
+  \item \textbf{Multicast}: envia-se \textbf{uma só cópia} para um \textbf{endereço de grupo}, e os nós da rede (routers) encaminham e \textbf{duplicam só quando é preciso}. O endereço de grupo é uma abstração: a fonte não precisa de saber quem são os recetores.
+  \item São precisas duas peças:
+  \begin{enumerate}
+    \item um protocolo \textbf{host $\leftrightarrow$ router} para dizer ``quero este grupo'': \textbf{IGMP} (IPv4) ou \textbf{MLD} (IPv6);
+    \item um protocolo \textbf{router $\leftrightarrow$ router} para construir a \textbf{árvore de distribuição} (ex.: PIM). O objetivo é chegar a todos os membros com o mínimo de cópias.
+  \end{enumerate}
+  \item Os conceitos aplicam-se também na camada de aplicação (multicast \textbf{overlay}).
+\end{itemize}
+
+\subsection{IGMP: gestão de membros na LAN}
+\begin{itemize}
+  \item O host quer entrar num grupo e envia um \textbf{IGMP Report} não solicitado. O router local apanha-o e usa o protocolo de encaminhamento multicast para se juntar ao grupo.
+  \item Periodicamente o router \textbf{querier} envia \textbf{IGMP Query} para saber que grupos ainda têm membros, e os hosts respondem com Reports.
+  \item \textbf{Evitar respostas repetidas}: cada host arranca um \textbf{temporizador aleatório} por grupo. Quando o temporizador expira envia o Report, mas se entretanto ouvir o Report de outro host para o mesmo grupo, cancela o seu.
+  \item Se não houver Reports para um grupo durante algum tempo, o router assume que já não há membros e sai do grupo.
+\end{itemize}
+\begin{center}
+\begin{tabularx}{\textwidth}{l L}
+\toprule
+Versão & O que traz \\
+\midrule
+IGMPv1 & Básico. Quem é o querier é decidido pelo protocolo de encaminhamento multicast. \\
+IGMPv2 & \textbf{Eleição do querier} e mensagem \textbf{Leave Group}, que reduz a latência de saída. \\
+IGMPv3 & \textbf{Filtragem por fonte}: o Report pode \emph{incluir} ou \emph{excluir} uma lista de fontes (é a base do SSM). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Alternativas de desenho}
+\begin{itemize}
+  \item \textbf{ASM} (Any-Source Multicast): o host recebe do grupo vindo de \emph{qualquer} fonte e só indica o grupo, \textbf{(*, G)}.
+  \item \textbf{SSM} (Source-Specific Multicast): o host só quer uma fonte específica e indica \textbf{(S, G)}. Obriga a árvores baseadas na fonte.
+  \item \textbf{Como construir a árvore:}
+  \begin{itemize}
+    \item \textbf{Opt-in}: os nós indicam os grupos que querem, e a árvore constrói-se a partir dos \emph{joins} dos clientes. Ex.: PIM-SM.
+    \item \textbf{Opt-out} (flood \& prune): assume-se que todos querem, inunda-se tudo, e quem não quer corta-se com \emph{prune}. Ex.: PIM-DM.
+  \end{itemize}
+  \item \textbf{Tipo de árvore:} baseada na fonte ou partilhada (tabela abaixo).
+\end{itemize}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L}
+\toprule
+ & Source-based tree & Shared tree \\
+\midrule
+Quantas & \textbf{Uma por fonte} & \textbf{Uma para o grupo todo} \\
+Raiz & Router adjacente à fonte & Nó escolhido: \textbf{RP} (Rendezvous Point), configurado ou eleito \\
+Join & \textbf{(S, G)} enviado ao router a montante & \textbf{(*, G)}, sem indicar a fonte \\
+Vantagem & Caminhos de dados \textbf{eficientes} (mais curtos) & \textbf{Escala melhor} com muitas fontes (menos estado nos routers) \\
+Desvantagem & Não escala com muitas fontes (estado por fonte) & Caminhos menos eficientes. É preciso escolher o RP e levar os dados fonte $\to$ RP (encapsulamento unicast) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{RPF: Reverse Path Forwarding}
+\begin{itemize}
+  \item O router determina a \textbf{interface a montante} (upstream) para o grupo, que é a interface por onde \emph{ele próprio} enviaria para chegar à fonte (ou ao RP).
+  \item Essa interface é usada como \textbf{saída das mensagens de controlo} (join, leave, prune) e como \textbf{única entrada aceite para os dados}. Se um pacote chega por outra interface é \textbf{descartado}, o que evita duplicados e ciclos.
+  \item O PIM consulta a \textbf{MRIB} (Multicast Routing Information Base), parecida com uma tabela de encaminhamento unicast.
+\end{itemize}
+
+\subsection{PIM: Protocol Independent Multicast}
+É ``independente'' porque funciona por cima de \textbf{qualquer protocolo de encaminhamento unicast} (usa a tabela unicast para o RPF e não tem tabela própria). Há dois modos, porque o melhor depende de como os recetores estão distribuídos. Outros protocolos multicast: DVMRP, MOSPF.
+
+\subsubsection*{PIM-SM (Sparse Mode): recetores poucos e espalhados}
+\begin{itemize}
+  \item É \textbf{opt-in}: só encaminha tráfego depois de um router a jusante o pedir. É o protocolo mais usado em ambientes esparsos (Internet, IPTV, domínios grandes).
+  \item Por omissão usa uma \textbf{shared tree com raiz no RP} (RPT). Também suporta source-based trees, para:
+  \begin{itemize}
+    \item evitar o encapsulamento;
+    \item otimizar o caminho dos dados;
+    \item suportar SSM.
+  \end{itemize}
+  \item Funcionamento:
+  \begin{enumerate}
+    \item os hosts avisam por IGMP/MLD;
+    \item um router da LAN é eleito \textbf{DR} (Designated Router), que fica responsável por se juntar ao grupo e encaminhar o tráfego;
+    \item os routers enviam \textbf{PIM (*, G) Join} em direção ao RP, e cria-se estado de encaminhamento em cada router do caminho.
+  \end{enumerate}
+  \item \textbf{Soft-state}: o estado expira se não for refrescado, e por isso os joins são reenviados periodicamente.
+  \item \textbf{+} É independente do unicast, escala bem, suporta ASM e SSM, e tem shared trees (sem estado por fonte) e source trees (caminhos eficientes).
+  \item \textbf{$-$} As shared trees obrigam a encapsular e desencapsular entre a fonte e o RP, e é preciso um mecanismo para levar os dados da fonte ao RP.
+  \item \textbf{Não usa rede overlay}: trabalha nos routers, na camada de rede. Overlay é multicast \emph{aplicacional}.
+\end{itemize}
+
+\subsubsection*{PIM-DM (Dense Mode): recetores muitos e concentrados}
+\begin{itemize}
+  \item Assume que a maior parte da rede quer os dados. É \textbf{opt-out} (flood \& prune) e usa \textbf{só source-based trees}. Usa-se em domínios pequenos e em redes com poucos recursos.
+  \item Os dados são \textbf{inundados} por toda a rede, sempre com a verificação RPF (se não chegam pela interface mais perto da fonte, são descartados).
+  \item Um router que não precisa dos dados envia \textbf{PIM (S, G) Prune} para montante, e o router de cima deixa de lhe enviar.
+  \item O estado de prune \textbf{expira}: os dados voltam a chegar à zona cortada, que volta a fazer prune ou aceita.
+  \item Se aparecer um recetor novo numa zona cortada, o router envia \textbf{PIM (S, G) Graft} para montante, que é um pedido para voltar a entrar. O \textbf{Graft é a única mensagem PIM com ACK explícito}.
+  \item \textbf{+} É eficiente quando os recetores são densos e não precisa de configurar um RP.
+  \item \textbf{$-$} Todos os routers guardam estado por fonte, e não escala quando a maioria não quer os dados.
+\end{itemize}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L}
+\toprule
+ & PIM-SM & PIM-DM \\
+\midrule
+Modelo & Opt-in (join explícito) & Opt-out (flood \& prune) \\
+Árvores & Shared (RP) por omissão + source-based & Só source-based \\
+Mensagens & (*, G) Join, (S, G) Join & (S, G) Prune, (S, G) Graft (+ACK) \\
+Quando usar & Recetores esparsos, domínios grandes & Recetores densos, domínios pequenos \\
+Precisa de RP & Sim & Não \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Multicast aplicacional (overlay): desenhar árvores}
+\begin{itemize}
+  \item Os nós da overlay fazem o papel dos routers.
+  \item \textbf{Join}: o cliente pede ao nó vizinho, e o pedido sobe em direção à raiz até encontrar um nó que já esteja na árvore desse grupo. Cada nó do caminho passa a encaminhar para baixo.
+  \item Na \textbf{source-based} a raiz é o nó junto à fonte (uma árvore por fonte). Na \textbf{shared} a raiz é um nó escolhido (tipo RP) e a fonte envia-lhe os dados.
+  \item Se o caminho até à raiz já tem um ramo do grupo, junta-se aí e não cria caminho novo. Usa-se sempre o caminho mais curto (com custos iguais, conta-se os saltos).
+\end{itemize}
+
+\begin{teste}
+\begin{itemize}
+  \item Comparar \textbf{source-based vs shared} (raiz, (S,G) vs (*,G), eficiência vs escalabilidade).
+  \item Dizer \textbf{porque há PIM-SM e PIM-DM} (esparso vs denso) e dar um cenário para cada um.
+  \item Explicar \textbf{RPF} e para que serve (evitar ciclos e duplicados).
+  \item Desenhar a árvore numa overlay a partir dos joins.
+\end{itemize}
+\end{teste}
+
+%=====================================================================
+\section{Redes multimédia (Cap.~9)}
+%=====================================================================
+
+\subsection{Áudio e vídeo digitais}
+\begin{itemize}
+  \item O áudio analógico é \textbf{amostrado} a taxa constante (telefone 8000 amostras/s, CD 44\,100 amostras/s). Cada amostra é \textbf{quantizada} (arredondada), e com $2^n$ níveis usa $n$ bits. O arredondamento introduz \textbf{erro de quantização}.
+  \item \[ \boxed{\text{Débito} = \text{amostras/s} \times \text{bits por amostra}} \]
+  \item Telefone: $8000 \times 8 = 64$\,kbps. CD: 1,411\,Mbps. MP3: 96, 128, 160\,kbps. Telefonia IP: G.723.1 a 5,3\,kbps, G.711 a 64\,kbps.
+\end{itemize}
+\begin{exemplo}[ (ficha 3)]
+\begin{itemize}
+  \item 16\,000 amostras/s com 1024 níveis ($=2^{10}$, ou seja 10 bits) dá $16\,000\times10 = \mathbf{160}$\,\textbf{kbps}.
+  \item Uma hora de vídeo a 4\,Mbps: $4 \times 3600 = 14\,400$\,Mbit $= \mathbf{1800}$\,\textbf{MB}. Uma hora de áudio a 200\,kbps: $720$\,Mbit $= \mathbf{90}$\,\textbf{MB}. O vídeo pesa 20 vezes mais, mas o áudio é mais sensível a perdas, porque o ouvido nota mais.
+\end{itemize}
+\end{exemplo}
+
+\subsection{Três tipos de aplicações multimédia}
+\begin{enumerate}
+  \item \textbf{Streaming de conteúdo gravado} (YouTube, Netflix): o playout começa antes de ter o ficheiro todo, e como o conteúdo está guardado pode enviar-se \emph{mais depressa} do que se reproduz (o que implica um buffer no cliente).
+  \item \textbf{Voz/vídeo conversacional} (Zoom, WhatsApp, Skype): a interação humana \textbf{limita muito o atraso tolerável}.
+  \item \textbf{Streaming ao vivo} (um jogo de futebol em direto): enviado à medida que é produzido.
+\end{enumerate}
+
+\subsection{Streaming de vídeo gravado}
+\begin{itemize}
+  \item \textbf{Restrição de playout contínuo}: quando o playout começa, tem de respeitar o ritmo original. Mas o atraso da rede varia (\textbf{jitter}), e por isso é preciso um \textbf{buffer no cliente} e um \textbf{atraso de playout}.
+  \item Outros desafios: interatividade (pausa, avançar, recuar, saltar) e pacotes perdidos ou retransmitidos.
+\end{itemize}
+
+\subsubsection*{Buffer do cliente}
+O buffer enche à taxa variável $x(t)$ e esvazia à taxa de playout constante $r$. O nível do buffer é $Q(t)$ e o tamanho é $B$.
+\begin{enumerate}
+  \item O buffer enche até começar o playout, no instante $t_p$.
+  \item O playout começa em $t_p$.
+  \item O nível varia porque $x(t)$ varia e $r$ é fixo.
+\end{enumerate}
+Com $x$ a taxa média de chegada:
+\begin{itemize}
+  \item $x < r$: o buffer acaba por \textbf{esvaziar}, e o vídeo congela até voltar a encher (\emph{starvation}).
+  \item $x > r$: o buffer não esvazia, \textbf{desde que} o atraso inicial chegue para absorver a variação de $x(t)$.
+  \item \textbf{Compromisso}: um atraso inicial maior torna a starvation menos provável, mas o utilizador espera mais tempo para começar a ver.
+\end{itemize}
+\begin{exemplo}[ (ficha 3)]
+O servidor envia a 2\,Mbps e o cliente só começa depois de ter 8\,Mbit em buffer. O atraso inicial é $8/2 = \mathbf{4\,s}$.
+\end{exemplo}
+
+\subsubsection*{Streaming sobre UDP vs sobre HTTP/TCP}
+\begin{center}
+\begin{tabularx}{\textwidth}{L L}
+\toprule
+\textbf{UDP} (clássico, RTP + RTSP) & \textbf{HTTP/TCP} \\
+\midrule
+O servidor envia à taxa de codificação (= taxa de consumo), sem olhar à congestão & \texttt{HTTP GET} do ficheiro, à taxa máxima que o TCP deixar \\
+Playout delay curto (1--2\,s) só para tirar o jitter & A taxa flutua (controlo de congestão, retransmissões, entrega ordenada), por isso precisa de mais buffer \\
+Recuperação de erros na aplicação, se houver tempo & O TCP já recupera as perdas \\
+Precisa de \textbf{RTP/RTCP} e de um servidor \textbf{RTSP} para o controlo (play, pause, reposicionar) & \textbf{Não precisa de servidor de controlo}. Para saltar no vídeo faz um novo GET com o cabeçalho \textbf{byte-range} \\
+\textbf{Problemas}: (1) se a largura de banda descer abaixo da taxa de codificação há congelamentos e perdas; (2) precisa de uma ligação RTSP à parte; (3) \textbf{firewalls bloqueiam UDP}; difícil em larga escala & \textbf{Vantagens}: passa firewalls e é mais barato em larga escala. \textbf{Limitação}: dá a mesma qualidade a todos, não se adapta (daí o DASH) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{itemize}
+  \item \textbf{Backpressure no HTTP}: quando a aplicação tira $f$ bits do buffer, abre espaço para mais $f$ bits, e só aí o TCP deixa o servidor enviar mais $f$. Ou seja, com o buffer cheio, o servidor \textbf{não consegue enviar mais depressa do que o cliente consome}.
+  \item \textbf{Reposicionar}: se o cliente salta em $t_0$ para um instante $t > t_0 + B/r$, os $B$ bits que estavam no buffer são deitados fora (e a largura de banda que gastaram foi desperdiçada).
+\end{itemize}
+
+\subsection{Voz sobre IP (VoIP)}
+\begin{itemize}
+  \item \textbf{Atraso fim-a-fim}: \textbf{$<$ 150\,ms é bom} e \textbf{$>$ 300\,ms é mau}. O atraso inclui a camada de aplicação (pacotização, playout) e a rede.
+  \item Também é preciso \textbf{iniciar a sessão} (como é que quem recebe a chamada anuncia o IP, a porta e o codec? É o SIP) e há serviços de valor acrescentado (reencaminhar, gravar...).
+  \item A fala alterna entre \textbf{talk spurts} e silêncios, e só se geram pacotes durante a fala. A 64\,kbps, cada \textbf{chunk de 20\,ms} tem $8\,\text{kB/s} \times 0{,}02 = \mathbf{160}$\,\textbf{bytes}. Junta-se um cabeçalho de aplicação, encapsula-se em UDP e envia-se a cada 20\,ms.
+  \item \textbf{Perdas}:
+  \begin{itemize}
+    \item \textbf{de rede}: o datagrama perde-se porque o buffer de um router encheu;
+    \item \textbf{por atraso}: o pacote chega depois da hora de playout. \emph{Um pacote atrasado é um pacote perdido} (máximo típico 300\,ms).
+  \end{itemize}
+  Conforme o codec e a ocultação de perdas, \textbf{toleram-se 1--10\% de perdas}.
+  \item \textbf{Jitter}: dois pacotes consecutivos podem chegar com uma diferença maior ou menor do que 20\,ms.
+\end{itemize}
+
+\subsubsection*{Playout delay fixo}
+O chunk com timestamp $t$ é reproduzido em $t+q$. Se chegar depois de $t+q$, perde-se.
+\begin{itemize}
+  \item $q$ grande: menos perdas.
+  \item $q$ pequeno: melhor interatividade.
+\end{itemize}
+
+\subsubsection*{Playout delay adaptativo}
+O objetivo é ter atraso baixo \emph{e} poucas perdas por atraso. Estima-se o atraso da rede com uma média móvel exponencial (\textbf{EWMA}, como no RTT do TCP):
+\[ d_i = (1-\alpha)\,d_{i-1} + \alpha\,(r_i - t_i) \qquad (\alpha \approx 0{,}1) \]
+\[ v_i = (1-\beta)\,v_{i-1} + \beta\,|r_i - t_i - d_i| \qquad \text{(desvio médio)} \]
+\[ \boxed{\text{playout}_i = t_i + d_i + K\,v_i} \quad \text{(só para o 1.\textordmasculine{} pacote do talk spurt)} \]
+Aqui $t_i$ é o timestamp (envio) e $r_i$ a hora de receção. $d_i$ e $v_i$ calculam-se a cada pacote, mas \textbf{só se aplicam no início de cada talk spurt}: o silêncio estica ou encolhe, e dentro do spurt continua a tocar a cada 20\,ms.
+
+\textbf{Como se deteta o início de um talk spurt?} Sem perdas, quando a diferença entre timestamps seguidos é $>$ 20\,ms. Com perdas possíveis, quando a diferença de timestamps é $>$ 20\,ms \textbf{e} os números de sequência não têm buraco.
+
+\subsubsection*{Recuperar de perdas}
+Retransmitir (ACK/NAK) demora cerca de 1 RTT, o que é demais. Usa-se \textbf{FEC} (Forward Error Correction): enviar informação a mais para recuperar sem retransmitir.
+\begin{enumerate}
+  \item \textbf{FEC simples (XOR)}: por cada grupo de $n$ chunks envia-se um chunk redundante, que é o XOR dos $n$. Envia $n{+}1$ chunks (\textbf{+1/n de largura de banda}) e recupera \textbf{1 perda} em $n{+}1$, à custa de mais atraso de playout.
+  \item \textbf{Piggyback de um stream de baixa qualidade}: cada pacote leva também uma versão fraca do chunk anterior (ex.: nominal PCM a 64\,kbps + redundante GSM a 13\,kbps). Uma perda não consecutiva é ocultada com a versão fraca. Generaliza-se juntando os chunks $n{-}1$ e $n{-}2$.
+  \item \textbf{Interleaving}: cada chunk de 20\,ms é partido em 4 unidades de 5\,ms, e cada pacote leva unidades de chunks diferentes. Se um pacote se perde, fica a faltar só um bocadinho de cada chunk. \textbf{Não tem overhead}, mas aumenta a latência.
+\end{enumerate}
+
+\subsubsection*{Skype (arquitetura antiga)}
+\begin{itemize}
+  \item Protocolo proprietário e cifrado, descoberto por engenharia reversa.
+  \item Componentes P2P: os \textbf{clientes} ligam-se diretamente uns aos outros para a chamada; os \textbf{supernós} (SN) são peers com funções especiais e formam uma \textbf{overlay} para localizar clientes; há um \textbf{servidor de login} centralizado.
+  \item Funcionamento:
+  \begin{enumerate}
+    \item o cliente contacta um SN por TCP;
+    \item faz login no servidor central;
+    \item obtém o IP de quem quer chamar através da overlay de SNs;
+    \item liga diretamente.
+  \end{enumerate}
+  \item \textbf{NAT}: se a Alice e o Bob estão ambos atrás de NAT, nenhum pode iniciar a ligação ao outro. Cada um mantém uma ligação aberta ao seu SN, e os SNs fazem de \textbf{relay} (Alice $\to$ SN da Alice $\to$ SN do Bob $\to$ Bob).
+\end{itemize}
+
+%=====================================================================
+\section{SIP: Session Initiation Protocol (RFC 3261)}
+%=====================================================================
+
+\subsection{Objetivo e visão}
+\begin{itemize}
+  \item É um protocolo de \textbf{sinalização} (controlo) na camada de aplicação, para \textbf{criar, modificar e terminar sessões} com um ou mais participantes: chamadas na Internet, distribuição multimédia, conferências.
+  \item \textbf{Visão}: todas as chamadas e videoconferências passam pela Internet. As pessoas são identificadas por \textbf{nome ou e-mail}, não por número, e podem ser contactadas onde quer que estejam, em qualquer dispositivo.
+  \item \textbf{Funcionalidades}:
+  \begin{itemize}
+    \item \textbf{localização} do utilizador;
+    \item \textbf{disponibilidade} (se quer atender);
+    \item \textbf{capacidades} (que media e codecs suporta);
+    \item \textbf{estabelecer} a sessão (ex.: tocar);
+    \item \textbf{gerir} a sessão: adicionar streams, mudar o codec, convidar outros, transferir, pôr em espera, terminar.
+  \end{itemize}
+\end{itemize}
+
+\subsection{Características}
+\begin{itemize}
+  \item \textbf{SIP URI}, parecido com um e-mail: \texttt{sip:bob@domain.com}. A forma geral é\\ \texttt{sip|sips:user:password@host:port;params?headers}.
+  \item Modelo pedido/resposta \textbf{tipo HTTP}: mensagens em texto legível, com os cabeçalhos e os códigos de estado do HTTP.
+  \item Usa as ideias de pesquisa \textbf{recursiva e iterativa do DNS}.
+  \item Usa o \textbf{SDP} (Session Description Protocol) para descrever a sessão: IP, porta e codec, com tipos à MIME.
+  \item Dá \textbf{primitivas, não serviços}: é um componente que se junta a RTP, RTSP, SDP... para fazer a arquitetura multimédia completa.
+  \item Corre sobre \textbf{TCP, UDP, SCTP, DCCP}... Porta por omissão: \textbf{5060}.
+\end{itemize}
+
+\subsection{Entidades}
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}l L}
+\toprule
+User Agent (UA) & Está em cada terminal. O \textbf{UAC} faz pedidos e o \textbf{UAS} recebe pedidos e responde. \\
+Registrar & Aceita os pedidos \textbf{REGISTER} e guarda a informação (endereço SIP, IP do dispositivo, estado) no Location Service do domínio. \\
+Proxy server & É servidor e cliente: faz pedidos \emph{em nome} de outros clientes, encaminha e aplica políticas. Equivale ao \textbf{DNS recursivo} (mais o setup do TCP). \\
+Redirect server & Manda o cliente contactar outro URI (``tenta ali''). Equivale ao \textbf{DNS iterativo}. \\
+Location Service & Base de dados endereço SIP $\leftrightarrow$ endereço IP, usada pelos proxies e redirect servers. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Mensagens}
+\begin{minipage}[t]{0.5\textwidth}
+\textbf{Pedidos (métodos)}
+\begin{itemize}
+  \item \textbf{REGISTER}: ``recebo chamadas neste IP''
+  \item \textbf{INVITE}: estabelece a sessão
+  \item \textbf{ACK}: confirma (fecha o INVITE)
+  \item \textbf{CANCEL}: cancela um pedido pendente (não desfaz uma chamada já feita)
+  \item \textbf{BYE}: termina a sessão
+  \item \textbf{OPTIONS}: pergunta as capacidades
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{Respostas}
+\begin{itemize}
+  \item \textbf{1xx} provisória (100 Trying, 180 Ringing)
+  \item \textbf{2xx} sucesso (200 OK)
+  \item \textbf{3xx} redireção
+  \item \textbf{4xx} erro do cliente (ex.: busy, forbidden)
+  \item \textbf{5xx} erro do servidor
+  \item \textbf{6xx} falha global (ex.: \textbf{606 Not Acceptable})
+\end{itemize}
+\end{minipage}
+
+\subsection{Chamada para um IP conhecido}
+\begin{enumerate}
+  \item A Alice (167.180.112.24) envia \textbf{INVITE} ao Bob (193.64.210.89, porta 5060). O SDP indica o IP, a porta e o codec em que ela quer receber: \texttt{m=audio 38060 RTP/AVP 0}, ou seja PCM $\mu$-law na porta 38060.
+  \item O terminal do Bob toca e ele responde \textbf{200 OK} com o seu SDP: \texttt{m=audio 48753 RTP/AVP 3}, ou seja GSM na porta 48753.
+  \item A Alice envia \textbf{ACK}. A partir daí o áudio flui diretamente: a Alice recebe $\mu$-law na 38060 e o Bob recebe GSM na 48753.
+\end{enumerate}
+\textbf{Negociação de codec}: se o Bob não tiver $\mu$-law, responde \textbf{606 Not Acceptable} com a lista dos codecs que tem, e a Alice envia um novo INVITE com outro codec. O Bob também pode \textbf{rejeitar} a chamada (busy, gone, payment required, forbidden).
+
+\begin{lstlisting}[language={},title={INVITE quando nao se sabe o IP do Bob (sao precisos servidores SIP)}]
+INVITE sip:bob@domain.com SIP/2.0
+Via: SIP/2.0/UDP 167.180.112.24        <- Alice usa UDP
+From: sip:alice@hereway.com
+To: sip:bob@domain.com
+Call-ID: a2e3a@pigeon.hereway.com      <- unico por chamada
+Content-Type: application/sdp
+Content-Length: 885
+
+c=IN IP4 167.180.112.24
+m=audio 38060 RTP/AVP 0
+\end{lstlisting}
+
+\subsection{Localização: registrar e proxy}
+\begin{itemize}
+  \item \textbf{Problema}: quem liga só tem o nome ou e-mail de quem recebe, e o IP muda (mobilidade, DHCP, vários dispositivos).
+  \item O resultado pode depender da \textbf{hora} (trabalho ou casa), de \textbf{quem liga} (o chefe não liga para casa) e do \textbf{estado} (se já está em chamada, vai para o voicemail).
+  \item \textbf{Registrar}: quando o cliente SIP do Bob arranca, envia
+  \texttt{REGISTER sip:domain.com}, com \texttt{From/To: sip:bob@domain.com} e \texttt{Expires: 3600}.
+  \item \textbf{Proxy}: a Alice envia o INVITE ao \emph{seu} proxy, que encaminha o pedido (possivelmente por vários proxies) até ao Bob. A resposta volta pelo mesmo caminho e traz o IP do Bob.
+\end{itemize}
+
+\begin{lstlisting}[language={},title={Chamada no mesmo dominio (alice@mysip.pt -> bob@mysip.pt)}]
+Bob   --REGISTER-------------------> Registrar mysip.pt   (antes)
+Alice --INVITE bob@mysip.pt--------> Proxy mysip.pt
+                                     Proxy consulta Location Service
+Alice <--100 Trying----------------- Proxy --INVITE--> Bob
+Alice <--180 Ringing---------------- Proxy <---------- Bob
+Alice <--200 OK (SDP do Bob)-------- Proxy <---------- Bob
+Alice --ACK--------------------------------------------> Bob
+Alice <=============== media RTP (direto) =============> Bob
+Alice --BYE--> Bob ;  Bob --200 OK--> Alice
+\end{lstlisting}
+
+\begin{exemplo}[: jim@umass.edu liga a keith@poly.edu]
+\begin{enumerate}
+  \item O Jim envia o INVITE ao proxy SIP da UMass.
+  \item O proxy da UMass reencaminha-o para o registrar da Poly.
+  \item O registrar da Poly responde com um \textbf{redirect}: ``tenta \texttt{keith@eurecom.fr}''.
+  \item O proxy da UMass reencaminha o INVITE para o registrar da Eurecom.
+  \item O registrar da Eurecom entrega-o a 197.87.54.21, onde corre o cliente do Keith.
+  \item[6--8.] A resposta volta ao Jim pelo mesmo caminho.
+  \item[9.] Os dados (media) fluem \textbf{diretamente} entre os clientes.
+\end{enumerate}
+\end{exemplo}
+
+\subsection{SIP vs H.323}
+\begin{center}
+\begin{tabularx}{\textwidth}{L L}
+\toprule
+\textbf{H.323} & \textbf{SIP} \\
+\midrule
+Vem do ITU, ``sabor'' a telefonia & Vem do IETF, ``sabor'' a Web (inspirado no HTTP) \\
+Suite completa e vertical: sinalização, registo, controlo de admissão, transporte, codecs & Um só componente: funciona com RTP mas não o obriga, e combina-se com outros protocolos \\
+Pesado e complexo & Simples (KISS), muito adotado (incluindo 3GPP e 4G) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+%=====================================================================
+\section{RTP e RTCP: transporte de tempo real}
+%=====================================================================
+
+\subsection{Porque é preciso o RTP?}
+\begin{itemize}
+  \item \textbf{TCP}: é ponto-a-ponto (não serve para multicast), não associa tempo aos segmentos e causa atrasos arbitrários (retransmissões).
+  \item \textbf{UDP}: não tem informação de tempo nem suporte para tempo real.
+  \item \textbf{SCTP}: tem multistream, mas herda vários problemas do TCP. \textbf{DCCP}: algum controlo de buffer, mas sem tempo de media.
+  \item O \textbf{RTP} (RFC 3550) dá mecanismos fim-a-fim para transportar dados em tempo real (áudio, vídeo), em unicast ou multicast.
+\end{itemize}
+
+\subsection{RTP}
+\begin{itemize}
+  \item Define a \textbf{estrutura dos pacotes} de áudio e vídeo e dá: \textbf{identificação do tipo de payload}, \textbf{números de sequência} e \textbf{timestamps}.
+  \item Corre \textbf{nos sistemas finais}, normalmente \textbf{por cima do UDP} (também sobre DCCP). As bibliotecas RTP dão uma interface que estende o UDP.
+  \item \textbf{Interoperabilidade}: duas aplicações VoIP que usem RTP conseguem, em princípio, falar uma com a outra.
+  \item \textbf{Sessão RTP} = canal de dados (RTP) + canal de controlo (RTCP). O endereço da sessão é um IP (unicast ou multicast) mais um par de portas, com \textbf{porta RTCP = porta RTP + 1}. Vários media vão em sessões separadas ou misturados numa só, conforme o codec.
+\end{itemize}
+
+\begin{ideia}
+O RTP \textbf{não garante} entrega, ordem, atraso nem QoS, e \textbf{não reserva recursos}. Os routers nem veem o RTP: para eles é só UDP, tratado em best effort.\\
+\textbf{Então porquê ``tempo real''?} Porque dá ao recetor a informação para \textbf{reconstruir o tempo} do media (timestamp), \textbf{detetar perdas} e reordenar (sequência) e \textbf{identificar o conteúdo} (payload type).
+\end{ideia}
+
+\subsubsection*{Cabeçalho RTP (12 bytes fixos)}
+\begin{center}
+\begin{tabularx}{\textwidth}{l l L}
+\toprule
+Campo & Bits & Para que serve \\
+\midrule
+Payload type & 7 & Codec em uso: 0 = PCM $\mu$-law 64\,kbps, 3 = GSM 13\,kbps, 7 = LPC 2,4\,kbps, 26 = Motion JPEG, 31 = H.261, 33 = MPEG-2. Se o emissor muda de codec a meio, avisa por aqui. \\
+Sequence number & 16 & +1 por pacote. Serve para \textbf{detetar perdas} e \textbf{repor a ordem}. \\
+Timestamp & 32 & Instante de amostragem do 1.\textordmasculine{} byte. Serve para tocar \textbf{no tempo certo} e para estimar o \textbf{jitter}. O valor inicial é aleatório. \\
+SSRC & 32 & Identifica a \textbf{fonte} do stream, independentemente do endereço de rede. É aleatório e diferente para cada stream da sessão. \\
+CSRC & 32 cada & Quando um \textbf{mixer} junta vários streams num só, as SSRC originais passam a \textbf{CSRC} (contributing sources). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{itemize}
+  \item \textbf{Timestamp em áudio}: o relógio avança 1 por período de amostragem (125\,$\mu$s a 8\,kHz). Com chunks de 160 amostras a cada 20\,ms, sobe \textbf{160 por pacote}. Continua a avançar durante o silêncio, sempre de forma monótona e linear.
+  \item \textbf{Vídeo}: se um frame ocupa vários pacotes RTP, todos têm o \textbf{mesmo timestamp} e \textbf{números de sequência diferentes}.
+  \item \textbf{Exemplo}: voz PCM a 64\,kbps em chunks de 20\,ms dá 160 amostras (160 bytes). Chunk + cabeçalho RTP formam o pacote RTP, que vai dentro de um segmento UDP.
+\end{itemize}
+
+\subsection{RTCP: Real-Time Control Protocol}
+\begin{itemize}
+  \item Funciona junto com o RTP. Cada participante envia periodicamente pacotes RTCP a \textbf{todos} os outros, normalmente pelo mesmo endereço multicast da sessão mas noutra porta.
+  \item Serve para \textbf{monitorizar a qualidade} e dar \textbf{feedback} (o emissor pode adaptar o que envia), e para identificar e seguir os participantes. O overhead é mínimo (ex.: 1 pacote a cada 5\,s).
+\end{itemize}
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}l L}
+\toprule
+Receiver Report (RR) & Fração de pacotes perdidos, total perdido, último nº de sequência recebido, \textbf{jitter} médio entre chegadas. O jitter dá ao emissor uma ideia do buffer de playout do recetor. \\
+Sender Report (SR) & SSRC do stream, \textbf{hora atual (wall-clock)}, timestamp RTP, nº de pacotes e de bytes enviados. Permite estimar a taxa média e o tamanho médio dos pacotes, e distinguir pausas do emissor de problemas na rede. \\
+Source Description (SDES) & Nome e e-mail do emissor, SSRC do stream. Faz a ligação \textbf{SSRC $\leftrightarrow$ utilizador}. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Sincronização (lip-sync)}: numa videoconferência o áudio e o vídeo são streams RTP separados, e os timestamps de cada um seguem o relógio de amostragem desse media, não a hora real. Cada SR liga \textbf{timestamp RTP $\leftrightarrow$ wall-clock} (NTP), e o recetor usa essa associação para alinhar o áudio com o vídeo.
+
+\textbf{Escala da largura de banda}: o tráfego RTCP cresceria linearmente com o número de recetores $R$, por isso cada participante ajusta a sua taxa.
+\begin{exemplo}[ (RTCP)]
+O RTCP fica limitado a \textbf{5\%} da largura de banda da sessão: \textbf{75\%} disso para os recetores (divididos por todos) e \textbf{25\%} para o emissor.\\
+Vídeo a 2\,Mbps: RTCP $= 100$\,kbps, emissor $= 25$\,kbps e cada recetor $= 75/R$\,kbps. Cada participante calcula o seu período de envio a dividir o tamanho médio de um pacote RTCP pela taxa que lhe cabe.
+\end{exemplo}
+
+%=====================================================================
+\section{SCTP: Stream Control Transmission Protocol (RFC 4960)}
+%=====================================================================
+
+\subsection{Motivação: os problemas do TCP}
+Em 1998 o grupo IETF SIGTRAN queria transportar sinalização telefónica (SS7) de forma fiável sobre IP. Com o TCP surgiram problemas:
+\begin{itemize}
+  \item \textbf{Head-of-line blocking}: o TCP obriga a fiabilidade \emph{e} ordem estrita. Se um segmento se perde, tudo o que vem atrás fica à espera, mesmo dados que não têm nada a ver.
+  \item É um \textbf{fluxo de bytes}: a aplicação tem de marcar onde começa e acaba cada mensagem e usar o \emph{push} para as mensagens saírem a tempo.
+  \item \textbf{Sem multihoming}: um socket TCP tem um IP de cada lado, o que complica a alta disponibilidade.
+  \item É vulnerável a \textbf{DoS (SYN flood)}.
+\end{itemize}
+
+\subsection{O que o SCTP dá}
+Como o TCP: \textbf{fiável}, \textbf{full-duplex}, \textbf{unicast}, \textbf{orientado à ligação}, com controlo de fluxo e de congestão. \textbf{Mais:}
+\begin{itemize}
+  \item \textbf{Framing}: preserva os limites das mensagens. Cada mensagem da aplicação vai em um ou mais \emph{data chunks}.
+  \item \textbf{Fiabilidade separada da ordem}: permite \textbf{entrega não ordenada}, o que acaba com o HOL blocking.
+  \item \textbf{Multistreaming}: até \textbf{64k streams independentes} e ordenados numa associação. Uma perda só bloqueia o seu stream. Ex.: em SS7 só as mensagens da mesma chamada precisam de ordem; numa página web, objetos diferentes; áudio, vídeo e texto separados; ficheiros de um FTP \texttt{mget}.
+  \item \textbf{Multihoming}: cada extremo pode ter \textbf{vários IPs} (cabo + wireless, vários ISPs). Há um destino \textbf{primário} para os dados novos, e a alcançabilidade de cada caminho é vigiada com \textbf{HEARTBEAT} e ACKs. Se o primário falha, muda automaticamente, sem esperar pela reconvergência do encaminhamento. \textbf{Serve para redundância, não para balanceamento de carga.}
+  \item \textbf{4-way handshake com cookie}, que protege de SYN flood.
+  \item \textbf{SACK} (ACKs seletivos) sempre, e checksum \textbf{CRC32}.
+\end{itemize}
+
+\subsubsection*{Associação, endpoint e pacote}
+\begin{itemize}
+  \item \textbf{Endpoint} = vários IPs + \textbf{uma só porta}, ex.: \texttt{[10.1.4.2, 10.1.5.3 : 80]}.
+  \item \textbf{Associação} = a relação entre dois endpoints (o equivalente à ``ligação'' TCP), ex.: \texttt{\{[10.1.61.11 : 2223], [10.1.4.2, 10.1.5.3 : 80]\}}.
+  \item No caso de dois ISPs de cada lado, o TCP tem de escolher \emph{uma} de 4 ligações possíveis, enquanto o SCTP usa \emph{uma} associação $(\{A_1,A_2\},\{B_1,B_2\})$.
+  \item \textbf{Pacote SCTP} = cabeçalho comum (portas de origem e destino, \textbf{verification tag} aleatória negociada no início, checksum CRC32) seguido de um ou mais \textbf{chunks}. Cada chunk tem tipo, flags e tamanho, e pode ser de controlo ou de dados.
+  \item Chunks: \texttt{DATA}, \texttt{INIT} ($\approx$ SYN), \texttt{INIT-ACK}, \texttt{SACK}, \texttt{HEARTBEAT}/\texttt{HEARTBEAT-ACK}, \texttt{SHUTDOWN} ($\approx$ FIN), \texttt{COOKIE-ECHO}, \texttt{COOKIE-ACK}...
+\end{itemize}
+
+\subsubsection*{4-way handshake (proteção contra SYN flood)}
+\textbf{No TCP}, um atacante envia muitos SYN com IPs falsos. O servidor reserva estado (um TCB) para cada um e fica com ligações meio-abertas, sem recursos para os clientes legítimos.
+
+\textbf{No SCTP}:
+\begin{enumerate}
+  \item A $\to$ B: \textbf{INIT}.
+  \item B $\to$ A: \textbf{INIT-ACK} com um \textbf{cookie}, que contém o estado assinado de forma que só o B consegue verificar. O \textbf{B não reserva memória} nenhuma.
+  \item A $\to$ B: \textbf{COOKIE-ECHO}, que pode já levar dados.
+  \item B verifica o cookie, só agora cria o estado, e responde \textbf{COOKIE-ACK}.
+\end{enumerate}
+
+\subsection{SCTP vs TCP vs UDP}
+\begin{center}
+\begin{tabular}{l c c c}
+\toprule
+Serviço & SCTP & TCP & UDP \\
+\midrule
+Full-duplex & sim & sim & sim \\
+Orientado à ligação & sim & sim & não \\
+Entrega fiável & sim & sim & não \\
+Parcialmente fiável & opcional & não & não \\
+Entrega ordenada & sim & sim & não \\
+\textbf{Entrega não ordenada} & \textbf{sim} & não & sim \\
+Controlo de fluxo e congestão & sim & sim & não \\
+ECN & sim & sim & não \\
+ACKs seletivos & sim & opcional & não \\
+\textbf{Preserva limites das mensagens} & \textbf{sim} & não & sim \\
+Path MTU discovery / fragmentação & sim & sim & não \\
+\textbf{Multistreaming} & \textbf{sim} & não & não \\
+\textbf{Multihoming} & \textbf{sim} & não & não \\
+\textbf{Proteção SYN flood} & \textbf{sim} & não & n/a \\
+Ligações semi-fechadas & não & sim & n/a \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{teste}
+O SCTP é \textbf{tão fiável como o TCP}, não menos. Exemplos de uso: transferência de ficheiros e Web (fiável, TCP); media e jogos (não ordenado, UDP); sinalização telefónica, redes móveis e aplicações críticas com failover (multistreaming e multihoming, SCTP).
+\end{teste}
+
+%=====================================================================
+\section{QUIC (RFC 9000) e HTTP/3 (RFC 9114)}
+%=====================================================================
+
+\subsection{Motivação e princípios}
+\begin{itemize}
+  \item Objetivo: entrega e renderização rápidas. Tem a mesma motivação do SCTP: tirar o \textbf{HOL blocking}, \textbf{multiplexar streams} e \textbf{mais segurança}.
+  \item Proposto pela Google em 2012, integrado no Chromium e suportado pelos browsers principais. É a \textbf{base do HTTP/3}.
+  \item Princípios:
+  \begin{itemize}
+    \item dá às aplicações \textbf{streams com controlo de fluxo}, \textbf{estabelecimento de ligação de baixa latência} e \textbf{migração de caminho};
+    \item tem segurança baseada em \textbf{TLS (1.3)}: confidencialidade, integridade e disponibilidade;
+    \item corre \textbf{sobre UDP} e implementa ele próprio a fiabilidade e o \textbf{controlo de congestão};
+    \item é \textbf{orientado à ligação} (com estado entre cliente e servidor).
+  \end{itemize}
+  \item \textbf{Porquê sobre UDP?} Porque passa pelos middleboxes (que bloqueiam protocolos novos sobre IP) e pode evoluir no espaço do utilizador, sem mudar o kernel.
+\end{itemize}
+
+\subsection{Funcionamento}
+\begin{itemize}
+  \item O \textbf{handshake junta a negociação criptográfica com a de transporte}, para gastar menos RTTs.
+  \item Os extremos trocam \textbf{pacotes QUIC}. Os pacotes levam \textbf{frames}, com controlo ou dados.
+  \item As aplicações enviam dados em \textbf{streams}, que são sequências ordenadas de bytes, bidirecionais ou unidirecionais. Uma perda num stream \textbf{não bloqueia os outros}.
+  \item \textbf{Controlo de fluxo por créditos}: limita quantos streams se criam e quantos dados se enviam.
+  \item Dá o feedback necessário para entrega fiável e controlo de congestão.
+  \item \textbf{Migração de caminho}: a ligação é identificada por um \textbf{connection ID}, não pelo IP e porta. O cliente pode mudar de caminho (ex.: de Wi-Fi para 4G) sem a ligação cair, depois de testar e validar o novo caminho.
+\end{itemize}
+
+\subsection{Tempo para estabelecer uma ligação}
+\begin{center}
+\begin{tabular}{l l}
+\toprule
+TCP & 1 RTT (SYN, SYN-ACK, ACK) antes dos dados \\
+TCP + TLS & 1 RTT (TCP) + 1--2 RTT (TLS) = \textbf{2--3 RTT} \\
+QUIC, ligação nova & \textbf{1 RTT} (transporte e cripto juntos) \\
+QUIC, servidor já conhecido & \textbf{0 RTT} (envia dados logo no 1.\textordmasculine{} pacote) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{HTTP/1.1 vs HTTP/2 vs HTTP/3}
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L L}
+\toprule
+ & HTTP/1.1 & HTTP/2 & HTTP/3 \\
+\midrule
+Transporte & TCP & TCP & \textbf{QUIC / UDP} \\
+Vários pedidos & 1 de cada vez por ligação (ou várias ligações) & Multiplexados numa ligação TCP & Multiplexados em streams QUIC \\
+HOL blocking & Sim (na aplicação e no TCP) & Resolvido na aplicação, \textbf{mas fica no TCP} & \textbf{Resolvido} \\
+Segurança & TLS opcional & TLS na prática & \textbf{TLS 1.3 obrigatório} \\
+Estabelecimento & Lento & Lento (TCP + TLS) & Rápido (1-RTT / 0-RTT) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Desvantagens do HTTP/3}: o UDP às vezes é bloqueado por firewalls, gasta mais CPU (corre no espaço do utilizador), e é mais difícil de monitorizar e depurar porque vai tudo cifrado.
+
+%=====================================================================
+\section{Cábula final}
+%=====================================================================
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}l L}
+\toprule
+Distribuição C-S & $D \geq \max\{NF/u_s,\; F/d_{min}\}$ \\
+Distribuição P2P & $D \geq \max\{F/u_s,\; F/d_{min},\; NF/(u_s+\sum u_i)\}$ \\
+Débito de áudio & amostras/s $\times$ bits/amostra (níveis $= 2^{\text{bits}}$) \\
+Volume & débito $\times$ duração ($\div 8$ para bytes) \\
+Atraso inicial & bits a pôr em buffer $\div$ taxa de envio \\
+Chunk VoIP & 64\,kbps $\times$ 20\,ms = 160 bytes \\
+Playout adaptativo & $d_i = (1-\alpha)d_{i-1} + \alpha(r_i - t_i)$;\; $v_i = (1-\beta)v_{i-1} + \beta|r_i - t_i - d_i|$;\; $p = t_i + d_i + K v_i$ \\
+FEC XOR & +1/n de largura de banda, recupera 1 perda em n+1 \\
+RTCP & 5\% da sessão: 25\% emissor, 75\%/$R$ cada recetor \\
+Portas & SIP 5060 \textperiodcentered{} RTCP = RTP + 1 \textperiodcentered{} HTTP 80 \textperiodcentered{} SMTP 25 \\
+VoIP & $<$150\,ms bom, $>$300\,ms mau; 1--10\% de perdas toleradas \\
+BitTorrent & chunks 256\,kB; rarest first; top-4 a cada 10\,s; optimistic unchoke a cada 30\,s \\
+Sockets TCP & $N$ ligações $\Rightarrow N + 1$ sockets no servidor \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\end{document}
