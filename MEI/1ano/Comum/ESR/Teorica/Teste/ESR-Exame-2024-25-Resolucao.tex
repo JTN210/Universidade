@@ -1,0 +1,597 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,booktabs,tabularx,array,enumitem,xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.3}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\V}{\textcolor{green!45!black}{\textbf{V}}}
+\newcommand{\F}{\textcolor{red!70!black}{\textbf{F}}}
+\newtcolorbox{ideia}[1][Atenção]{colback=blue!4,colframe=blue!50!black,fonttitle=\bfseries,title={#1},breakable}
+
+\title{\textbf{ESR --- Exame 2024/25 (19.12.2024)}\\[2pt]\large Resolução completa, com justificações}
+\author{Grupos I, II, III e IV}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{ideia}[Como ler esta correção]
+Não há solução oficial, por isso estas respostas (e as dos outros grupos) são o resultado de raciocinar a partir dos slides e do Kurose.
+As que têm \textbf{(*)} são discutíveis. No exame, uma resposta errada desconta metade de uma certa (1E reduz 0,5C): se não tiveres a certeza, deixa em branco.
+
+\textbf{Truque geral:} desconfia das palavras absolutas (\emph{sempre}, \emph{nunca}, \emph{elimina}, \emph{somente}, \emph{todos}). Quase sempre tornam a frase falsa.
+\end{ideia}
+
+\section*{Grupo I}
+
+\begin{tabularx}{\textwidth}{c c L}
+\toprule
+\# & & Porquê \\
+\midrule
+1 & \V & Pacotes pequenos enchem-se mais depressa, por isso o atraso de empacotamento é menor. Ex.: VoIP manda um pacote a cada 20\,ms (160 bytes). \\
+2 & \V & O IGMP vai dentro de datagramas IP e funciona entre o host e o router local. É ele que diz ao router que hosts querem que grupos multicast, em IPv4. \\
+3 & \F & Está ao contrário. As \textbf{shared trees} é que escalam melhor: uma árvore por grupo em vez de uma por fonte. E o PIM-SM usa uma \textbf{shared tree} centrada no RP. Árvores por fonte são típicas do PIM-DM. \\
+4 & \F & ``Sempre'': há sockets locais (Unix domain sockets, \texttt{localhost}) que nunca saem da máquina. \\
+5 & \V & É a definição do DASH: o cliente mede a largura de banda e pede cada chunk na qualidade que cabe. \\
+6 & \F & ``Eliminam'': as CDNs \textbf{reduzem} a latência, porque o servidor fica mais perto. Atraso de propagação e de fila continua a existir. \\
+7 & \V & Não há um servidor central. Se um peer sai (\emph{churn}), os outros continuam a servir os chunks. \\
+8 & \V & É a definição de multihoming no SCTP: cada lado pode ter vários IPs na mesma associação. Se o caminho principal falha, passa para outro. \\
+9 & \F & ``Sempre'': com menos atraso de playout há mais pacotes a chegar depois da hora de tocar, e perdem-se. É um compromisso entre atraso e perdas. \\
+10 & \F & ``Somente'': também há sockets SCTP (\texttt{IPPROTO\_SCTP}) e raw sockets, que vão direto ao IP. \\
+11 & \V & No cliente-servidor, se o servidor cair, ninguém é servido. Na tabela dos slides está ``servidor = ponto único de falha''. \\
+\bottomrule
+\end{tabularx}
+
+\begin{tabularx}{\textwidth}{c c L}
+\toprule
+\# & & Porquê \\
+\midrule
+12 & \V & É o que quer dizer ``Protocol Independent'': o PIM não traz encaminhamento unicast próprio. Usa a tabela que já existe (OSPF, RIP, BGP\dots) para o RPF. \\
+13 & \V & O QUIC corre sobre UDP: não tem o handshake do TCP (0-RTT/1-RTT) e passa pelos middleboxes que já aceitam UDP. \\
+14 & \F & A primeira parte (multistreaming) está certa. A segunda está errada: o SCTP é \textbf{fiável}, como o TCP, e foi feito para sinalização crítica (SS7 de telecomunicações). Uma parte falsa torna a frase toda falsa. \\
+15 & \V & O RTCP manda relatórios periódicos (perdas, jitter, atraso) a todos os participantes, usando cerca de 5\% da largura de banda da sessão. \\
+16 & \F & O RTP corre sobre UDP e \textbf{não garante} nem entrega nem ordem. Só dá ferramentas (número de sequência, timestamp) para o recetor detetar perdas e reordenar. \\
+17 & \V & O número de sequência deteta perdas e reordena. O timestamp diz quando tocar cada pacote, para eliminar o jitter. \\
+18 & \V & O VoIP aceita perder alguns pacotes, mas não aceita atrasos. Por isso usa UDP e compensa o jitter com o playout delay. \\
+19 & \V\,(*) & O HTTP não tem estado. No DASH cada chunk é um GET independente, que pode até ir a servidores diferentes. Usar conexões persistentes ajuda, mas não é obrigatório. \\
+20 & \F & ``Sempre'' e ``todos'': o UDP é bloqueado por muitas firewalls e não tem controlo de congestionamento. O vídeo a pedido (Netflix, YouTube) usa HTTP/TCP. \\
+21 & \V & ``Live'' significa precisamente isso: o conteúdo é enviado à medida que é produzido (ex.: um jogo de futebol), e não está guardado antes. \\
+22 & \F & É a definição de cliente-servidor. No P2P os peers falam diretamente uns com os outros. Até o tracker do BitTorrent só diz quem participa, não gere a comunicação. \\
+\bottomrule
+\end{tabularx}
+
+\section*{Grupo II --- multicast aplicacional (overlay)}
+
+\subsection*{Dados do problema (o que interessa tirar do enunciado)}
+\begin{itemize}
+  \item \textbf{G1} (fonte S1, no nó O1) usa uma \textbf{shared tree} com raiz em \textbf{O2}. O O2 faz de RP: a fonte envia para O2 e é O2 que distribui.
+  \item \textbf{G2} (fonte S2, no nó O9) usa uma \textbf{source-based tree} com raiz em \textbf{O6}, o nó por onde entram os dados de S2.
+  \item Todos os links têm o \textbf{mesmo atraso}, por isso o caminho mais curto é o que tem \textbf{menos saltos}.
+  \item \textbf{Join}: o pedido sobe do nó do cliente em direção à raiz, pelo caminho mais curto, até encontrar um nó que já esteja na árvore desse grupo (ou chegar à raiz). Cada nó por onde o join passa guarda estado para o grupo (``envio para baixo por esta interface''). Os dados descem pelo caminho inverso.
+  \item Links da figura: O11--O5, O10--O5, O5--O3, O5--O6, O5--O7, O6--O7, O6--O9, O4--O3, O3--O2, O7--O2, O7--O8, O2--O1.
+\end{itemize}
+
+% ---------- desenho da overlay ----------
+\tikzset{
+  no/.style={circle,draw,fill=white,minimum size=11pt,inner sep=0pt,font=\scriptsize},
+  cli/.style={draw,rectangle,font=\scriptsize\bfseries,inner sep=2pt,fill=white},
+  link/.style={gray!60,dashed,thick},
+  g1/.style={red!75!black,line width=1.8pt,-{Stealth[length=3mm]},shorten >=3pt,shorten <=3pt},
+  g2/.style={blue!70!black,line width=1.8pt,dash dot,-{Stealth[length=3mm]},shorten >=3pt,shorten <=3pt},
+}
+\newcommand{\rede}{%
+  \fill[gray!10] (5.3,3.1) ellipse (5.8cm and 2.7cm);
+  \node[no] (O1)  at (10.0,3.4) {};  \node[font=\scriptsize] at (10.0,2.95) {O1};
+  \node[no] (O2)  at (8.6,3.0)  {};  \node[font=\scriptsize] at (8.6,2.55) {O2};
+  \node[no] (O3)  at (7.6,3.9)  {};  \node[font=\scriptsize] at (8.05,3.95) {O3};
+  \node[no] (O4)  at (7.1,4.9)  {};  \node[font=\scriptsize] at (6.65,5.0) {O4};
+  \node[no] (O5)  at (3.6,4.0)  {};  \node[font=\scriptsize] at (3.75,4.45) {O5};
+  \node[no] (O6)  at (2.4,2.4)  {};  \node[font=\scriptsize] at (2.45,1.95) {O6};
+  \node[no] (O7)  at (5.6,2.05) {};  \node[font=\scriptsize] at (5.65,2.5) {O7};
+  \node[no] (O8)  at (6.4,1.0)  {};  \node[font=\scriptsize] at (6.0,0.8) {O8};
+  \node[no] (O9)  at (0.6,1.7)  {};  \node[font=\scriptsize] at (1.0,1.5) {O9};
+  \node[no] (O10) at (1.0,3.6)  {};  \node[font=\scriptsize] at (1.0,3.15) {O10};
+  \node[no] (O11) at (2.4,4.5)  {};  \node[font=\scriptsize] at (2.0,4.2) {O11};
+  \foreach \a/\b in {O11/O5,O10/O5,O5/O3,O5/O6,O5/O7,O6/O7,O6/O9,O4/O3,O3/O2,O7/O2,O7/O8,O2/O1}
+    \draw[link] (\a) -- (\b);
+  \node[cli] (C3) at (1.6,5.4) {C3};
+  \node[cli] (C4) at (0.0,4.2) {C4};
+  \node[cli] (C1) at (7.9,5.6) {C1};
+  \node[cli] (S1) at (10.6,4.2) {S1};
+  \node[cli] (C5) at (10.9,3.0) {C5};
+  \node[cli] (S2) at (0.0,0.9) {S2};
+  \node[cli] (C2) at (7.2,0.6) {C2};
+}
+\newcommand{\legenda}{%
+  \draw[g1] (11.2,1.4) -- (12.2,1.4); \node[right,font=\scriptsize] at (12.2,1.4) {G1 (shared, raiz O2)};
+  \draw[g2] (11.2,0.8) -- (12.2,0.8); \node[right,font=\scriptsize] at (12.2,0.8) {G2 (source-based, raiz O6)};
+}
+
+\subsection*{1.a) Estado inicial: G1 para C3 e G2 para C1}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.92]
+\rede \legenda
+% G1: S1 -> O1 -> O2 (raiz) -> O3 -> O5 -> O11 -> C3
+\draw[g1] (S1) -- (O1); \draw[g1] (O1) -- (O2); \draw[g1] (O2) -- (O3);
+\draw[g1] (O3) to[bend right=10] (O5); \draw[g1] (O5) -- (O11); \draw[g1] (O11) -- (C3);
+% G2: S2 -> O9 -> O6 (raiz) -> O5 -> O3 -> O4 -> C1
+\draw[g2] (S2) -- (O9); \draw[g2] (O9) -- (O6); \draw[g2] (O6) -- (O5);
+\draw[g2] (O5) to[bend right=10] (O3); \draw[g2] (O3) -- (O4); \draw[g2] (O4) -- (C1);
+\end{tikzpicture}
+\end{center}
+
+\textbf{G1 (shared tree, raiz O2), cliente C3 em O11.}
+O S1 envia os dados para a raiz: O1 $\to$ O2.
+O C3 faz join, e o pedido sobe de O11 até à raiz O2 pelo caminho mais curto. Há \textbf{dois caminhos empatados}, ambos com 3 saltos:
+\[
+\text{O11} \to \text{O5} \to \textbf{O3} \to \text{O2}
+\qquad\text{ou}\qquad
+\text{O11} \to \text{O5} \to \textbf{O7} \to \text{O2}
+\]
+Escolhi o caminho por \textbf{O3}. Os dados fazem o percurso inverso: \textbf{O1 $\to$ O2 $\to$ O3 $\to$ O5 $\to$ O11 $\to$ C3}.
+
+\begin{ideia}[A tua dúvida: O1,O2,O7,O5,O11 ou O1,O2,O3,O5,O11?]
+\textbf{Os dois estão certos.} Os links têm todos o mesmo atraso e os dois caminhos têm 4 saltos desde O1 (3 desde a raiz O2). São dois caminhos mais curtos empatados, e o enunciado não dá critério para desempatar.
+
+No exame, o que conta é: (1) \textbf{dizer que há empate}, (2) \textbf{dizer o critério} que usaste para escolher, e (3) \textbf{ser coerente} nas alíneas b) e c). Critérios que podes escrever:
+\begin{itemize}
+  \item \textbf{Por O3}: desempate pelo nó de menor identificador (O3 $<$ O7), que é o que muitos protocolos fazem. Tem ainda uma vantagem que se vê na alínea b): o join do C1 encontra a árvore logo em O3, e a árvore final fica com menos links.
+  \item \textbf{Por O7}: espalhar a carga. O link O5--O3 já é usado pela árvore do G2, e indo por O7 o G1 não partilha links com o G2.
+\end{itemize}
+Escolhe um e justifica-o numa frase. Daqui para a frente sigo o caminho por O3. No fim da secção está o que muda com O7.
+\end{ideia}
+
+\textbf{G2 (source-based tree, raiz O6), cliente C1 em O4.}
+O S2 entra por O9 $\to$ O6 (raiz). O join do C1 sobe de O4 até O6 pelo caminho mais curto, e aqui \textbf{não há empate}:
+O4 $\to$ O3 $\to$ O5 $\to$ O6 tem 3 saltos, e as alternativas por O2 e O7 têm 4.
+Os dados: \textbf{O9 $\to$ O6 $\to$ O5 $\to$ O3 $\to$ O4 $\to$ C1}.
+
+\subsection*{1.b) C1 faz join ao G1}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.92]
+\rede \legenda
+\draw[g1] (S1) -- (O1); \draw[g1] (O1) -- (O2); \draw[g1] (O2) -- (O3);
+\draw[g1] (O3) to[bend right=10] (O5); \draw[g1] (O5) -- (O11); \draw[g1] (O11) -- (C3);
+\draw[g1] (O3) to[bend left=40] (O4); \draw[g1] (O4) to[bend left=30] (C1); % novo
+\draw[g2] (S2) -- (O9); \draw[g2] (O9) -- (O6); \draw[g2] (O6) -- (O5);
+\draw[g2] (O5) to[bend right=10] (O3); \draw[g2] (O3) -- (O4); \draw[g2] (O4) -- (C1);
+\end{tikzpicture}
+\end{center}
+
+\textbf{G1 --- processo de join.} O C1 está em O4, e o join (*,G1) sobe em direção à raiz O2. O caminho mais curto é O4 $\to$ O3 $\to$ O2.
+\begin{enumerate}
+  \item O4 ainda não está na árvore do G1. Cria estado para o G1 (``enviar para o C1'') e passa o join a O3.
+  \item O3 \textbf{já está na árvore do G1} (é o ramo do C3). O join pára aqui. O O3 só acrescenta a interface para O4 à lista de saída do G1.
+\end{enumerate}
+O ramo novo é \textbf{O3 $\to$ O4 $\to$ C1}. A árvore do G1 fica O1 $\to$ O2 $\to$ O3, e em O3 divide-se: para O5 $\to$ O11 (C3) e para O4 (C1).
+
+\textbf{G2 --- não muda.} Nesta alínea ninguém pede o G2. O C1 já era membro do G2, e agora recebe os dois grupos pelo mesmo nó O4. Nota: os links O3--O4 e O3--O5 passam a levar tráfego dos dois grupos.
+
+\subsection*{1.c) C4 faz join ao G1 e C2 faz join ao G2}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.92]
+\rede \legenda
+\draw[g1] (S1) -- (O1); \draw[g1] (O1) -- (O2); \draw[g1] (O2) -- (O3);
+\draw[g1] (O3) to[bend right=10] (O5); \draw[g1] (O5) -- (O11); \draw[g1] (O11) -- (C3);
+\draw[g1] (O3) to[bend left=40] (O4); \draw[g1] (O4) to[bend left=30] (C1);
+\draw[g1] (O5) -- (O10); \draw[g1] (O10) -- (C4); % novo
+\draw[g2] (S2) -- (O9); \draw[g2] (O9) -- (O6); \draw[g2] (O6) -- (O5);
+\draw[g2] (O5) to[bend right=10] (O3); \draw[g2] (O3) -- (O4); \draw[g2] (O4) -- (C1);
+\draw[g2] (O6) -- (O7); \draw[g2] (O7) -- (O8); \draw[g2] (O8) -- (C2); % novo
+\end{tikzpicture}
+\end{center}
+
+\textbf{C4 $\to$ G1 (shared tree).} O C4 está em O10, e o join (*,G1) sobe em direção à raiz O2. O primeiro salto é O10 $\to$ O5.
+O O5 \textbf{já está na árvore do G1} (é o ramo do C3), por isso o join pára logo aí, e o O5 acrescenta a interface para O10.
+O ramo novo é \textbf{O5 $\to$ O10 $\to$ C4}. Os dados para o C4 fazem O1 $\to$ O2 $\to$ O3 $\to$ O5 $\to$ O10.
+
+\textbf{C2 $\to$ G2 (source-based).} O C2 está em O8, e o join (S2,G2) sobe em direção à raiz O6. O caminho mais curto é O8 $\to$ O7 $\to$ O6, com 2 saltos (por O5 seriam 3).
+\begin{enumerate}
+  \item O8 não está na árvore do G2: cria estado e passa o join a O7.
+  \item O7 também não está: cria estado e passa o join a O6.
+  \item O6 é a raiz: acrescenta a interface para O7.
+\end{enumerate}
+O ramo novo é \textbf{O6 $\to$ O7 $\to$ O8 $\to$ C2}. Repara que \textbf{não} se aproveita o ramo que já passa em O5: numa source-based tree cada recetor recebe pelo \textbf{caminho mais curto desde a fonte}, e O6 $\to$ O7 é mais curto do que O6 $\to$ O5 $\to$ O7.
+
+\textbf{Árvores finais}
+\begin{itemize}
+  \item \textbf{G1}: O1 $\to$ O2 $\to$ O3, e em O3 divide-se: $\{$O3 $\to$ O4 $\to$ C1$\}$ e $\{$O3 $\to$ O5, que se divide em O5 $\to$ O11 $\to$ C3 e O5 $\to$ O10 $\to$ C4$\}$.
+  \item \textbf{G2}: O9 $\to$ O6, que se divide: $\{$O6 $\to$ O5 $\to$ O3 $\to$ O4 $\to$ C1$\}$ e $\{$O6 $\to$ O7 $\to$ O8 $\to$ C2$\}$.
+\end{itemize}
+
+\begin{ideia}[Se na a) escolheres o caminho por O7]
+\begin{itemize}
+  \item \textbf{a)} G1: O1 $\to$ O2 $\to$ O7 $\to$ O5 $\to$ O11 $\to$ C3. O G2 fica igual.
+  \item \textbf{b)} O join do C1 vai O4 $\to$ O3 $\to$ O2, e nem O4 nem O3 estão na árvore do G1. Chega à raiz, e o ramo novo é \textbf{O2 $\to$ O3 $\to$ O4 $\to$ C1}, com mais um link do que na versão por O3.
+  \item \textbf{c)} O join do C4 pára em O5 na mesma (O5 está no ramo O7 $\to$ O5). O ramo novo é O5 $\to$ O10 $\to$ C4. O G2 é igual.
+  \item G1 final: O1 $\to$ O2, que se divide em $\{$O2 $\to$ O3 $\to$ O4 $\to$ C1$\}$ e $\{$O2 $\to$ O7 $\to$ O5, que se divide em O11 (C3) e O10 (C4)$\}$.
+\end{itemize}
+As duas versões estão certas, desde que justificadas e coerentes do princípio ao fim.
+\end{ideia}
+
+\subsection*{Dúvidas sobre a 1.c)}
+
+\begin{ideia}[Se o G2 fosse shared tree, o join do C2 iria por O8, O7, O5, O6?]
+\textbf{Não.} Ia por \textbf{O8 $\to$ O7 $\to$ O6}, com 2 saltos, e não por O8 $\to$ O7 $\to$ O5 $\to$ O6, com 3.
+
+O join segue sempre o \textbf{caminho mais curto até à raiz}. Pelo caminho, se passar por um nó que já está na árvore, pára aí. Mas \textbf{não se desvia} para ir à procura da árvore.
+O O5 está na árvore do G2, mas não fica no caminho mais curto de O8 até O6. Ir por O5 custava mais um salto e não poupava nada, porque o O7 continuava a ser um ramo novo.
+
+Neste caso shared e source-based dão o mesmo resultado porque a raiz é a mesma (O6). A diferença só se nota se o RP da shared tree for outro nó que não o da fonte (ver o exemplo abaixo).
+\end{ideia}
+
+\begin{ideia}[E se houvesse empate entre dois caminhos? Adicionam-se os dois?]
+\textbf{Não. Escolhe-se só um caminho.}
+\begin{itemize}
+  \item Uma árvore \textbf{não pode ter ciclos}. Com os dois caminhos, o nó de baixo ficava com dois ``pais'', recebia cada pacote \textbf{duas vezes}, e criava-se um ciclo.
+  \item Nos protocolos reais, cada nó tem \textbf{um só vizinho a montante} para cada grupo (o vizinho RPF). Quando há empate, o PIM fica com o vizinho de IP mais alto.
+  \item Na overlay do exame não há IPs, por isso usas um critério teu e escreves qual é:
+  \begin{itemize}
+    \item o nó com o número mais baixo (o que usei na 1.a, O3 em vez de O7);
+    \item o caminho que encontra a árvore mais cedo, porque cria menos links novos;
+    \item o caminho que não usa links de outro grupo, para espalhar a carga.
+  \end{itemize}
+\end{itemize}
+No exame basta uma frase: \emph{``há empate entre X e Y; escolhi X porque\dots''}. E manténs essa escolha até ao fim.
+\end{ideia}
+
+\subsection*{Diferença entre shared tree e source-based tree (com um exemplo nesta rede)}
+
+\textbf{Source-based tree}: há \textbf{uma árvore por fonte}, com a raiz no nó da fonte. Cada recetor recebe pelo caminho mais curto desde a fonte. Os nós guardam estado \textbf{(S,G)}, ou seja, ``desta fonte, deste grupo''. Um grupo com 10 fontes dá 10 árvores.
+
+\textbf{Shared tree}: há \textbf{uma só árvore por grupo}, com a raiz num nó escolhido, o \textbf{RP} (\emph{rendezvous point}, ou \emph{core}). Todas as fontes do grupo usam a mesma árvore: enviam primeiro para o RP, e o RP distribui. Os nós guardam estado \textbf{(*,G)}, ou seja, ``deste grupo, de qualquer fonte''. Com 10 fontes continua a haver uma árvore.
+
+\textbf{Exemplo.} No exame não se nota diferença, porque a raiz do G2 (O6) já é o nó da fonte. Imagina que o G2 fosse uma shared tree com o \textbf{RP em O2}:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{l L L}
+\toprule
+Cliente & Source tree (raiz O6) & Shared tree (RP em O2) \\
+\midrule
+C1 (O4) & O9$\to$O6$\to$O5$\to$O3$\to$O4: \textbf{4 saltos} & O9$\to$O6$\to$O7$\to$\textbf{O2}$\to$O3$\to$O4: \textbf{5 saltos} \\
+C2 (O8) & O9$\to$O6$\to$O7$\to$O8: \textbf{3 saltos} & O9$\to$O6$\to$O7$\to$\textbf{O2}$\to$O7$\to$O8: \textbf{5 saltos}, e passa duas vezes em O7 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+O C2 mostra o problema da shared tree. Os dados chegam a O7, sobem até ao RP e voltam pelo mesmo link só para passar pelo RP. Numa source tree seguiam direto de O7 para O8.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L}
+\toprule
+ & Source-based & Shared \\
+\midrule
+Nº de árvores & Uma por fonte & Uma por grupo \\
+Raiz & Nó da fonte & RP (escolhido) \\
+Estado nos nós & (S,G): cresce com o número de fontes & (*,G): um por grupo \\
+Caminhos & Os mais curtos, com menos atraso & Desvio pelo RP, com mais atraso \\
+Carga & Espalhada & Concentrada no RP e nos links à volta \\
+Falhas & Sem ponto único & O RP é ponto único de falha \\
+Melhor para & Poucas fontes, tempo real & Muitas fontes, grupos esparsos \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{ideia}[Na shared tree os dados são obrigados a passar pelo RP?]
+\textbf{Sim.} A árvore tem raiz no RP: a fonte envia para o RP, e é o RP que distribui pelos ramos. É isto que o exame e os slides assumem (PIM-SM). Duas coisas que não deves confundir:
+\begin{enumerate}
+  \item \textbf{O join não tem de chegar ao RP.} Sobe em direção ao RP, mas pára no primeiro nó que já esteja na árvore (como o C4 na 1.c, que parou em O5). Os \textbf{dados}, esses, vêm do RP e descem pela árvore.
+  \item \textbf{No PIM-SM, os dados chegam ao RP} de duas formas. No início, o router da fonte encapsula os pacotes em unicast e envia-os ao RP (mensagens \emph{Register}). Depois, o RP pode fazer join à fonte e construir um caminho nativo. Os dados só deixam de passar pelo RP quando o recetor \textbf{muda para a source tree} (SPT switchover), e aí recebe pelo caminho mais curto.
+\end{enumerate}
+\textbf{Pormenor fora dos slides:} existem shared trees \textbf{bidirecionais} (BIDIR-PIM, CBT). Nessas, os dados sobem pela árvore em direção ao RP, mas cada nó pelo caminho já os pode mandar para os seus ramos. No exemplo acima, o O7 mandava logo para O8, sem ir a O2 e voltar.
+
+\textbf{Para o exame:} shared tree = fonte $\to$ RP $\to$ recetores. É daí que vêm as desvantagens: caminhos com desvio, carga concentrada e o RP como ponto único de falha.
+\end{ideia}
+
+\subsection*{Exemplo: G1 com o RP em O7 (shared) vs source tree}
+
+No exame o RP do G1 é O2, e o O1 só tem um link, que vai para O2. Por isso qualquer pacote do S1 passa sempre por O2, e o RP não acrescenta desvio. O mesmo acontece no G2: o O9 só liga a O6.
+Para ver a diferença, imagina que o RP do G1 estava em \textbf{O7}, e que o C3 (em O11) e o C1 (em O4) se juntavam ao G1.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.82]
+\rede
+\draw[orange!80!black,very thick] (O7) circle (9pt); \node[font=\scriptsize\bfseries,orange!80!black] at (6.15,1.65) {RP};
+% shared tree com RP em O7 (vermelho)
+\draw[g1] (S1) -- (O1); \draw[g1] (O1) -- (O2); \draw[g1] (O2) -- (O7);
+\draw[g1] (O7) -- (O5); \draw[g1] (O5) -- (O11); \draw[g1] (O11) -- (C3);
+\draw[g1] (O5) -- (O3); \draw[g1] (O3) -- (O4); \draw[g1] (O4) -- (C1);
+\draw[g1] (11.2,1.4) -- (12.2,1.4); \node[right,font=\scriptsize,align=left] at (12.2,1.4) {Shared tree\\(RP em O7)};
+\end{tikzpicture}
+
+\smallskip
+\begin{tikzpicture}[scale=0.82]
+\rede
+% source tree com raiz na fonte S1/O1 (azul)
+\draw[g2] (S1) -- (O1); \draw[g2] (O1) -- (O2); \draw[g2] (O2) -- (O3);
+\draw[g2] (O3) -- (O4); \draw[g2] (O4) -- (C1);
+\draw[g2] (O3) -- (O5); \draw[g2] (O5) -- (O11); \draw[g2] (O11) -- (C3);
+\draw[g2] (11.2,1.4) -- (12.2,1.4); \node[right,font=\scriptsize,align=left] at (12.2,1.4) {Source tree\\(raiz em S1/O1)};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Shared tree (vermelho).} Os dados vão do S1 até ao RP (O1 $\to$ O2 $\to$ O7), e só depois descem para os recetores.
+\begin{itemize}
+  \item \textbf{C3}: o join sobe O11 $\to$ O5 $\to$ O7 até ao RP. Os dados fazem O1 $\to$ O2 $\to$ \textbf{O7} $\to$ O5 $\to$ O11. São \textbf{4 saltos}.
+  \item \textbf{C1}: o join sobe O4 $\to$ O3 em direção a O7. Há empate entre O3 $\to$ O5 $\to$ O7 e O3 $\to$ O2 $\to$ O7, ambos com 3 saltos. Escolhi \textbf{por O5}, porque encontra logo a árvore (O5 já está no ramo do C3) e cria menos links. Os dados fazem O1 $\to$ O2 $\to$ \textbf{O7} $\to$ O5 $\to$ O3 $\to$ O4. São \textbf{5 saltos}.
+
+  Pelo outro caminho também seriam 5: O1 $\to$ O2 $\to$ O7 $\to$ \textbf{O2} $\to$ O3 $\to$ O4. Os dados passavam duas vezes em O2, porque iam ao RP e voltavam para trás.
+\end{itemize}
+
+\textbf{Source tree (azul).} Cada recetor recebe pelo caminho mais curto \textbf{desde a fonte}, sem passar por nenhum RP.
+\begin{itemize}
+  \item \textbf{C1}: O1 $\to$ O2 $\to$ O3 $\to$ O4. São \textbf{3 saltos}.
+  \item \textbf{C3}: há empate entre O2 $\to$ O3 $\to$ O5 e O2 $\to$ O7 $\to$ O5 (4 saltos cada). Escolhi \textbf{por O3}, porque aproveita o ramo do C1. Os dados fazem O1 $\to$ O2 $\to$ \textbf{O3} $\to$ O5 $\to$ O11.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Saltos desde O1 & Shared (RP em O7) & Source tree \\
+\midrule
+C3 (O11) & 4 & 4 \\
+C1 (O4)  & \textbf{5} & \textbf{3} \\
+Links usados pela árvore & 6 & 5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{ideia}[Conclusão]
+\begin{itemize}
+  \item Para o \textbf{C3} não há diferença. O O7 está em cima de um dos caminhos mais curtos, por isso passar pelo RP não custa nada. A diferença é que a source tree \emph{pode} ir por O3, e a shared tree \emph{tem} de ir por O7.
+  \item Para o \textbf{C1} a shared tree custa \textbf{mais 2 saltos}. O RP não está em nenhum caminho mais curto entre O1 e O4, por isso os dados fazem um desvio.
+  \item \textbf{Regra:} a shared tree só é pior quando o RP \textbf{não está} num caminho mais curto entre a fonte e o recetor. Quanto mais longe do caminho natural estiver o RP, maior o desvio. Por isso, \textbf{escolher bem o RP} é uma das dificuldades da shared tree.
+\end{itemize}
+\end{ideia}
+
+\subsection*{2. Shared trees vs source-based trees: vantagens e desvantagens}
+
+\textbf{Source-based trees} (uma árvore por fonte, estado (S,G); ex.: PIM-DM, DVMRP, SSM)
+\begin{itemize}
+  \item[+] \textbf{Caminhos ótimos}: cada recetor recebe pelo caminho mais curto desde a fonte, com menos atraso. É bom para tempo real.
+  \item[+] A \textbf{carga fica espalhada}: cada fonte tem a sua árvore, por isso o tráfego não se concentra num nó.
+  \item[+] \textbf{Não há RP}: não há ponto único de falha, não é preciso escolher onde pôr a raiz, e não é preciso encapsular os dados da fonte até ao RP.
+  \item[$-$] \textbf{Não escala com muitas fontes}: cada nó guarda estado por cada par (fonte, grupo). Num grupo com $n$ fontes há $n$ árvores.
+  \item[$-$] Mais sinalização e cálculo (uma árvore a construir e manter por fonte). Em modo denso (flood \& prune) ainda inunda zonas que não querem os dados.
+\end{itemize}
+
+\textbf{Shared trees} (uma árvore por grupo, com raiz num RP/core, estado (*,G); ex.: PIM-SM, CBT)
+\begin{itemize}
+  \item[+] \textbf{Escala melhor}: os nós só guardam estado por grupo, seja qual for o número de fontes.
+  \item[+] Boa para \textbf{grupos esparsos e com muitas fontes} (ex.: videoconferência). Só se constroem ramos onde há joins (opt-in).
+  \item[+] Os recetores só precisam de conhecer o grupo, e não as fontes (ASM).
+  \item[$-$] \textbf{Caminhos não ótimos}: os dados vão fonte $\to$ RP $\to$ recetor, o que pode dar um desvio grande (mais atraso).
+  \item[$-$] \textbf{Concentração de tráfego} no RP e nos links à volta dele, que podem ficar congestionados. O RP é um \textbf{ponto único de falha}.
+  \item[$-$] É preciso \textbf{escolher bem o RP}, e levar os dados da fonte até ao RP (no PIM-SM, por encapsulamento unicast, as mensagens Register).
+\end{itemize}
+
+\textbf{Conclusão para o exame:} as source-based trees dão \emph{eficiência} (atraso) e as shared trees dão \emph{escalabilidade} (estado). É por isso que o PIM-SM começa por uma shared tree e pode passar para uma source-based tree (SPT) quando o débito de uma fonte o justifica. Junta as vantagens das duas.
+
+\newpage
+\section*{Grupo III --- distribuição de ficheiros}
+
+Dados: $F = 4$\,Gbit, $u_s = 1$\,Gbps, $d_i = 500$\,Mbps, $u_i = 100$\,Mbps (1k = 1000).
+\[
+D_{c\text{-}s} \ge \max\left\{\frac{NF}{u_s},\ \frac{F}{d_{min}}\right\}
+\qquad
+D_{P2P} \ge \max\left\{\frac{F}{u_s},\ \frac{F}{d_{min}},\ \frac{NF}{u_s + \sum u_i}\right\}
+\]
+
+\subsection*{a) Cliente-servidor}
+
+\begin{tabularx}{\textwidth}{c c L}
+\toprule
+\# & & Porquê \\
+\midrule
+1 & \V & $NF/u_s = 10 \cdot 4 / 1 = 40$\,s. Este termo não depende de $d_i$, por isso, por maior que seja o download, nunca desce de 40\,s. \\
+2 & \V\,(*) & Com estes valores, o termo $NF/u_s$ é o que manda (para $N \ge 2$), e cresce linearmente com $N$: 10 nós dão 40\,s e 20 nós dão 80\,s. Só falharia com $N = 1$, onde manda $F/d_{min} = 8$\,s. \\
+3 & \F & $NF/u_s = 100 \cdot 4 / 1 = \mathbf{400}$\,s, e não 200. O download de 2\,Gbps só baixa $F/d_{min}$ para 2\,s, que não é o gargalo. \\
+4 & \V & Na fórmula do cliente-servidor nem aparece $u_i$: os clientes não enviam nada a ninguém. No P2P, o $\sum u_i$ está no denominador e conta muito. \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{b) Peer-to-peer}
+
+\begin{tabularx}{\textwidth}{c c L}
+\toprule
+\# & & Porquê \\
+\midrule
+1 & \V & Termo a termo: $F/u_s \le NF/u_s$; $F/d_{min}$ é igual nos dois; e $NF/(u_s + \sum u_i) \le NF/u_s$. Logo o P2P nunca é pior. \\
+2 & \V & No P2P cada peer novo traz procura, mas também capacidade de upload (\emph{self-scalability}). O denominador cresce com $N$, e o tempo tende para um limite em vez de crescer linearmente. \\
+3 & \V & No P2P quem envia é o servidor e também todos os peers, por isso o débito total de upload é $u_s + \sum u_i$. \\
+4 & \V\,(*) & Contas: $\max\{4/1,\ 4/0{,}5,\ 30 \cdot 4 / (1 + 30 \cdot 0{,}1)\} = \max\{4,\ 8,\ 30\} = 30$\,s. O enunciado diz que $D_{P2P} > \max\{\dots\}$, e daí segue $D_{P2P} > 30$\,s. \\
+\bottomrule
+\end{tabularx}
+
+\begin{ideia}[Sobre a b)4]
+O Kurose escreve $\ge$, e com $\ge$ o tempo mínimo seria \emph{exatamente} 30\,s, o que tornaria a frase falsa.
+Mas o próprio enunciado dá a fórmula com $>$. Usando a premissa que eles dão, a conclusão é verdadeira. Esta é a mais arriscada do exame.
+\end{ideia}
+
+\section*{Grupo IV --- desenvolvimento (responder só a uma)}
+
+No exame só podes responder a \textbf{uma} das duas. Deixo as duas resolvidas: escolhe a que souberes explicar melhor.
+A 2 (SIP) é mais previsível, porque o diagrama é sempre o mesmo.
+
+\subsection*{1.a) Desafios do vídeo streaming e papel das CDNs}
+
+O vídeo é hoje a maior parte do tráfego da Internet. O principal desafio é a \textbf{escala}: servir milhões de clientes a partir de um único servidor é inviável, pois este seria um \textbf{ponto único de falha} e de congestão e ficaria longe de muitos clientes. Os clientes são também \textbf{heterogéneos} (acessos e ecrãs diferentes), a \textbf{largura de banda varia} ao longo do tempo, e a reprodução tem de ser \textbf{contínua}, pelo que o \textbf{atraso}, o \textbf{jitter} e as \textbf{perdas} obrigam a usar um \textbf{buffer} e um \textbf{playout delay}, além de suportar a \textbf{interatividade} (pausa, avançar, recuar).
+
+As \textbf{CDNs} resolvem o problema da escala guardando \textbf{cópias do conteúdo em servidores geograficamente distribuídos} e servindo cada cliente a partir de um \textbf{servidor próximo}, o que reduz o atraso, alivia a rede e a origem e elimina o ponto único de falha. Os servidores podem ser colocados segundo a estratégia \textbf{enter deep} (muitos servidores dentro das redes de acesso, como a Akamai) ou \textbf{bring home} (poucos clusters grandes perto dos \textbf{IXPs}, como a Limelight). O conteúdo é \textbf{replicado} antecipadamente (\emph{push}) ou guardado em \textbf{cache} quando é pedido (\emph{pull}). O cliente é redirecionado por \textbf{DNS} para o servidor mais adequado, escolhido por proximidade, por medições de atraso e débito, ou pelo próprio cliente a partir do \textbf{manifesto} do \textbf{DASH}, que lhe permite ainda adaptar a qualidade e mudar de servidor durante a reprodução.
+
+\subsection*{1.b) Streaming clássico RTP/UDP e HTTP/TCP, e porque apareceu o DASH}
+
+No \textbf{RTP/UDP}, o servidor envia o vídeo ao \textbf{ritmo da codificação}. O \textbf{RTP} acrescenta o \textbf{tipo de payload}, o \textbf{número de sequência} (detetar perdas e reordenar) e o \textbf{timestamp} (reproduzir no instante certo); o \textbf{RTCP} envia relatórios de qualidade e o \textbf{RTSP} controla a reprodução. As limitações são que o UDP é muitas vezes bloqueado por \textbf{firewalls e NAT}, \textbf{não tem controlo de congestionamento} nem recupera \textbf{perdas}, e exige \textbf{servidores de media especializados} com estado por cliente, o que é caro e pouco escalável.
+
+No \textbf{HTTP/TCP}, o vídeo é um ficheiro num servidor web, pedido com \textbf{HTTP GET} e reproduzido a partir de um buffer. Tem a vantagem de \textbf{atravessar firewalls e NAT}, usar \textbf{servidores web e CDNs} existentes e \textbf{recuperar perdas}. Porém, a \textbf{taxa do TCP varia muito} (controlo de congestionamento e retransmissões), o que exige buffers maiores e provoca paragens quando a largura de banda desce, e existe \textbf{uma só versão do vídeo} para todos os clientes, independentemente da sua ligação.
+
+O \textbf{DASH} surgiu para juntar as vantagens do HTTP com a adaptação à rede: o vídeo é dividido em \textbf{segmentos (chunks)} codificados em \textbf{várias taxas}, listados num \textbf{manifesto}, e o cliente pede \textbf{cada segmento na maior taxa sustentável} no momento. A \textbf{inteligência passa para o cliente}, que adapta a qualidade sem que o vídeo pare.
+
+\subsection*{2.a) SIP: objetivo, funcionalidades e entidades}
+
+O \textbf{SIP (Session Initiation Protocol)} é um protocolo de \textbf{sinalização} da camada de aplicação cujo objetivo é \textbf{estabelecer, modificar e terminar sessões multimédia} (chamadas VoIP, videoconferência) entre um ou mais participantes. Os utilizadores são identificados por um \textbf{URI semelhante a um e-mail} (\texttt{sip:bob@mysip.pt}) e não por um endereço IP, podendo ser contactados onde quer que estejam. O SIP \textbf{não transporta a media}: esta segue por \textbf{RTP} diretamente entre os terminais.
+
+As suas funcionalidades são a \textbf{localização} do utilizador (descobrir o seu IP atual, que muda com a mobilidade), a verificação da sua \textbf{disponibilidade} para atender, a \textbf{negociação das capacidades} (media e codecs, descritos em \textbf{SDP}), o \textbf{estabelecimento da sessão} e a sua \textbf{gestão} (mudar de codec, adicionar participantes, transferir, pôr em espera e terminar). As mensagens são de \textbf{texto}, seguem o modelo \textbf{pedido/resposta do HTTP} (métodos INVITE, ACK, BYE, REGISTER; respostas 1xx--6xx) e usam a porta \textbf{5060} sobre UDP ou TCP.
+
+As principais entidades são o \textbf{User Agent (UA)}, o software do terminal, que atua como cliente (\textbf{UAC}) ao fazer pedidos e como servidor (\textbf{UAS}) ao responder; o \textbf{Registrar}, que recebe os pedidos \textbf{REGISTER} com o IP atual de cada utilizador; o \textbf{Location Service}, a base de dados que associa cada URI ao seu IP; o \textbf{Proxy Server}, que reencaminha os pedidos em nome do cliente até ao destino (como um DNS recursivo); e o \textbf{Redirect Server}, que em vez de reencaminhar indica ao cliente outro endereço a contactar (resposta 3xx, como um DNS iterativo).
+
+\subsection*{2.b) Chamada entre alice@mysip.pt e bob@mysip.pt}
+
+Como os dois utilizadores estão no mesmo domínio, basta \textbf{um proxy/registrar} (o de \texttt{mysip.pt}) e o respetivo \textbf{Location Service}. A primeira figura dá a visão geral (quem fala com quem), e a segunda mostra a ordem das mensagens no tempo, dividida em quatro fases.
+
+\textbf{Visão geral}
+
+\begin{center}
+\begin{tikzpicture}[font=\small,
+  ent/.style={draw,rounded corners,fill=#1,minimum width=2.6cm,minimum height=0.9cm,align=center},
+  sip/.style={-{Stealth},thick},
+  resp/.style={-{Stealth},thick,densely dashed},
+  lab/.style={inner sep=2pt,font=\footnotesize}]
+\node[ent=gray!15]   (L) at (7,2.7) {Location Service};
+\node[ent=orange!20] (P) at (7,0)   {Proxy + Registrar\\\texttt{mysip.pt}};
+\node[ent=blue!12]   (A) at (0,0)   {Alice (UA)};
+\node[ent=blue!12]   (B) at (14,0)  {Bob (UA)};
+% proxy <-> location
+\draw[sip]  (6.6,0.45) -- node[lab,left]{(3) onde está o bob?} (6.6,2.25);
+\draw[resp] (7.4,2.25) -- node[lab,right]{IP do Bob} (7.4,0.45);
+% alice <-> proxy
+\draw[sip]  ([yshift=1.5mm]A.east) -- node[lab,above]{(1) INVITE bob} ([yshift=1.5mm]P.west);
+\draw[resp] ([yshift=-1.5mm]P.west) -- node[lab,below]{(2) 100 / 180 / 200 OK} ([yshift=-1.5mm]A.east);
+% proxy <-> bob
+\draw[sip]  ([yshift=1.5mm]P.east) -- node[lab,above]{(4) INVITE} ([yshift=1.5mm]B.west);
+\draw[resp] ([yshift=-1.5mm]B.west) -- node[lab,below]{(5)(6) 180 / 200 OK} ([yshift=-1.5mm]P.east);
+% registo
+\draw[sip] (13.2,-0.45) -- (13.2,-1.1) -- node[lab,below]{(0) REGISTER bob $\to$ IP} (8.0,-1.1) -- (8.0,-0.45);
+% direto
+\draw[sip] (0.3,-0.45) -- (0.3,-1.9) -- node[lab,above,pos=0.3]{(7) ACK, (9) BYE / 200 OK} (13.7,-1.9) -- (13.7,-0.45);
+\draw[{Stealth}-{Stealth},very thick,green!45!black] (-0.3,-0.45) -- (-0.3,-2.6) -- node[lab,below,text=green!45!black]{(8) media RTP/RTCP --- direto entre os dois, sem passar pelo proxy} (14.3,-2.6) -- (14.3,-0.45);
+\end{tikzpicture}
+\end{center}
+
+\textbf{Sequência de mensagens}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=-0.6cm,font=\small,
+  msg/.style={-{Stealth},thick},
+  rsp/.style={-{Stealth},thick,densely dashed},
+  med/.style={{Stealth}-{Stealth},very thick,green!45!black},
+  fase/.style={rotate=90,font=\footnotesize\bfseries,align=center}]
+% fases (fundo)
+\fill[gray!12]  (-1.9,0.8)  rectangle (14.4,3.9);
+\fill[blue!7]   (-1.9,4.0)  rectangle (14.4,14.0);
+\fill[green!9]  (-1.9,14.1) rectangle (14.4,16.0);
+\fill[red!7]    (-1.9,16.1) rectangle (14.4,19.0);
+\node[fase] at (-1.55,2.35)  {Registo};
+\node[fase] at (-1.55,9.0)   {Estabelecimento};
+\node[fase] at (-1.55,15.05) {Conversa};
+\node[fase] at (-1.55,17.55) {Fim};
+% entidades
+\foreach \x/\n/\c in {0/Alice (UA)/blue!12,4.6/Proxy + Registrar/orange!20,8.8/Location Service/gray!15,13/Bob (UA)/blue!12} {
+  \node[draw,rounded corners,fill=\c,minimum width=2.6cm] at (\x,0) {\n};
+  \draw[gray] (\x,0.6) -- (\x,19.0);
+}
+\begin{scope}[every node/.style={fill=white,inner sep=1.5pt}]
+% registo
+\draw[msg] (13,1.4)  -- node[above,pos=0.3]{(0) REGISTER bob $\to$ IP} (4.6,1.4);
+\draw[msg] (4.6,2.4) -- node[above]{guarda bob $\to$ IP} (8.8,2.4);
+\draw[rsp] (4.6,3.4) -- node[above,pos=0.7]{200 OK} (13,3.4);
+% estabelecimento
+\draw[msg] (0,4.8)   -- node[above]{(1) INVITE bob (SDP Alice)} (4.6,4.8);
+\draw[rsp] (4.6,5.8) -- node[above]{(2) 100 Trying} (0,5.8);
+\draw[msg] (4.6,6.8) -- node[above]{(3) onde está o bob?} (8.8,6.8);
+\draw[rsp] (8.8,7.8) -- node[above]{IP do Bob} (4.6,7.8);
+\draw[msg] (4.6,8.8) -- node[above,pos=0.3]{(4) INVITE (SDP Alice)} (13,8.8);
+\draw[rsp] (13,9.8)  -- node[above,pos=0.7]{(5) 180 Ringing} (4.6,9.8);
+\draw[rsp] (4.6,10.6) -- node[above]{180 Ringing} (0,10.6);
+\draw[rsp] (13,11.6) -- node[above,pos=0.7]{(6) 200 OK (SDP Bob)} (4.6,11.6);
+\draw[rsp] (4.6,12.4) -- node[above]{200 OK} (0,12.4);
+\draw[msg] (0,13.4)  -- node[above]{(7) ACK (já direto para o Bob)} (13,13.4);
+% conversa
+\draw[med] (0,15.2)  -- node[above,text=green!45!black]{(8) voz/vídeo por RTP + RTCP, direto entre os dois} (13,15.2);
+% fim
+\draw[msg] (0,17.0)  -- node[above]{(9) BYE} (13,17.0);
+\draw[rsp] (13,18.2) -- node[above]{200 OK} (0,18.2);
+\end{scope}
+\end{tikzpicture}
+
+{\footnotesize Seta contínua = pedido \quad Seta tracejada = resposta \quad Seta verde = media (não é SIP)}
+\end{center}
+
+\textbf{Versão simples, para desenhar no exame}
+
+Para desenhar à mão, junta o Proxy, o Registrar e o Location Service numa só coluna (``Servidor SIP \texttt{mysip.pt}''). Ficam só \textbf{três colunas} e \textbf{dez setas}, sem cores:
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=-0.62cm,font=\small,
+  m/.style={-{Stealth},thick},
+  every node/.append style={fill=white,inner sep=1.5pt}]
+\foreach \x/\n in {0/Alice,5.5/Servidor SIP mysip.pt,11/Bob} {
+  \node[draw,inner sep=4pt,minimum width=2.4cm,minimum height=0.6cm] at (\x,0) {\n};
+  \draw (\x,0.6) -- (\x,14.2);
+}
+\draw[m] (11,1.3)  -- node[above]{REGISTER} (5.5,1.3);
+\draw[m] (5.5,2.3) -- node[above]{200 OK} (11,2.3);
+\draw[m] (0,3.6)   -- node[above]{INVITE bob} (5.5,3.6);
+\draw[m] (5.5,4.6) -- node[above]{100 Trying} (0,4.6);
+\node[draw,dashed,inner sep=3pt,font=\footnotesize,align=center] at (5.5,5.8) {procura o IP do Bob};
+\draw[m] (5.5,7.0) -- node[above]{INVITE} (11,7.0);
+\draw[m] (11,8.0)  -- node[above]{180 Ringing} (0,8.0);
+\draw[m] (11,9.2)  -- node[above]{200 OK} (0,9.2);
+\draw[m] (0,10.4)  -- node[above]{ACK} (11,10.4);
+\draw[{Stealth}-{Stealth},very thick] (0,11.7) -- node[above]{RTP (voz/vídeo)} (11,11.7);
+\draw[m] (0,12.8)  -- node[above]{BYE} (11,12.8);
+\draw[m] (11,13.8) -- node[above]{200 OK} (0,13.8);
+\end{tikzpicture}
+\end{center}
+
+\begin{ideia}[Como o desenhar de memória]
+\begin{itemize}
+  \item \textbf{3 colunas}: Alice \;|\; Servidor SIP \;|\; Bob.
+  \item \textbf{O Bob regista-se}: REGISTER, e o servidor responde 200 OK.
+  \item \textbf{A Alice convida}: INVITE ao servidor, que responde 100 Trying, procura o Bob e passa-lhe o INVITE.
+  \item \textbf{As respostas do Bob} (180 Ringing e 200 OK) atravessam o servidor até à Alice. Basta uma seta comprida para cada uma.
+  \item \textbf{A Alice confirma} com ACK, já direto para o Bob.
+  \item \textbf{A media} (RTP) vai direta, nos dois sentidos, e termina com \textbf{BYE} e \textbf{200 OK}.
+\end{itemize}
+Para decorar: \textbf{REGISTER, INVITE, Trying, Ringing, OK, ACK, RTP, BYE, OK}. O núcleo é o \textbf{INVITE / 200 OK / ACK}.
+\end{ideia}
+
+\textbf{Explicação.} Antes da chamada, cada cliente \textbf{regista-se} (0): o do Bob envia um \texttt{REGISTER} ao registrar de \texttt{mysip.pt}, que guarda no \textbf{Location Service} a associação \texttt{bob@mysip.pt} $\to$ IP e responde \texttt{200 OK} (a Alice faz o mesmo). Para ligar, a Alice envia um \texttt{INVITE} para \texttt{sip:bob@mysip.pt} ao seu \textbf{proxy} (1), com o \textbf{SDP} que indica o IP, a porta e o codec em que quer receber. O proxy responde \texttt{100 Trying} (2), consulta o Location Service para saber o IP atual do Bob (3) e reencaminha-lhe o \texttt{INVITE} (4). O terminal do Bob toca e responde \texttt{180 Ringing} (5), e quando o Bob atende responde \texttt{200 OK} com o seu próprio SDP (6); o proxy passa ambas as respostas à Alice. A Alice confirma com \texttt{ACK} (7), já diretamente para o Bob, completando o \textbf{3-way handshake} do SIP (\textbf{INVITE / 200 OK / ACK}). A partir daí, a \textbf{media} segue por \textbf{RTP} diretamente entre os dois terminais, sem passar pelo proxy (8), e a chamada termina quando um deles envia \texttt{BYE} e o outro responde \texttt{200 OK} (9). Se o Bob não suportar o codec proposto, responde \texttt{606 Not Acceptable} com os codecs que aceita, e a Alice envia um novo \texttt{INVITE}.
+
+\newpage
+\section*{Folha de respostas}
+\begin{center}
+\begin{tabular}{*{11}{c}}
+\toprule
+1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 \\
+V & V & F & F & V & F & V & V & F & F & V \\
+\midrule
+12 & 13 & 14 & 15 & 16 & 17 & 18 & 19 & 20 & 21 & 22 \\
+V & V & F & V & F & V & V & V* & F & V & F \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{l cccc}
+\toprule
+III a) & V & V* & F & V \\
+III b) & V & V & V & V* \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

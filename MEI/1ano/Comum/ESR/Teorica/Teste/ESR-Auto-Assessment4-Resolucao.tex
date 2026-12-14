@@ -1,0 +1,112 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% diagrama temporal: \msg{y_inicio}{y_fim}{direção: 1 = cliente->servidor, -1 = servidor->cliente}{cor}{texto}
+\newcommand{\msg}[5]{%
+  \ifnum#3=1 \draw[-{Latex},thick,#4] (0,#1) -- node[above,sloped,font=\tiny]{#5} (3,#2);
+  \else \draw[-{Latex},thick,#4] (3,#1) -- node[above,sloped,font=\tiny]{#5} (0,#2); \fi}
+\newcommand{\linhas}[2]{% altura, título
+  \node[font=\small\bfseries] at (1.5,0.6) {#2};
+  \node[font=\scriptsize] at (0,0.2) {cliente}; \node[font=\scriptsize] at (3,0.2) {servidor};
+  \draw[gray] (0,0) -- (0,-#1); \draw[gray] (3,0) -- (3,-#1);}
+
+\title{\textbf{ESR --- Ficha de autoavaliação N.\textordmasculine{}4}\\[2pt]\large Multimedia Networking: Protocolos de Transporte --- resolução}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Suporte a tempo real: RTP/RTCP}
+
+\subsection*{1.a)}
+
+O \textbf{RTP} serve para \textbf{transportar dados de tempo real}, como áudio e vídeo, em aplicações como a videoconferência ou o VoIP. Cada pacote RTP leva o \textbf{tipo de payload} (o codec), um \textbf{número de sequência} e um \textbf{timestamp}, e normalmente vai \textbf{dentro de UDP}. O \textbf{RTCP} é o protocolo de \textbf{controlo}: cada participante envia periodicamente relatórios com estatísticas da sessão (perdas, jitter), que o emissor pode usar para \textbf{adaptar a transmissão}.
+
+Os dois funcionam juntos numa \textbf{sessão RTP}, que tem um \textbf{canal de dados (RTP)} e um \textbf{canal de controlo (RTCP)}. Usam o mesmo endereço e a \textbf{porta do RTCP é a do RTP mais um}. Para não sobrecarregar a rede, o RTCP usa no máximo \textbf{5\% da largura de banda da sessão}.
+
+\subsection*{1.b)}
+
+O RTP \textbf{não garante} que os pacotes chegam, nem que chegam a tempo. Chama-se ``de tempo real'' porque dá ao recetor a informação de que ele precisa para \textbf{reproduzir os dados no momento certo}: o \textbf{timestamp} diz quando cada pacote deve ser tocado e o \textbf{número de sequência} permite detetar perdas e repor a ordem.
+
+\subsection*{1.c)}
+
+O RTCP tem dois relatórios principais. O \textbf{Sender Report}, enviado pelo emissor, indica quantos pacotes e bytes foram enviados e a hora de envio, o que serve para estimar a taxa e para \textbf{sincronizar o áudio com o vídeo}. O \textbf{Receiver Report}, enviado pelos recetores, indica a \textbf{fração de pacotes perdidos} e o \textbf{jitter}, o que serve para o emissor saber a \textbf{qualidade da receção} e adaptar o envio. Há ainda o \textbf{SDES}, que identifica os participantes (nome, e-mail), e o \textbf{BYE}, que indica que alguém saiu da sessão.
+
+\section*{Novas opções protocolares: SCTP e QUIC}
+
+\subsection*{1.a)}
+
+O TCP entrega os dados de forma \textbf{fiável e estritamente ordenada}, num único fluxo de bytes. Por isso, quando um segmento se perde, tudo o que vem a seguir fica à espera, mesmo que a aplicação não precise de ordem: é o \textbf{head-of-line blocking}. Além disso, o TCP liga só um IP a outro (\textbf{não tem multihoming}), \textbf{não preserva os limites das mensagens} e é vulnerável ao \textbf{SYN flood}. O \textbf{SCTP} surgiu para resolver estes problemas na \textbf{sinalização telefónica}. O \textbf{QUIC} tem a mesma motivação, mas pensado para a Web: elimina o head-of-line blocking, \textbf{multiplexa vários streams}, tem \textbf{segurança integrada} e \textbf{estabelece a ligação mais depressa}.
+
+\subsection*{1.b)}
+
+O SCTP é \textbf{fiável e orientado à ligação}, como o TCP, mas acrescenta várias funcionalidades. \textbf{Preserva as mensagens} da aplicação, permite \textbf{entrega ordenada ou não ordenada}, suporta \textbf{multistreaming} (vários streams independentes na mesma ligação, em que uma perda num stream não bloqueia os outros) e \textbf{multihoming} (cada extremo pode ter vários IPs e, se um caminho falhar, passa para outro). Usa ainda um \textbf{handshake de 4 vias com cookie}, que o protege contra o SYN flood. Beneficiam dele a \textbf{sinalização telefónica}, a \textbf{sinalização das redes móveis} e as \textbf{aplicações multimédia} com vários fluxos (áudio, vídeo e texto).
+
+\subsection*{2.}
+
+Na \textbf{transferência fiável}, o recetor confirma o que recebe e o emissor retransmite o que se perde. O \textbf{SCTP e o TCP} oferecem-na e o \textbf{UDP não}. É usada, por exemplo, na Web, no e-mail e na transferência de ficheiros.
+
+Na \textbf{entrega não ordenada}, cada mensagem é entregue à aplicação assim que chega, sem esperar pelas anteriores. O \textbf{SCTP e o UDP} permitem-na e o \textbf{TCP não}. É útil no VoIP e nos jogos, onde mais vale perder um pacote do que esperar por ele.
+
+Com os \textbf{ACKs seletivos}, o recetor indica exatamente que dados recebeu, e o emissor só retransmite o que falta. O \textbf{SCTP} tem-nos sempre, o \textbf{TCP} como opção e o \textbf{UDP não}. São úteis em transferências grandes em redes com perdas.
+
+O \textbf{multistreaming} permite ter vários fluxos independentes na mesma ligação, de modo que uma perda num fluxo não atrasa os outros. \textbf{Só o SCTP} o oferece. Um exemplo é a sinalização telefónica, com um fluxo por chamada, ou os vários objetos de uma página Web.
+
+O \textbf{multihoming} permite que cada extremo use vários endereços IP. Se um caminho falhar, o tráfego passa para outro sem perder a ligação. \textbf{Só o SCTP} o oferece. É usado em servidores ligados a dois ISPs, para ter redundância.
+
+\subsection*{3.}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1.1cm]
+\begin{scope}
+  \linhas{3.0}{TCP}
+  \msg{-0.3}{-1.0}{1}{blue!70!black}{SYN}
+  \msg{-1.0}{-1.7}{-1}{blue!70!black}{SYN-ACK}
+  \msg{-1.7}{-2.4}{1}{orange!90!black}{ACK + dados}
+  \node[font=\scriptsize\bfseries] at (1.5,-3.4) {1 RTT};
+\end{scope}
+\begin{scope}[xshift=4.2cm]
+  \linhas{3.0}{TCP + TLS}
+  \msg{-0.3}{-0.9}{1}{blue!70!black}{SYN}
+  \msg{-0.9}{-1.5}{-1}{blue!70!black}{SYN-ACK}
+  \msg{-1.5}{-2.1}{1}{green!50!black}{ClientHello}
+  \msg{-2.1}{-2.7}{-1}{green!50!black}{ServerHello}
+  \msg{-2.7}{-3.0}{1}{orange!90!black}{dados}
+  \node[font=\scriptsize\bfseries] at (1.5,-3.4) {2--3 RTT};
+\end{scope}
+\begin{scope}[xshift=8.4cm]
+  \linhas{3.0}{QUIC}
+  \msg{-0.3}{-1.0}{1}{violet!80!black}{ClientHello}
+  \msg{-1.0}{-1.7}{-1}{violet!80!black}{ServerHello}
+  \msg{-1.7}{-2.4}{1}{orange!90!black}{dados}
+  \node[font=\scriptsize\bfseries] at (1.5,-3.4) {1 RTT};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+No \textbf{TCP}, a ligação faz-se com o \textbf{3-way handshake} (SYN, SYN-ACK, ACK), e os dados podem seguir com o ACK. Gasta \textbf{1 RTT}, mas a ligação \textbf{não é cifrada}.
+
+No \textbf{TCP+TLS}, depois do handshake TCP é preciso fazer o \textbf{handshake TLS}, para negociar a cifra e as chaves. Como são feitos \textbf{um depois do outro}, o total sobe para \textbf{3 RTT com TLS 1.2} ou \textbf{2 RTT com TLS 1.3}.
+
+No \textbf{QUIC}, a negociação do transporte e da cifra é feita \textbf{num só handshake}, por isso uma ligação nova gasta apenas \textbf{1 RTT}, com a mesma segurança do TCP+TLS. Se o cliente já tiver falado antes com o servidor, pode até enviar dados logo no primeiro pacote (\textbf{0 RTT}).
+
+\subsection*{4.}
+
+O \textbf{HTTP/1.1} e o \textbf{HTTP/2} correm sobre \textbf{TCP}, e o \textbf{HTTP/3} corre sobre \textbf{QUIC/UDP}. No HTTP/1.1 cada ligação trata \textbf{um pedido de cada vez}. O HTTP/2 \textbf{multiplexa vários pedidos} numa só ligação TCP, mas, se se perder um segmento, o TCP \textbf{bloqueia todos os pedidos} (head-of-line blocking). No HTTP/3 cada pedido vai num \textbf{stream QUIC independente}, e uma perda só afeta esse stream. Além disso, a ligação estabelece-se mais depressa (\textbf{1 RTT ou 0 RTT}).
+
+Na segurança, no HTTP/1.1 o \textbf{TLS é opcional}, no HTTP/2 usa-se \textbf{TLS 1.2 ou superior} por cima do TCP, e no HTTP/3 o \textbf{TLS 1.3 é obrigatório} e está integrado no QUIC.
+
+As \textbf{vantagens} do HTTP/3 são ligações mais rápidas, não haver head-of-line blocking, segurança sempre ativa e a ligação aguentar uma \textbf{mudança de rede} (por exemplo, de Wi-Fi para 4G). As \textbf{desvantagens} são o UDP ser \textbf{bloqueado por algumas firewalls}, gastar \textbf{mais CPU} e ser mais \textbf{difícil de monitorizar}, porque vai quase tudo cifrado. O HTTP/1.1 e o HTTP/2 têm a vantagem de funcionar em todo o lado, mas são mais lentos a abrir a ligação e sofrem de head-of-line blocking no TCP.
+
+\end{document}

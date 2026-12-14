@@ -1,0 +1,188 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,xcolor}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist{itemsep=1pt,topsep=2pt}
+
+% diagrama de sequência: \seta{y}{x_origem}{x_destino}{cor}{texto}
+\newcommand{\seta}[5]{\draw[-{Latex},thick,#4] (#2,#1) -- node[above,font=\scriptsize]{#5} (#3,#1);}
+\newcommand{\vida}[3]{\node[draw,rounded corners,anchor=south,font=\scriptsize\bfseries,align=center,fill=gray!8] at (#1,0) {#2}; \draw[gray] (#1,0) -- (#1,-#3);}
+
+\title{\textbf{ESR --- Ficha de autoavaliação N.\textordmasculine{}3}\\[2pt]\large Multimedia Networking --- resolução}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Áudio e vídeo}
+
+\subsection*{1.}
+\begin{itemize}
+  \item \textbf{Vídeo}: $4\,\text{Mbps} \times 3600\,\text{s} = 14\,400\,\text{Mbits} = \textbf{1800 MB}$.
+  \item \textbf{Áudio}: $200\,\text{kbps} \times 3600\,\text{s} = 720\,\text{Mbits} = \textbf{90 MB}$.
+  \item O vídeo transfere \textbf{20 vezes mais} dados.
+  \item Ambos são \textbf{streaming gravado}: toleram \textbf{atraso inicial} (há \textbf{buffer}) e \textbf{algumas perdas}.
+  \item O vídeo precisa de \textbf{muita mais largura de banda}, por isso é \textbf{mais afetado pelo congestionamento} (pode \textbf{congelar}).
+  \item No áudio, o ouvido nota mais facilmente \textbf{pequenas falhas}.
+\end{itemize}
+
+\subsection*{2.}
+\begin{itemize}
+  \item \textbf{Redundância espacial}: \textbf{dentro da mesma imagem}. Ex.: em vez de $N$ píxeis da mesma cor, envia-se \textbf{a cor e o número de repetições}.
+  \item \textbf{Redundância temporal}: \textbf{entre imagens seguidas}. Envia-se \textbf{só o que mudou} em relação à imagem anterior.
+  \item Os codificadores (ex.: \textbf{MPEG}) usam as duas para gastar \textbf{menos bits}.
+  \item \textbf{Benefício}: menos \textbf{largura de banda} e menos \textbf{armazenamento}.
+  \item \textbf{Custo}: mais \textbf{processamento}, possível \textbf{perda de qualidade}, e as imagens ficam \textbf{dependentes umas das outras} (uma perda afeta várias).
+\end{itemize}
+
+\subsection*{3.}
+\begin{itemize}
+  \item 1024 níveis $\Rightarrow \log_2 1024 = \textbf{10 bits}$ por amostra.
+  \item $16\,000 \times 10 = \textbf{160 kbps}$.
+\end{itemize}
+
+\subsection*{4.}
+\begin{itemize}
+  \item \textbf{Streaming de áudio/vídeo gravado}: conteúdo \textbf{guardado no servidor}; a reprodução \textbf{começa antes de chegar tudo}; o cliente usa \textbf{buffer}. Ex.: \textbf{YouTube}, \textbf{Netflix}.
+  \item \textbf{Voz/vídeo conversacional sobre IP}: conversa entre pessoas, \textbf{interativa}, por isso tolera \textbf{muito pouco atraso}. Ex.: \textbf{Zoom}, \textbf{Skype}, \textbf{WhatsApp}.
+  \item \textbf{Streaming em direto (live)}: conteúdo enviado \textbf{à medida que é produzido}. Ex.: \textbf{jogo de futebol} em direto.
+\end{itemize}
+
+\section*{Vídeo streaming}
+
+\subsection*{1.a)}
+\textbf{Streaming simples sobre HTTP}:
+\begin{itemize}
+  \item O vídeo é um ficheiro pedido com \textbf{HTTP GET}, enviado por \textbf{TCP} à taxa máxima.
+  \item O cliente guarda num \textbf{buffer} e começa a reproduzir quando tem dados suficientes.
+  \item Para saltar no vídeo: novo GET com \textbf{byte-range}.
+\end{itemize}
+\textbf{DASH (Dynamic Adaptive Streaming over HTTP)}:
+\begin{itemize}
+  \item O vídeo é dividido em \textbf{chunks}, cada um codificado em \textbf{várias qualidades}.
+  \item Um ficheiro \textbf{manifesto} dá o URL de cada versão.
+  \item O cliente \textbf{mede a largura de banda} e pede cada chunk na \textbf{maior qualidade que a rede aguenta}, podendo usar \textbf{servidores diferentes} (CDN).
+  \item Equivalente da Apple: \textbf{HLS}.
+\end{itemize}
+
+\subsection*{1.b)}
+\begin{itemize}
+  \item \textbf{HTTP simples}: \textbf{uma só qualidade}. Se a banda desce abaixo da taxa do vídeo, o \textbf{buffer esvazia e o vídeo pára}. Saltar no vídeo \textbf{desperdiça} o que está no buffer.
+  \item \textbf{DASH}: \textbf{melhor desempenho}, porque \textbf{adapta a qualidade} à rede (baixa a qualidade em vez de parar) e pode usar o \textbf{servidor mais próximo}.
+  \item Custo do DASH: o servidor guarda \textbf{várias versões} e a qualidade \textbf{varia} durante o vídeo.
+\end{itemize}
+
+\subsection*{2.}
+\begin{itemize}
+  \item Taxa fixa: se a \textbf{banda desce abaixo da taxa do vídeo}, há \textbf{imagens congeladas e perdas} (a aplicação é que se tem de adaptar).
+  \item Precisa de um \textbf{servidor de controlo à parte (RTSP)} para pausa, avançar, etc.
+  \item O UDP é \textbf{bloqueado por muitas firewalls}.
+  \item É \textbf{mais difícil de usar em grande escala}.
+\end{itemize}
+
+\subsection*{3.}
+\begin{itemize}
+  \item $8\,\text{Mbits} / 2\,\text{Mbps} = \textbf{4 s}$.
+  \item O playout começa \textbf{4 segundos} depois de chegarem os primeiros dados.
+\end{itemize}
+
+\section*{Serviço de voz sobre IP}
+
+\subsection*{1.}
+\begin{itemize}
+  \item Serviço \textbf{interativo}, logo \textbf{muito sensível ao atraso}: \textbf{< 150\,ms bom}, \textbf{> 300\,ms mau}.
+  \item \textbf{Tolerante a perdas}: aceita \textbf{1\% a 10\%}, conforme o codec.
+  \item O IP é \textbf{best effort}: há \textbf{perdas} (congestionamento) e \textbf{jitter} (atrasos variáveis).
+  \item O recetor usa um \textbf{atraso de playout} para compensar o jitter: \textbf{grande} = menos perdas mas pior interatividade; \textbf{pequeno} = o contrário.
+  \item Um pacote que chega \textbf{depois da hora de tocar} conta como \textbf{perdido}.
+\end{itemize}
+
+\subsection*{2.}
+\textbf{FEC (Forward Error Correction)}:
+\begin{itemize}
+  \item Envia \textbf{informação redundante} para recuperar perdas \textbf{sem retransmitir} (retransmitir demora \textbf{1 RTT}, demasiado para voz).
+  \item Por cada grupo de $n$ pacotes envia \textbf{mais um}, que é o \textbf{XOR dos $n$}.
+  \item Se se perder \textbf{um} dos $n+1$, o recetor \textbf{reconstrói-o}.
+  \item Custo: \textbf{+$1/n$ de largura de banda} e \textbf{mais atraso de playout} (espera pelo grupo).
+\end{itemize}
+
+\section*{Protocolo de sinalização SIP}
+
+\subsection*{1.}
+\begin{itemize}
+  \item Protocolo de \textbf{sinalização}, na camada de \textbf{aplicação}, para \textbf{criar, modificar e terminar sessões} multimédia (VoIP, videoconferência).
+  \item Visão: pessoas identificadas por um \textbf{nome/endereço} (ex.: \texttt{sip:bob@domain.com}) e não por número, \textbf{chegando a elas em qualquer lugar e dispositivo}.
+  \item Funções: \textbf{localizar o utilizador} (IP atual), ver se está \textbf{disponível}, \textbf{negociar codecs}, \textbf{estabelecer} e \textbf{gerir a sessão} (mudar, transferir, terminar).
+\end{itemize}
+
+\subsection*{2.}
+\begin{itemize}
+  \item \textbf{User Agent}: o programa SIP do terminal. \textbf{UAC} faz pedidos, \textbf{UAS} recebe-os e responde.
+  \item \textbf{Registrar}: recebe os \textbf{REGISTER} e guarda \textbf{endereço SIP $\leftrightarrow$ IP atual} no serviço de localização.
+  \item \textbf{Serviço de localização}: a \textbf{base de dados} dessas associações, consultada pelos servidores.
+  \item \textbf{Proxy}: \textbf{encaminha os pedidos em nome do cliente} e aplica políticas (como o DNS \textbf{recursivo}).
+  \item \textbf{Redirect}: \textbf{diz ao cliente para onde ir}, sem encaminhar (como o DNS \textbf{iterativo}).
+\end{itemize}
+
+\subsection*{3.}
+Antes: o Bob envia \textbf{REGISTER} ao registrar do seu domínio, que guarda o seu IP no serviço de localização.
+
+\textbf{(i) Mesmo domínio} (\texttt{alice@uminho.pt} $\to$ \texttt{bob@uminho.pt}):
+\begin{itemize}
+  \item A Alice envia \textbf{INVITE} ao \textbf{proxy do domínio}, com a sessão em \textbf{SDP} (IP, porta, codec).
+  \item O proxy consulta o \textbf{serviço de localização} e reencaminha o INVITE ao Bob.
+  \item O Bob responde \textbf{180 Ringing} e, ao atender, \textbf{200 OK} (pelo proxy).
+  \item A Alice envia \textbf{ACK} e a voz vai \textbf{diretamente por RTP}. No fim, \textbf{BYE}.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=0.8cm]
+\vida{0}{Alice}{8.4} \vida{4.5}{Proxy uminho.pt\\(+ localização)}{8.4} \vida{9}{Bob}{8.4}
+\seta{-1}{0}{4.5}{blue!70!black}{INVITE bob@uminho.pt}
+\draw[dashed,gray] (4.5,-1.6) -- node[right,font=\scriptsize]{consulta localização} (4.5,-2.2);
+\seta{-2.8}{4.5}{9}{blue!70!black}{INVITE}
+\seta{-3.8}{9}{4.5}{green!50!black}{180 Ringing}
+\seta{-3.8}{4.5}{0}{green!50!black}{180 Ringing}
+\seta{-4.8}{9}{4.5}{green!50!black}{200 OK}
+\seta{-4.8}{4.5}{0}{green!50!black}{200 OK}
+\seta{-5.9}{0}{9}{blue!70!black}{ACK}
+\draw[{Latex}-{Latex},very thick,orange!90!black] (0,-7.2) -- node[above,font=\scriptsize]{voz (RTP)} (9,-7.2);
+\end{tikzpicture}
+\end{center}
+
+\textbf{(ii) Domínios diferentes} (\texttt{alice@uminho.pt} $\to$ \texttt{bob@biloxi.com}):
+\begin{itemize}
+  \item A Alice envia \textbf{INVITE} ao proxy do seu domínio.
+  \item Esse proxy usa o \textbf{DNS} para encontrar o \textbf{proxy de biloxi.com} e envia-lhe o INVITE.
+  \item O proxy de biloxi.com consulta o \textbf{serviço de localização} e entrega o INVITE ao Bob.
+  \item \textbf{180 Ringing} e \textbf{200 OK} voltam pelos \textbf{dois proxies}; a Alice envia \textbf{ACK}; a voz vai \textbf{diretamente por RTP}.
+  \item Se o Bob não estiver registado: \textbf{480 Temporarily Unavailable}.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=0.8cm]
+\vida{0}{Alice}{8.4} \vida{3.5}{Proxy\\uminho.pt}{8.4} \vida{7.5}{Proxy\\biloxi.com}{8.4} \vida{11}{Bob}{8.4}
+\seta{-1}{0}{3.5}{blue!70!black}{INVITE}
+\draw[dashed,gray] (3.5,-1.6) -- node[right,font=\scriptsize]{DNS: biloxi.com?} (3.5,-2.2);
+\seta{-2.8}{3.5}{7.5}{blue!70!black}{INVITE}
+\draw[dashed,gray] (7.5,-3.2) -- node[right,font=\scriptsize]{localização} (7.5,-3.8);
+\seta{-4.3}{7.5}{11}{blue!70!black}{INVITE}
+\seta{-5.3}{11}{7.5}{green!50!black}{180 / 200 OK}
+\seta{-5.3}{7.5}{3.5}{green!50!black}{180 / 200 OK}
+\seta{-5.3}{3.5}{0}{green!50!black}{180 / 200 OK}
+\seta{-6.4}{0}{11}{blue!70!black}{ACK}
+\draw[{Latex}-{Latex},very thick,orange!90!black] (0,-7.6) -- node[above,font=\scriptsize]{voz (RTP)} (11,-7.6);
+\end{tikzpicture}
+\end{center}
+
+\end{document}
