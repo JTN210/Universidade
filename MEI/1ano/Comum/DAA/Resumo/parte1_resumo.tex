@@ -1,0 +1,426 @@
+\part{Resumo teórico}
+
+%======================================================================
+\section{A prova escrita: formato e padrões}
+%======================================================================
+\begin{itemize}
+  \item Peso: \textbf{40\%} da nota final (10\% quizzes PL, 50\% trabalho de grupo). Nota mínima de \textbf{8 valores} na prova escrita.
+  \item Desde 2022/23 a prova tem sempre \textbf{5 grupos} com a mesma estrutura:
+\end{itemize}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l Y@{}}
+\toprule
+Grupo & Cotação & Formato \\ \midrule
+1 & 4 val. & \textbf{Preencher espaços} (frases quase copiadas dos slides). \\
+2 & 4 val. & \textbf{Pergunta de desenvolvimento} sobre 1 tema (hiperparâmetros, Feature Engineering, Ensembles, RL, gradiente descendente\ldots). \\
+3 & 4 val. & 4 afirmações \textbf{V/F com justificação} obrigatória. \\
+4 & 6 val. & \textbf{Corrigir código} Python (pandas/sklearn/keras) linha a linha. É o grupo que vale mais! \\
+5 & 2 val. & V/F de escolha múltipla: cada resposta errada \textbf{anula} uma certa (na dúvida, não respondas). \\ \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{dica}[Temas que mais saem]
+Paradigmas de aprendizagem $\cdot$ CRISP-DM/SEMMA $\cdot$ preparação de dados (normalização vs padronização, binning, one-hot, valores em falta) $\cdot$ métricas (matriz de confusão, precision/recall) $\cdot$ validação (hold-out, k-fold) $\cdot$ hiperparâmetros e GridSearch $\cdot$ árvores de decisão $\cdot$ bagging vs boosting (Random Forest, XGBoost) $\cdot$ SVM (kernel, margem) $\cdot$ clustering (K-Means, DBSCAN, quem precisa de $k$) $\cdot$ Q-Learning vs SARSA (off/on-policy) $\cdot$ redes neuronais (softmax vs sigmoid). Ver a \hyperref[sec:codigo]{secção de erros de código} antes da prova.
+\end{dica}
+
+%======================================================================
+\section{Conceitos fundamentais}
+%======================================================================
+\subsection{Aprendizagem Automática (Machine Learning)}
+\begin{itemize}
+  \item \textbf{Definição (Tom Mitchell, 1997):} programas que melhoram automaticamente com a experiência. Paradigma de computação em que o sistema \textbf{aprende de modo autónomo}, sem que a solução do problema seja codificada explicitamente; os algoritmos são \textbf{orientados aos dados}.
+  \item \textbf{Programação clássica:} Dados + Programa $\rightarrow$ Resultados. \textbf{ML:} Dados + Resultados $\rightarrow$ Modelo (que depois se aplica a dados novos).
+  \item \textbf{ML vs Ciência de Dados:} Data Science estuda os dados e extrai conhecimento (o produto final costuma ser relatórios e apresentações); ML constrói modelos que aprendem a partir dos dados (o produto final é um artefacto de software).
+  \item \textbf{Simbólica vs não simbólica:} a aprendizagem simbólica usa representações legíveis (lógica, regras, árvores de decisão), é fácil de explicar e obriga a codificar conhecimento. A não simbólica (redes neuronais, SVM, algoritmos genéticos) é difícil de explicar (caixa negra), o que é problemático em aplicações críticas.
+\end{itemize}
+
+\subsection{Paradigmas de aprendizagem}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L{3.1cm} Y Y@{}}
+\toprule
+Paradigma & Definição & Tarefas / técnicas / exemplos \\ \midrule
+\textbf{Supervisionada} &
+Os casos de treino \textbf{incluem os resultados pretendidos} (dados rotulados): aprende-se $y=f(x)$ comparando o valor previsto com o valor real. &
+\textbf{Classificação} ($y$ discreto: spam, diagnóstico, sobrevivência no Titanic) e \textbf{Regressão} ($y$ contínuo: preço, temperatura). Técnicas: árvores de decisão, regressão linear/logística, SVM, redes neuronais, Random Forest, k-NN. \\ \addlinespace
+\textbf{Não supervisionada} &
+Só existem entradas $x$, \textbf{sem rótulos}; o objetivo é modelar a estrutura ou distribuição dos dados. &
+\textbf{Clustering/segmentação} (K-Means, DBSCAN: segmentação de clientes), \textbf{redução de dimensionalidade} (PCA, t-SNE, autoencoders), \textbf{associação} (quem compra X não compra Y), deteção de anomalias. \\ \addlinespace
+\textbf{Por reforço} &
+Não há resultados pretendidos, mas há uma \textbf{recompensa/penalização} que avalia se as ações são boas ou más; aprende por \textbf{tentativa e erro} com recompensa diferida. &
+Q-Learning, SARSA, Deep Q-Learning. Robótica e navegação, condução autónoma, jogos, controlo (pêndulo invertido), controlo de tráfego. \\ \bottomrule
+\end{tabularx}
+\end{center}
+RL não é supervisionada (não há supervisor a dar a resposta certa) nem não supervisionada (há informação sobre a qualidade dos resultados).
+
+%======================================================================
+\section{Metodologias}
+%======================================================================
+Para que serve uma metodologia: \textbf{descreve as etapas} pelas quais um projeto de extração de conhecimento deve passar, permite \textbf{replicar} projetos, apoia o \textbf{planeamento e gestão} e incentiva \textbf{boas práticas} (o que leva a melhores resultados).
+
+\subsection{CRISP-DM (Cross Industry Standard Process for Data Mining)}
+Seis fases, num processo \textbf{iterativo/cíclico} (pode-se voltar atrás):
+\begin{enumerate}
+  \item \textbf{Compreensão do negócio} (Business Understanding): objetivos, requisitos e critérios de sucesso.
+  \item \textbf{Compreensão dos dados} (Data Understanding): recolha, descrição, exploração e avaliação da qualidade.
+  \item \textbf{Preparação dos dados} (Data Preparation): limpeza, seleção, transformação, construção de features. É a fase mais demorada.
+  \item \textbf{Modelação} (Modeling): escolha e treino dos algoritmos e afinação dos hiperparâmetros.
+  \item \textbf{Avaliação} (Evaluation): verificar se o modelo cumpre os objetivos de negócio.
+  \item \textbf{Implementação} (Deployment): pôr o modelo em produção, monitorizar e manter.
+\end{enumerate}
+
+\subsection{SEMMA (SAS Enterprise Miner)}
+Cinco etapas: \textbf{Sample} (amostra representativa) $\rightarrow$ \textbf{Explore} (exploração e análise) $\rightarrow$ \textbf{Modify} (feature engineering e transformação) $\rightarrow$ \textbf{Model} (conceção do modelo) $\rightarrow$ \textbf{Assess} (avaliação).
+
+\subsection{Pipeline de ML (slides PL)}
+Definição do problema $\rightarrow$ ingestão de dados $\rightarrow$ preparação $\rightarrow$ segregação (treino/validação/teste) $\rightarrow$ treino $\rightarrow$ avaliação de candidatos $\rightarrow$ deployment $\rightarrow$ monitorização.
+
+%======================================================================
+\section{Exploração e preparação de dados}
+%======================================================================
+\subsection{Qualidade dos dados}
+Os dados do mundo real podem ser \textbf{incompletos, ruidosos e inconsistentes}. Problemas típicos:
+\begin{itemize}
+  \item \textbf{Valores em falta} (não recolhidos, sensíveis, não aplicáveis);
+  \item \textbf{Registos duplicados} (os mesmos dados vindos de fontes diferentes);
+  \item \textbf{Ruído} (dados corrompidos por limitações tecnológicas, erros de sensores ou erro humano);
+  \item \textbf{Outliers} (pontos muito diferentes das restantes observações).
+\end{itemize}
+A preparação é a tarefa \textbf{mais demorada} de um projeto. Exemplo de Abraham Wald (aviões da 2.ª Guerra): os dados observados podem estar \textbf{enviesados}, porque só se viam os aviões que regressavam (enviesamento de sobrevivência). A qualidade dos dados condiciona sempre os resultados (\emph{garbage in, garbage out}).
+
+\subsection{Exploração}
+\begin{itemize}
+  \item \textbf{Tendência central:} média, mediana, moda. \textbf{Dispersão:} variância, desvio padrão, amplitude interquartil (IQR $=Q_3-Q_1$).
+  \item \textbf{Distribuição:} Gaussiana, uniforme, exponencial; \textbf{assimetria} (\co{skew()}) e \textbf{curtose} (\co{kurt()}).
+  \item \textbf{Correlação} entre features (\co{df.corr()}) e com a variável alvo; tabelas de contingência e teste \textbf{qui-quadrado} para variáveis categóricas.
+  \item \textbf{Visualização:} histogramas, boxplots, scatter plots, heatmaps.
+  \item \textbf{Boxplot:} a linha central é a \textbf{mediana}; a caixa contém os \textbf{50\% centrais} dos dados (de $Q_1$ a $Q_3$, ou seja, o IQR); os bigodes vão até $1.5\cdot\text{IQR}$; os pontos isolados são \textbf{outliers}.
+  \item \textbf{Features:} variáveis independentes (input, $X$) vs variável dependente (target/classe/label, $y$).
+\end{itemize}
+
+\subsection{Preparação básica}
+Joins, união/interseção de colunas, concatenação, ordenação, filtros, agregações (contagens, médias, \co{groupby}).
+
+\subsection{Preparação avançada}
+\paragraph{1. Feature scaling.} Muitos algoritmos usam distâncias (k-NN, K-Means, SVM) ou gradiente descendente; uma feature com gama grande dominaria as restantes.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l c Y@{}}
+\toprule
+Técnica & Fórmula & Quando \\ \midrule
+\textbf{Normalização} (min-max) & $z=\dfrac{x-\min(x)}{\max(x)-\min(x)}$ & Coloca os valores em $[0,1]$ (ou $[a,b]$). Para distribuições \textbf{não Gaussianas}. \co{MinMaxScaler} \\ \addlinespace
+\textbf{Padronização} (z-score) & $z=\dfrac{x-\mu}{\sigma}$ & Média 0 e desvio padrão 1. Assume uma distribuição \textbf{Gaussiana} com média e desvio bem comportados. \co{StandardScaler} \\ \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{2. Deteção de outliers.} Estratégias \textbf{estatísticas} (z-score, boxplot/IQR de Tukey), \textbf{baseadas em conhecimento} do domínio (ex.: excluir salários acima de 1M€) e \textbf{baseadas em modelos} (one-class SVM, Isolation Forest, clustering). Dilema: remover ou limitar (\emph{cap})? O cap mantém o tamanho do dataset mas altera a distribuição.
+
+\paragraph{3. Seleção de features (redução de dimensionalidade).} Remover features \textbf{redundantes} e \textbf{irrelevantes} reduz o overfitting, pode melhorar a accuracy e reduz a complexidade e o tempo de treino. Técnicas:
+\begin{itemize}
+  \item Filtros: percentagem de valores em falta acima de um limiar, teste qui-quadrado face ao target, dados muito enviesados, desvio padrão baixo, features muito correlacionadas entre si;
+  \item \textbf{PCA}: projeção num espaço de menor dimensão, perdendo pouca informação;
+  \item \textbf{Wrapper}: usa um modelo de ML para avaliar combinações de features (Sequential Forward Selection e Sequential Backward Selection);
+  \item \textbf{Embedded}: o algoritmo já faz a seleção, por exemplo o \textbf{Lasso (L1)}, que põe pesos a zero.
+\end{itemize}
+
+\paragraph{4. Valores em falta.} Analisar o número e a percentagem por feature e depois: \textbf{remover} linhas (observações) ou colunas (atributos), \textbf{imputar} (média, mediana, moda, zero), \textbf{interpolar}, usar uma \textbf{máscara} ou indicador.
+
+\paragraph{5. Codificação de variáveis nominais/categóricas.}
+\begin{itemize}
+  \item \textbf{Label Encoding}: cada categoria passa a um inteiro (0, 1, 2\ldots). Introduz uma \textbf{ordem}, por isso serve para variáveis \textbf{ordinais}.
+  \item \textbf{One-Hot Encoding}: uma coluna binária por categoria (\co{pd.get_dummies}). Serve quando \textbf{não há ordem}, mas com muitas categorias gera muitas colunas.
+  \item \textbf{Binary Encoding}: categoria $\rightarrow$ inteiro $\rightarrow$ bits.
+\end{itemize}
+Uma variável categórica \textbf{pode} ser transformada em números e pode ser o target (classificação), mas \textbf{não pode ser usada como quantidade}.
+
+\paragraph{6. Binning/discretização.} Agrupar valores \textbf{contínuos} em intervalos (\emph{bins}) de igual \textbf{largura} ou igual \textbf{frequência} (\co{KBinsDiscretizer}, com \co{strategy='uniform'} ou \co{'quantile'}). Torna o modelo mais robusto e ajuda a prevenir o overfitting, \textbf{mas perde informação} (não acrescenta informação). Também é uma forma de \textbf{redução de dados}.
+
+\paragraph{7. Feature Engineering.} Criar \textbf{novas features} a partir da informação disponível para ajudar o modelo a fazer previsões mais \textbf{precisas}. Exemplo: a partir de \texttt{2021-10-29 16h30} obtêm-se ano, mês, dia, hora, dia da semana, se é fim de semana e se é feriado. Inclui ainda o tratamento de valores em falta e de outliers, a codificação, o binning, o scaling, interações entre features e agregações.
+
+%======================================================================
+\section{Métricas de qualidade e validação de modelos}
+%======================================================================
+\subsection{Classificação: matriz de confusão}
+\begin{center}
+\begin{tabular}{cc|cc}
+ & & \multicolumn{2}{c}{\textbf{Previsto}}\\
+ & & Positivo & Negativo \\ \hline
+\multirow{2}{*}{\textbf{Real}} & Positivo & TP & FN \\
+ & Negativo & FP & TN
+\end{tabular}
+\end{center}
+\begin{align*}
+\text{Accuracy}&=\frac{TP+TN}{TP+TN+FP+FN} & F_1&=\frac{2\cdot P\cdot R}{P+R}\\
+\textbf{Precision}&=\frac{TP}{TP+FP}\ \ \text{(dos previstos positivos, quantos o são?)} & F_\beta&=(1+\beta^2)\frac{P\cdot R}{\beta^2 P+R}\\
+\textbf{Recall}&=\frac{TP}{TP+FN}\ \ \text{(dos positivos reais, quantos apanhei?)}
+\end{align*}
+\begin{itemize}
+  \item \textbf{Precision} mede a \textbf{exatidão}; \textbf{Recall} (= \textbf{sensibilidade}, TPR) mede a \textbf{completude}. A especificidade é $TN/(TN+FP)$.
+  \item \textbf{ROC}: TPR vs FPR para vários limiares. \textbf{AUC} $\in[0,1]$, e \textbf{quanto mais perto de 1 melhor} (0.5 corresponde ao acaso).
+  \item Com dados \textbf{desbalanceados} a accuracy engana: um modelo que prevê sempre a classe maioritária tem accuracy alta. Nesse caso usa-se F1, recall ou AUC, partição estratificada, \co{class_weight} ou over/undersampling.
+\end{itemize}
+\begin{dica}
+O slide PL 2 diz ``Precision (also known as Sensitivity)'' e ``Recall (also known as Specificity)''. \textbf{Está errado}: Recall = Sensibilidade. Na prova usa as fórmulas.
+\end{dica}
+
+\subsection{Regressão}
+$\text{MAE}=\frac1n\sum|y_j-\hat y_j|$, \quad $\text{MSE}=\frac1n\sum(y_j-\hat y_j)^2$, \quad $\text{RMSE}=\sqrt{\text{MSE}}$, \quad $R^2$.
+Todas variam entre 0 e $\infty$ (exceto $R^2$) e quanto menores, melhor. MAE e RMSE estão nas unidades da variável; MSE e RMSE penalizam mais os erros grandes.
+\textbf{Não se usam MAE/MSE para avaliar classificação}, nem accuracy para regressão.
+
+\subsection{Validação}
+\begin{itemize}
+  \item \textbf{Hold-out}: método de \textbf{partição} que divide o dataset uma vez em \textbf{treino} e \textbf{teste} (80/20, 75/25, 70/30). É simples, mas a estimativa depende da partição.
+  \item \textbf{k-fold Cross Validation}: divide os dados em $k$ partes; treina com $k-1$ e testa na restante, repetindo $k$ vezes; o erro final é $E=\frac1k\sum E_i$. Por regra, $k=10$. Dá uma estimativa mais estável, mas tem maior custo computacional.
+  \item \textbf{Leave-One-Out} ($k=N$): usa 1 exemplo de teste por iteração. É caro, mas bom para datasets pequenos.
+  \item \textbf{Stratified k-fold / StratifiedShuffleSplit}: mantém a proporção das classes em cada fold.
+\end{itemize}
+
+\subsection{Overfitting vs underfitting}
+\textbf{Underfitting}: modelo demasiado simples, com erro alto no treino \emph{e} no teste. \textbf{Overfitting}: modelo decora o treino, com erro de treino muito menor que o de validação. Para combater o overfitting: mais dados, modelo mais simples, regularização, pruning, dropout, early stopping, data augmentation e seleção de features.
+
+\subsection{Parâmetros vs hiperparâmetros e tuning}
+\begin{itemize}
+  \item \textbf{Parâmetros}: aprendidos \textbf{a partir dos dados} durante o treino (pesos de uma rede, coeficientes $\theta$, vetores de suporte).
+  \item \textbf{Hiperparâmetros}: configurações \textbf{externas}, definidas antes do treino, que controlam o processo (learning rate, número de camadas e neurónios, \co{max_depth}, \co{criterion}, $C$, $\gamma$, kernel, \co{n_estimators}, $k$ no K-Means).
+  \item \textbf{Tuning} (afinação): procurar a melhor combinação de hiperparâmetros, \textbf{avaliada com validação/CV} e nunca com o conjunto de teste. É um processo \textbf{iterativo}.
+  \begin{itemize}
+    \item \textbf{Grid Search} (\co{GridSearchCV}): testa \textbf{todas} as combinações de uma grelha com CV. É exaustivo e caro. Com \co{refit=True} volta a treinar o melhor modelo com todos os dados de treino (\co{best_estimator_}, \co{best_params_}, \co{best_score_}).
+    \item \textbf{Random Search} (\co{RandomizedSearchCV}): amostra \co{n_iter} combinações ao acaso de distribuições. É mais eficiente em espaços grandes.
+    \item (Também existe a otimização Bayesiana.)
+  \end{itemize}
+\end{itemize}
+
+%======================================================================
+\section{Regressão linear e logística}
+%======================================================================
+\subsection{Modelos lineares}
+São simples de calcular e analisar; servem para classificação (separação linear) e regressão, mas \textbf{não resolvem problemas não lineares} (ex.: XOR).
+
+\subsection{Regressão linear}
+Prevê o valor de um \textbf{resultado} $Y$ (variável dependente, \textbf{contínua}) com base no valor de uma variável \textbf{preditora} $X$ (independente). Ajusta uma reta (ou hiperplano) aos dados:
+\[\hat y^{(i)}=h_\theta(x^{(i)})=\theta_0+\sum_{j=1}^n\theta_j x_j^{(i)}\qquad (n=1\text{: simples};\ n\ge2\text{: múltipla})\]
+\textbf{Função de custo} (MSE): $J(\theta)=\frac{1}{2m}\sum_{i=1}^m(h_\theta(x^{(i)})-y^{(i)})^2$. O objetivo é encontrar os $\theta$ que minimizam $J$.
+
+\paragraph{Estimação de parâmetros.}
+\begin{itemize}
+  \item \textbf{Mínimos quadrados (analítico)}: $\theta=(X^TX)^{-1}X^Ty$. Garante o ótimo e não tem hiperparâmetros, mas fica lento com muitas features ($n>10^5$).
+  \item \textbf{Gradiente descendente (iterativo)}: $\theta_j:=\theta_j-\alpha\frac{\partial J}{\partial\theta_j}=\theta_j-\alpha\frac1m\sum_i(h_\theta(x^{(i)})-y^{(i)})x_j^{(i)}$, com atualização simultânea de todos os $\theta_j$. O \textbf{gradiente indica a direção de maior crescimento do erro}, por isso anda-se no sentido \textbf{oposto}. É mais genérico (serve para outros modelos: logística, redes neuronais, boosting).
+  \item \textbf{Learning rate $\alpha$}: valores pequenos garantem convergência mas lenta; valores grandes convergem mais depressa mas arriscam divergir.
+  \item Variantes: \textbf{Batch GD} (todos os dados por iteração), \textbf{Stochastic GD} (1 exemplo), \textbf{Mini-batch} (subconjunto aleatório).
+  \item GD funciona mal com features em \textbf{escalas muito diferentes}, por isso normaliza-se ou padroniza-se.
+\end{itemize}
+
+\subsection{Regressão logística}
+Serve para \textbf{classificação} (binária): aplica a \textbf{sigmoide} à regressão linear, $h_\theta(x)=\frac{1}{1+e^{-\theta^Tx}}\in[0,1]$, que se interpreta como a \textbf{probabilidade} de $y=1$. Com limiar 0.5, prob $\ge0.5$ dá classe 1 e abaixo dá classe 0. Para \textbf{multiclasse} treina-se um modelo binário por classe (\textbf{one-vs-rest}) e escolhe-se a classe de maior probabilidade. A função de erro é a \textbf{log-loss/entropia cruzada}: o erro é 0 se a previsão está certa e tende para $\infty$ quando a previsão tende para a classe errada.
+
+\subsection{Overfitting e regularização}
+Soluções: reduzir o número de atributos (manualmente ou com algoritmos de seleção) ou usar \textbf{regularização}, que mantém os atributos e penaliza a magnitude dos coeficientes ($\lambda$):
+\begin{itemize}
+  \item \textbf{Lasso (L1)}: penalização $\lambda\sum|\beta_j|$. Põe coeficientes \textbf{exatamente a zero}, fazendo \textbf{seleção automática de features}.
+  \item \textbf{Ridge (L2)}: penalização $\lambda\sum\beta_j^2$. \textbf{Encolhe} os coeficientes sem os anular; mantém todas as variáveis.
+\end{itemize}
+
+%======================================================================
+\section{Árvores de decisão}
+%======================================================================
+Modelo hierárquico (árvore): cada nó interno testa um atributo, cada ramo é uma alternativa e cada \textbf{folha} é uma classe (\textbf{árvore de classificação}) ou um valor (\textbf{árvore de regressão}). \textbf{Servem para classificação e regressão.}
+
+\subsection{Árvores de classificação}
+Mede-se a \textbf{impureza} de cada partição possível e escolhe-se a de \textbf{menor impureza}:
+\begin{itemize}
+  \item \textbf{Gini}: $G=1-\sum_k p_k^2$ (binária: $1-p_{sim}^2-p_{nao}^2$). O Gini total é a \textbf{média ponderada} pelo número de exemplos de cada folha. Ex.: $G_1=0.395$ (144 casos) e $G_2=0.336$ (159 casos) dão $TG=0.395\cdot\frac{144}{303}+0.336\cdot\frac{159}{303}=0.364$.
+  \item \textbf{Entropia}: $H=-\sum_k p_k\log_2 p_k$; \textbf{Information Gain} = $H(\text{pai})-\sum$ (ponderada) $H(\text{filhos})$.
+  \item Se dividir não melhora a impureza, o nó passa a \textbf{folha}.
+  \item \textbf{Atributos contínuos}: ordenar os valores, calcular a média entre valores adjacentes, calcular a impureza para cada limiar e escolher o menor.
+\end{itemize}
+
+\subsection{Árvores de regressão}
+Para cada limiar possível, prever a média de cada lado e calcular a \textbf{soma dos quadrados dos resíduos (SSR)}; escolher o atributo e o limiar com menor SSR. Quando o nó tem menos de um número mínimo de amostras (ex.: 20), torna-se folha com valor = \textbf{média}.
+
+\subsection{Pruning (poda)}
+Uma árvore que cresce até à profundidade máxima \textbf{faz sempre overfitting}.
+\begin{itemize}
+  \item \textbf{Pré-poda (early stopping)}: \co{max_depth}, \co{min_samples_split}, \co{min_samples_leaf}.
+  \item \textbf{Pós-poda}: treinar a árvore completa e depois remover sub-árvores. \textbf{Cost complexity pruning}: $R_\alpha(T)=R(T)+\alpha|T|$ ($|T|$ = número de folhas; quanto maior $\alpha$, menor a árvore; \co{ccp_alpha}, escolhido por CV).
+\end{itemize}
+
+\subsection{Algoritmos}
+\textbf{ID3} (Quinlan; Information Gain/Entropia) $\cdot$ \textbf{C4.5} (melhora o ID3: atributos contínuos e discretos, valores em falta, pesos, poda) $\cdot$ \textbf{J48} (C4.5 em Java/WEKA) $\cdot$ \textbf{CART} (Breiman; classificação e regressão; divisões binárias; usado pelo sklearn) $\cdot$ \textbf{CHAID} (qui-quadrado; divisões multinível; marketing).
+
+\subsection{Vantagens e desvantagens}
+\textbf{+} Simples, intuitivas, fáceis de explicar (simbólicas); pouca preparação; \textbf{não precisam de normalização nem scaling}; robustas a valores em falta; conceptualmente lidam com atributos categóricos (o sklearn exige que sejam codificados).\\
+\textbf{--} \textbf{Instáveis} (uma pequena mudança nos dados muda a árvore), \textbf{propensas a overfitting}, sub-árvores replicadas, maus resultados com muitas interações entre atributos, treino por vezes demorado.
+
+%======================================================================
+\section{Ensemble Learning}
+%======================================================================
+\textbf{Definição:} combinar vários modelos base (\emph{weak learners}) num modelo forte, para \textbf{reduzir a variância e/ou o bias} e melhorar a generalização e a robustez.
+\begin{chave}
+Combinar modelos \textbf{semelhantes} (ou todos bons) não faz grande diferença; combinar uma variedade de técnicas \textbf{heterogéneas/fracas} melhora a generalização. A aprendizagem com ensembles aproveita as previsões de vários modelos \textbf{fracos}, cada um especializado numa \textbf{região} diferente do espaço de entrada.
+\end{chave}
+
+\begin{itemize}
+  \item \textbf{Max Voting} (classificação). \textbf{Hard}: cada modelo vota numa classe e ganha a mais votada. \textbf{Soft}: média das probabilidades (ex.: $(99+49+49)/3=65.7\%$ dá a classe A).
+  \item \textbf{Averaging / Weighted average} (regressão): média das previsões; na versão ponderada os melhores modelos pesam mais.
+  \item \textbf{Bagging} (\emph{Bootstrap Aggregating}): cria vários datasets por \textbf{amostragem com reposição} (bootstrap), treina um modelo em cada um \textbf{em paralelo e de forma independente} e agrega por votação ou média. \textbf{Reduz a variância}.
+  \item \textbf{Random Forest}: bagging de árvores de decisão em que cada divisão considera só um \textbf{subconjunto aleatório de features} (tipicamente $\sqrt{n}$). Cerca de 1/3 dos dados fica fora de cada bootstrap (\textbf{Out-of-Bag}); o \textbf{OOB error} estima o desempenho. Previsão final por \textbf{votação maioritária} (classificação) ou \textbf{média} (regressão).
+  \item \textbf{Boosting}: modelos treinados \textbf{sequencialmente}, cada um a \textbf{corrigir os erros} do anterior (dá mais peso aos exemplos mal classificados). \textbf{Reduz sobretudo o bias}.
+  \begin{itemize}
+    \item \textbf{AdaBoost} (adaptive): árvores fracas sequenciais, pesos nos exemplos errados, poucos hiperparâmetros.
+    \item \textbf{Gradient Boosting / XGBoost}: usa a \textbf{descida do gradiente} para otimizar os parâmetros dos \textbf{novos estimadores} à medida que estes são adicionados (cada árvore ajusta-se aos resíduos/gradiente da função de perda). O XGBoost acrescenta processamento paralelo e um termo de regularização.
+  \end{itemize}
+  \item \textbf{Stacking}: as previsões de vários modelos base passam a ser as features de treino de um \textbf{meta-modelo}.
+  \item \textbf{Blending}: variante do stacking em que o meta-modelo é treinado com as previsões num conjunto de \textbf{validação hold-out}.
+\end{itemize}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l Y Y@{}}
+\toprule
+ & \textbf{Bagging} & \textbf{Boosting} \\ \midrule
+Treino & Paralelo, modelos independentes & Sequencial, cada modelo depende do anterior \\
+Dados & Amostras bootstrap & Todos os dados, com pesos nos erros \\
+Objetivo & Reduzir a \textbf{variância} (overfitting) & Reduzir o \textbf{bias} (e melhorar a precisão) \\
+Agregação & Votação / média simples & Soma ponderada \\
+Exemplos & Random Forest, BaggingClassifier & AdaBoost, Gradient Boosting, XGBoost \\ \bottomrule
+\end{tabularx}
+\end{center}
+
+%======================================================================
+\section{Redes neuronais artificiais (RNA)}
+%======================================================================
+\begin{itemize}
+  \item Inspiradas no cérebro: um processador paralelo de \textbf{neurónios} simples; o \textbf{conhecimento está nos pesos das ligações} e é adquirido por treino.
+  \item \textbf{Neurónio}: recebe entradas $x_i$ com pesos $w_i$, calcula $z=\sum w_ix_i+b$ e aplica a \textbf{função de ativação} $f(z)$.
+  \item \textbf{Funções de ativação}: \textbf{sigmoide} (saída em $[0,1]$; classificação \textbf{binária} na saída), \textbf{tanh} ($[-1,1]$), \textbf{ReLU} $\max(0,z)$ (camadas escondidas), \textbf{linear} (saída de regressão), gaussiana, \textbf{softmax} (saída \textbf{multiclasse}: dá probabilidades que somam 1). A ativação escolhe-se \textbf{conforme o tipo de problema}.
+  \item \textbf{Topologia}: \textbf{MLP} (Multilayer Perceptron) é uma rede feedforward totalmente ligada com camada de entrada, uma ou mais camadas escondidas e camada de saída. Com 1 camada escondida chama-se rede ``vanilla''. Número de nós de entrada = número de features; de saída = número de classes (one-hot/softmax) ou 1 (binário/regressão); nós escondidos: experimentar entre metade e o dobro do número de entradas e usar o menor número que dê bom desempenho em validação.
+  \item Capacidade: 1 camada aproxima regiões lineares (semiplano); 2 camadas, regiões convexas; 3 camadas, regiões arbitrárias. Exemplo: o XNOR resolve-se com 1 camada escondida (AND $(-30,20,20)$, NOR $(10,-20,-20)$, OR $(-10,20,20)$).
+  \item \textbf{Treino}: minimizar a perda (generalização da log-loss) por gradiente descendente com \textbf{backpropagation}: \textbf{forward} (calcular a saída e o erro) e depois \textbf{backward} (propagar o erro para trás pela regra da cadeia e ajustar os pesos). Pesos iniciais aleatórios; treino por \textbf{épocas} e \textbf{batches}; paragem por número de épocas, tempo ou validação (\textbf{early stopping}).
+  \item \textbf{Hiperparâmetros}: número de camadas, neurónios por camada, ativação, otimizador (Adam, SGD), learning rate, épocas, batch size, função de perda, regularização (\emph{decay}), dropout.
+  \item \textbf{Overfitting}: probabilidade maior com poucos casos de treino e demasiadas ligações. Medidas: mais dados, rede mais simples, data augmentation, \textbf{Batch Normalization}, \textbf{Dropout}, regularização, early stopping, reduzir o learning rate.
+  \item \textbf{Curvas de aprendizagem}: treino e validação altos indicam underfitting (aumentar a capacidade, as épocas ou as features); validação a subir depois de descer indica overfitting (parar no ponto de inflexão); validação abaixo do treino indica dados de validação mais fáceis ou \textbf{fuga de informação}/duplicados.
+\end{itemize}
+\textbf{+} Precisão alta em problemas complexos, robustas ao ruído, lidam bem com atributos redundantes, aplicáveis a imagens, vídeo e som, saídas discretas ou contínuas.
+\textbf{--} Topologia difícil de escolher, muitos parâmetros, pré-processamento específico (normalização), treino longo, \textbf{caixa negra} (não explicam os resultados), normalmente precisam de \textbf{muitos dados}.
+
+%======================================================================
+\section{Aprendizagem não supervisionada}
+%======================================================================
+Não há rótulos e por isso \textbf{não há uma métrica de erro direta}, o que a torna difícil. Tarefas: \textbf{redução de dimensionalidade}, \textbf{deteção de anomalias} e \textbf{clustering}. Medidas de distância: Euclidiana e Manhattan (contínuos), Jaccard (binários). \textbf{Normalizar os dados antes!}
+
+\subsection{Redução de dimensionalidade}
+Serve para visualização e como preparação para outros algoritmos. Divide-se em \textbf{seleção} de features e \textbf{projeção/extração}.
+\begin{itemize}
+  \item \textbf{PCA}: projeta os dados em \textbf{componentes principais} ortogonais que maximizam a variância. Passos: padronizar, construir a matriz de covariância/correlação, calcular vetores e valores próprios, ordenar, escolher o número de componentes pela variância explicada acumulada (80--95\%) ou pelo cotovelo. Variantes: Incremental, Randomized, Kernel PCA.
+  \item \textbf{Manifold learning}: LLE, Isomap (distâncias geodésicas), \textbf{t-SNE} (mantém vizinhos próximos; usado para visualização).
+  \item \textbf{Autoencoders}: rede neuronal que reconstrói a entrada passando por um \emph{bottleneck}.
+\end{itemize}
+
+\subsection{Deteção de anomalias}
+Métodos estatísticos (IQR/Tukey), clustering, \textbf{Isolation Forest}, \textbf{one-class SVM}, \textbf{Local Outlier Factor} (anomalias em regiões de baixa densidade), \textbf{Minimum Covariance Determinant}. Aplicações: limpeza de dados, fraude, defeitos.
+
+\subsection{Clustering}
+Agrupar dados não rotulados de modo que os elementos de um cluster sejam \textbf{mais semelhantes entre si} do que com os de outros clusters.
+\begin{itemize}
+  \item \textbf{K-Means}: baseado em \textbf{centróides} (média das coordenadas). Inicializa $k$ centróides, atribui cada ponto ao centróide mais próximo, recalcula as médias e repete até estabilizar. \textbf{Precisa de $k$}; só separa bem clusters convexos e homogéneos; pode ficar num mínimo local (corre-se várias vezes); escala para muitos dados. Variantes: Mini-Batch K-Means; \textbf{K-Medoids} (usa \textbf{pontos reais} do dataset, os medóides); K-Modes (usa a moda; dados categóricos).
+  \item \textbf{Método do cotovelo}: gráfico da variação (inércia/WCSS) em função de $k$. Escolhe-se o ``cotovelo'', a partir do qual \textbf{aumentar $k$ já não reduz significativamente} a variação (não é o ponto de redução máxima).
+  \item \textbf{Hierárquico (aglomerativo)}: cada ponto começa como cluster e juntam-se os pares mais próximos até sobrar 1 (ou $k$); o resultado é um \textbf{dendrograma}. \textbf{Não precisa de $k$} à partida (escolhe-se depois cortando o dendrograma); não se podem desfazer passos (é guloso). Linkage: single (mínimo), complete (máximo), average, centroid, \textbf{Ward} (menor aumento da variância intra-cluster).
+  \item \textbf{Spectral}: usa os valores próprios da matriz de semelhança e depois K-Means; deteta formas complexas; precisa de $k$.
+  \item \textbf{DBSCAN}: clusters são regiões de \textbf{alta densidade} separadas por regiões de baixa densidade. Um ponto é \emph{core} se tem pelo menos \co{min_samples} vizinhos a distância $\le$ \co{eps}. \textbf{Não precisa de $k$}, deteta formas arbitrárias e \textbf{também deteta anomalias} (pontos de ruído). Mas é preciso afinar \co{eps} e lida mal com dados esparsos.
+  \item \textbf{Affinity Propagation}: troca de mensagens; não precisa de $k$; os representantes são pontos reais; é lento.
+  \item \textbf{Mean Shift}: desloca círculos de raio \emph{bandwidth} para a média; não precisa de $k$; tem um único hiperparâmetro.
+  \item \textbf{BIRCH}: hierárquico para datasets enormes (uma só passagem; online).
+  \item Se $k$ for desconhecido: uma aproximação inicial é $\sqrt{n}$, ou correr DBSCAN/Affinity Propagation primeiro.
+\end{itemize}
+\begin{chave}[Precisa de indicar o número de clusters?]
+\textbf{Sim:} K-Means, K-Medoids, Spectral. \quad \textbf{Não:} Hierárquico, DBSCAN, Affinity Propagation, Mean Shift.
+\end{chave}
+
+%======================================================================
+\section{Support Vector Machines (SVM)}
+%======================================================================
+\begin{itemize}
+  \item Algoritmo \textbf{supervisionado} para \textbf{classificação} (sobretudo) e \textbf{regressão} (SVR).
+  \item Procura o \textbf{hiperplano} que separa as classes \textbf{maximizando a margem} (distância aos pontos mais próximos de cada classe). Esses pontos chamam-se \textbf{vetores de suporte}. Ao contrário de outros algoritmos, foca-se nos exemplos \textbf{mais parecidos} entre classes (os que estão na fronteira). Com 2 features o hiperplano é uma reta; com 3, um plano.
+  \item \textbf{Hinge loss}: $\max(0,1-y_if(x_i))$, com $y_i\in\{-1,+1\}$. Se $y_if\ge1$, o ponto está bem classificado e fora da margem (perda 0); se $0<y_if<1$, está bem classificado mas dentro da margem (perda $>0$); se $y_if<0$, está mal classificado (perda grande).
+  \item \textbf{Truque do kernel}: quando os dados não são linearmente separáveis, um \textbf{kernel} projeta-os num espaço de \textbf{maior dimensão} onde existe um hiperplano separador (ex.: $z=x^2+y^2$). Kernels: linear $x\cdot x'$; \textbf{RBF} $\exp(-\gamma\|x-x'\|^2)$; polinomial $(x^Tx'+c)^d$; sigmoide $\tanh(kx^Tx'-\delta)$.
+  \item \textbf{Hiperparâmetros}: \textbf{kernel}, \textbf{$C$} (regularização: $C$ alto dá margem pequena, poucos erros de treino e risco de overfitting; $C$ baixo dá margem larga e mais erros tolerados), \textbf{$\gamma$} (RBF: $\gamma$ alto faz só os pontos perto da fronteira contarem, o que dá uma fronteira irregular e overfitting; $\gamma$ baixo faz contar também os pontos longe), \textbf{degree} (polinomial).
+  \item \textbf{Multiclasse}: \textbf{one-vs-rest} (uma classe contra as restantes; default no sklearn) ou \textbf{one-vs-one} ($n(n-1)/2$ classificadores; ex.: Iris tem 3 classificadores).
+  \item Dados desbalanceados: \co{class_weight} ou oversampling.
+\end{itemize}
+\textbf{+} Bom com muitas features (mesmo mais features do que exemplos), eficiente em memória (só guarda os vetores de suporte), kernels flexíveis. \textbf{--} Lento com datasets grandes; não dá probabilidades diretamente (precisa de CV, que é cara); exige cuidado com o kernel e com $C$ quando há muitas features.
+
+%======================================================================
+\section{Aprendizagem por reforço (RL)}
+%======================================================================
+Aprender \textbf{o que fazer} para \textbf{maximizar uma recompensa numérica}: não se diz ao agente que ações tomar e ele tem de as descobrir. Características essenciais: \textbf{tentativa e erro} e \textbf{recompensa diferida}. Há um aprendiz mas não há professor. Não se usa quando há dados rotulados suficientes para aprendizagem supervisionada (RL é computacionalmente pesada).
+
+\subsection{Termos}
+\begin{itemize}
+  \item \textbf{Agente}, \textbf{ambiente}, \textbf{estado} $s$, \textbf{ação} $a$, \textbf{recompensa} $r$ (retorno imediato).
+  \item \textbf{Política} $\pi: S\to A$: a estratégia que escolhe a ação dado o estado.
+  \item \textbf{Retorno} (soma descontada): $G=R_0+\gamma R_1+\gamma^2R_2+\dots=\sum_i\gamma^iR_i$, com $0<\gamma<1$.
+  \item \textbf{Função valor de estado} $V^\pi(s)=\mathbb{E}_\pi[G\mid s_0=s]$: o retorno esperado a \textbf{longo prazo} começando em $s$ e seguindo $\pi$ (ex.: a probabilidade de ganhar no xadrez a partir da posição atual).
+  \item \textbf{Função valor ação} $Q^\pi(s,a)$: o retorno esperado ao tomar $a$ em $s$ e depois seguir $\pi$ (valor de cada jogada possível).
+  \item \textbf{Model-free} (aprende a política/valores diretamente das transições, como o Q-Learning; ex.: videojogos) vs \textbf{model-based} (aprende um modelo do ambiente e planeia; ex.: drones).
+\end{itemize}
+
+\subsection{Exploração vs exploração (exploration/exploitation)}
+\textbf{Exploitation}: escolher a ação gulosa (a melhor conhecida). \textbf{Exploration}: experimentar outras ações para melhorar as estimativas. A estratégia \textbf{$\varepsilon$-greedy} escolhe uma ação aleatória com probabilidade $\varepsilon$ e a melhor caso contrário, o que evita ficar preso num ótimo local.
+
+\subsection{Q-Learning vs SARSA}
+Ambos guardam uma \textbf{Q-table} (valor de cada par estado-ação) e usam $\alpha$ (learning rate), $\gamma$ (desconto: preferir recompensas imediatas) e $\varepsilon$ (exploração).
+\begin{align*}
+\textbf{Q-Learning:}\quad & Q(s,a)\leftarrow Q(s,a)+\alpha\big[r+\gamma\,\max_{a'}Q(s',a')-Q(s,a)\big]\\
+\textbf{SARSA:}\quad & Q(s,a)\leftarrow Q(s,a)+\alpha\big[r+\gamma\,Q(s',a')-Q(s,a)\big]
+\end{align*}
+No SARSA, $a'$ é a ação realmente escolhida pela política no estado $s'$.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l Y Y@{}}
+\toprule
+ & \textbf{Q-Learning} & \textbf{SARSA} (State-Action-Reward-State-Action) \\ \midrule
+Tipo & \textbf{Off-policy} (greedy) & \textbf{On-policy} \\
+Atualização & Usa a \textbf{melhor ação futura} ($\max$), assumindo que segue a política ótima, independentemente da ação que vai tomar & Usa a \textbf{ação efetivamente tomada} pela política atual (ex.: $\varepsilon$-greedy) \\
+Comportamento & Aprende a política ótima mesmo explorando; mais ``arriscado'' & Avalia e melhora a própria política que está a seguir; mais ``conservador'' \\ \bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Exemplo dos slides (salas 0--5, saída = 5, $\gamma=0.8$, versão simplificada $Q(s,a)=R(s,a)+\gamma\max Q(s',\cdot)$):} episódio 1: $1\to5$ dá $Q(1,5)=100$. Episódio 2: $3\to1$ dá $Q(3,1)=0+0.8\cdot\max(Q(1,3),Q(1,5))=0.8\cdot100=80$. Depois de convergir, segue-se o maior $Q$ em cada estado (ex.: $2\to3\to1\to5$).
+
+\textbf{Deep Q-Learning}: substitui a Q-table por uma rede neuronal (estados contínuos ou enormes, como os jogos Atari).
+
+%======================================================================
+\section{Erros de código típicos (Grupo 4)}\label{sec:codigo}
+%======================================================================
+\begin{center}
+{\small\begin{tabularx}{\linewidth}{@{}L{7.6cm} Y@{}}
+\toprule
+Correto & Erros que o professor costuma introduzir \\ \midrule
+\co{pd.read_csv('f.csv')} & \co{pandas} vs \co{pd} (aceitável se importado assim) \\
+\co{X = df.drop([...], axis=1)} & \co{df.remove}, \co{df.dropping}; nomes de colunas errados (\co{PassId}, \co{PassengerID}: no Titanic é \co{PassengerId}) \\
+\co{y = df['Survived']} & target errado (\co{df['Cabin']}) \\
+\co{df.duplicated().sum()} & \co{duplicateded} \\
+\co{df.drop_duplicates(inplace=True)} & \co{inplace=False} sem atribuir o resultado (não faz nada) \\
+\co{df.rename(columns={...}, inplace=True)} & \co{df.recolumn} \\
+\co{df['col'].hist()} & \co{.histogram()} \\
+\co{df.corr(numeric_only=True)} & usar \co{hist} para obter a matriz de correlação \\
+\co{df['d'].replace(['B','M'],[0,1])} ou \co{.map({...})} & \co{.substitute} \\
+\co{pd.get_dummies(df['Sex'], drop_first=True)} & \co{pd.merge} para one-hot \\
+\co{df.groupby(by=['Class']).mean()} & agrupar por variáveis contínuas; usar variável inexistente (\co{df_group}) \\
+\co{.agg(pd.Series.mode)} & \co{.aggregation} \\
+\co{train_test_split(X, y, test_size=0.3, random_state=...)} & ordem \co{(y, X)}; \co{test_size=1} ou \co{20} (inteiro = número de amostras); \co{train_test_} \\
+\co{model.fit(X_train, y_train)} & \co{fit} só com X; \co{predict} no lugar de \co{fit}; \co{transform} \\
+\co{y_pred = model.predict(X_test)} & \co{predict(y_test)}; \co{fit(X_test)} \\
+\co{accuracy_score(y_test, y_pred)} & comparar com \co{y_train} ou \co{x_test} \\
+\co{confusion_matrix(y_test, y_pred)}, \co{classification_report(y_test, y_pred)} & \co{classification_report(y_test, X_test)} \\
+Métricas de classificação para classificação & \co{MSE}/\co{mean_absolute_error} num classificador \\
+\co{LogisticRegression()} & \co{LogistictRegression}; \co{criterion='gini'} (é da árvore) \\
+\co{DecisionTreeClassifier(max_depth=2)} & \co{sklearn.tree.DecisionTree} \\
+\co{BaggingClassifier(estimator=dt_model)} & \co{estimator=strat_ss} (o estimador é o modelo base) \\
+\co{GridSearchCV(estimator=m, param_grid=parameters, cv=cv)} & \co{param_grid=estimator} \\
+\co{grid.best_estimator_}, \co{grid.best_params_} & \co{best_model_} \\
+\co{KBinsDiscretizer(...)}; \co{fit_transform}; depois \co{bin_edges_[0]} & \co{bin_Edges_}; usar antes de criar ou de fazer fit; índice \co{[1]} com uma só feature; \co{sklearn.pre-processing} \\
+Keras: \co{Dense(16, input_dim=X.shape[1])} & \co{input_dim=y.shape[1]} \\
+Keras: \co{compile(..., metrics=['accuracy'])} & \co{metrics=['mse']} em classificação \\
+Keras: \co{model.fit(X_train, y_train, epochs=, batch_size=)} & \co{model.transform} \\
+Keras: \co{model.evaluate(X_test, y_test)} & avaliar no treino \\
+\textbf{Ordem das linhas}: definir antes de usar & usar \co{strat_ss}, \co{estimator} ou \co{best_bg_model} antes de serem definidos \\ \bottomrule
+\end{tabularx}}
+\end{center}

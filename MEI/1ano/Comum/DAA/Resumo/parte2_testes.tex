@@ -1,0 +1,333 @@
+\part{Testes de anos anteriores resolvidos}
+
+\begin{dica}[Como ler as resoluções]
+Nos grupos de preencher, as respostas aparecem \p{a azul}. Nos V/F, a justificação é a que se deve escrever na prova (não há cotação sem ela). Nos grupos de código só se indicam as linhas a corrigir; as que não aparecem estão corretas.
+A prova de 2021/22 em inglês (\emph{final UK}) é a tradução da versão A, por isso a resolução é a mesma.
+\end{dica}
+
+%======================================================================
+\section{Prova escrita 2021/22 (17 dez 2021)}
+%======================================================================
+\subsection*{Grupo 1}
+\textbf{Q1 a)} \enun{Caracterize os paradigmas supervisionado, não supervisionado e por reforço.}
+\begin{resp}
+\textbf{Supervisionada}: os casos de treino incluem a resposta pretendida (dados rotulados); o algoritmo aprende $y=f(x)$ comparando o valor que prevê com o valor real. Divide-se em classificação ($y$ discreto) e regressão ($y$ contínuo).
+\textbf{Não supervisionada}: só há dados de entrada, sem rótulos; o objetivo é descobrir a estrutura dos dados (grupos, associações, redução de dimensionalidade).
+\textbf{Por reforço}: não se conhece a resposta certa, mas o agente recebe uma recompensa ou penalização pelas ações que toma no ambiente e aprende por tentativa e erro uma política que maximiza a recompensa acumulada (recompensa diferida).
+\end{resp}
+\textbf{Q1 b)} \enun{Dois exemplos de técnicas de cada paradigma, com casos de aplicação.}
+\begin{resp}
+\textbf{Supervisionada}: árvores de decisão (diagnóstico médico: doente/saudável); regressão linear (prever o preço de uma casa); também SVM e redes neuronais (classificação de imagens).\\
+\textbf{Não supervisionada}: K-Means (segmentação de clientes para marketing); PCA (reduzir a dimensionalidade para visualizar dados); DBSCAN (deteção de fraude/anomalias).\\
+\textbf{Por reforço}: Q-Learning (robô que aprende a sair de um edifício, navegação); SARSA (controlo do pêndulo invertido, jogos).
+\end{resp}
+\textbf{Q2} \enun{Enumere e descreva as etapas do CRISP-DM.}
+\begin{resp}
+1) \textbf{Compreensão do negócio}: definir objetivos, requisitos e critérios de sucesso e traduzi-los num problema de ML. 2) \textbf{Compreensão dos dados}: recolher, descrever e explorar os dados e avaliar a sua qualidade. 3) \textbf{Preparação dos dados}: limpeza (valores em falta, duplicados, outliers), seleção, transformação, codificação e feature engineering. 4) \textbf{Modelação}: escolher as técnicas, treinar e afinar os hiperparâmetros. 5) \textbf{Avaliação}: verificar se o modelo cumpre os objetivos de negócio e rever o processo. 6) \textbf{Implementação}: pôr o modelo em produção, monitorizar e manter. O processo é \textbf{iterativo}: pode-se voltar a fases anteriores (por exemplo, da modelação à preparação).
+\end{resp}
+
+\subsection*{Grupo 2 (preencher)}
+\begin{enumerate}
+  \item \ldots a adoção de uma metodologia descreve e cria \p{um conjunto de etapas/fases (procedimentos bem definidos)} pelos quais deverá passar o desenvolvimento de um projeto de extração de conhecimento para \p{que este possa ser planeado, gerido e replicado, seguindo boas práticas (obtendo melhores resultados)}.
+  \item SEMMA: \p{Sample}, \p{Explore}, \p{Modify}, \p{Model} e \p{Assess}.
+  \item SVM é uma técnica \p{supervisionada} de AA que pode resolver problemas de \p{classificação} e de \p{regressão}.
+  \item Boxplot: o ponto C é a \p{mediana}, a caixa G representa \p{os 50\% centrais (intervalo interquartil, de $Q_1$ a $Q_3$)} dos dados e os círculos F identificam os valores \p{atípicos (outliers)}. (A e E são o mínimo e o máximo sem outliers; B e D são $Q_1$ e $Q_3$.)
+\end{enumerate}
+
+\subsection*{Grupo 3 (Titanic + Keras)}
+\textbf{Q1 — Correções:}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+Linha & Correção \\ \midrule
+{[4]} & \co{sex_ohe = pd.get_dummies(df['Sex'], drop_first=True)} (\co{merge} junta tabelas, não faz one-hot) \\
+{[5]} & \co{embarked_ohe = pd.get_dummies(df['Embarked'], drop_first=True)} \\
+{[7]} & \co{train_test_split(X, y, test_size=0.3)} (primeiro X, depois y) \\
+{[9]} & \co{model.add(Dense(16, input_dim=X.shape[1], activation='relu'))} (a dimensão de entrada é o número de features de X) \\
+{[12]} & \co{metrics=['accuracy']} (classificação binária; a linha 14 espera \co{loss, acc}) \\
+{[13]} & \co{model.fit(X_train, y_train, epochs=50, batch_size=32)} \\
+{[14]} & \co{loss, acc = model.evaluate(X_test, y_test)} (avaliar em dados não vistos) \\ \bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Q2} \begin{resp}
+É uma \textbf{rede neuronal artificial} feedforward (\textbf{MLP}, modelo \co{Sequential} do Keras) com 2 camadas escondidas (16 e 8 neurónios, ReLU) e 1 neurónio de saída sigmoide, para classificação binária. Hiperparâmetros que se podem afinar: \textbf{número de camadas escondidas}, \textbf{número de neurónios} por camada, \textbf{função de ativação}, \textbf{otimizador} e \textbf{learning rate}, \textbf{número de épocas}, \textbf{batch size} (e ainda a função de perda ou o dropout).
+\end{resp}
+\textbf{Q3} \begin{resp}
+Com classes desbalanceadas (no Titanic há mais não sobreviventes, cerca de 62\%), o modelo tende a favorecer a \textbf{classe maioritária}: minimiza o erro global prevendo quase sempre ``não sobreviveu'' e aprende mal a classe minoritária, que tem baixo recall. A \textbf{accuracy torna-se enganadora} (pode ser alta com um modelo inútil). Deve-se avaliar com precision, recall, F1 ou AUC, usar partição \textbf{estratificada} e corrigir o desbalanceamento com \textbf{over/undersampling} (ex.: SMOTE) ou \textbf{pesos por classe}.
+\end{resp}
+
+\subsection*{Grupo 4 (V/F justificado)}
+\begin{enumerate}
+  \item \V{} (com ressalva). Os dados do mundo real \textbf{podem} ser incompletos (valores em falta), ruidosos (lixo, outliers) e inconsistentes ou errados. Por isso a preparação é crucial (e é a fase mais demorada), já que a qualidade do modelo depende da qualidade dos dados. A ressalva: nem todos os dados são falsos, mas podem conter erros.
+  \item \F. As árvores de decisão também resolvem problemas de \textbf{regressão} (árvores de regressão; CART significa \emph{Classification And Regression Trees}), em que as folhas têm a média dos valores e as divisões minimizam o SSR.
+  \item \F. Na aprendizagem supervisionada o ``supervisor'' é o próprio algoritmo, que compara o previsto com os rótulos conhecidos; não há um humano a supervisionar o treino. O esforço humano está em rotular os dados, mas os outros paradigmas também exigem intervenção humana (definir recompensas em RL, interpretar clusters).
+  \item \V. Os valores em falta podem ser tratados removendo as \textbf{observações} (linhas com valores em falta) ou os \textbf{atributos} (colunas com muitos valores em falta, acima de um limiar), ou ainda por imputação (média, mediana, moda, interpolação).
+  \item \F. $\text{Accuracy}=\frac{TP+TN}{n}=\frac{100+50}{165}=\frac{150}{165}\approx0.91$, e não $165/150$ (que seria $>1$, impossível).
+  \item \F. A qualidade dos dados afeta diretamente os resultados (\emph{garbage in, garbage out}). A preparação não resolve todos os problemas: dados falsos, enviesados (como no exemplo de Wald) ou não representativos não se corrigem só com limpeza, e remover dados também perde informação.
+\end{enumerate}
+
+%======================================================================
+\section{Prova escrita 2022/23 (5 jan 2023)}
+%======================================================================
+\subsection*{Grupo 1 (preencher)}
+\begin{enumerate}
+  \item Numa metodologia como o \p{CRISP-DM}, a preparação de dados é uma tarefa anterior à \p{modelação} e é preponderante visto que os dados do mundo real podem apresentar-se \p{incompletos, ruidosos e inconsistentes}.
+  \item Algoritmos de clustering, como \p{K-Means} e \p{DBSCAN} (ou clustering hierárquico), implementam uma técnica de aprendizagem \p{não supervisionada}\ldots{} objetos no mesmo grupo apresentam mais \p{semelhança (similaridade)} entre si.
+  \item Feature Engineering permite a criação de \p{novas features (atributos/variáveis)} a partir da informação disponível, para ajudar o \p{modelo (algoritmo de aprendizagem)} a realizar previsões mais \p{precisas}.
+\end{enumerate}
+
+\subsection*{Grupo 2 — Gradiente descendente}
+\textbf{a)} \enun{Motivos para convergir lentamente ou não convergir.}
+\begin{resp}
+\begin{itemize}
+  \item \textbf{Learning rate $\alpha$ mal escolhido}: demasiado pequeno faz a convergência muito lenta; demasiado grande faz o algoritmo oscilar ou divergir (salta por cima do mínimo).
+  \item \textbf{Features em escalas muito diferentes} (sem normalização/padronização): a superfície de custo fica alongada e o gradiente faz zig-zag.
+  \item Função de custo \textbf{não convexa}: mínimos locais, planaltos ou pontos de sela (ex.: redes neuronais), onde o gradiente é quase nulo; gradientes que desaparecem.
+  \item \textbf{Má inicialização} dos parâmetros, \textbf{poucas iterações}, ou ruído excessivo no SGD/mini-batches muito pequenos.
+\end{itemize}
+\end{resp}
+\textbf{b)} \begin{resp}Regressão linear (quando não se usa o método analítico), regressão logística, redes neuronais (backpropagation) e Gradient Boosting/XGBoost.\end{resp}
+
+\subsection*{Grupo 3 (V/F justificado)}
+\begin{enumerate}
+  \item \F. É o contrário: o \textbf{Random Forest} costuma ter melhor desempenho do que uma única árvore e é ele que mitiga o overfitting, ao combinar muitas árvores treinadas em amostras bootstrap com subconjuntos aleatórios de features (bagging, que reduz a variância). Uma árvore isolada é instável e tende a fazer overfitting.
+  \item \F. O que se descreve (avaliar e otimizar a mesma política usada para escolher as ações) é a aprendizagem \textbf{on-policy} (SARSA). Na \textbf{off-policy} (Q-Learning) aprende-se o valor da política ótima/gulosa ($\max_{a'}Q(s',a')$), independentemente da política de comportamento usada para explorar (ex.: $\varepsilon$-greedy).
+  \item \F. A matriz de confusão avalia modelos de \textbf{classificação} (supervisionados), comparando classes previstas com reais. Em RL não há rótulos; avalia-se pela \textbf{recompensa acumulada} (retorno) por episódio, pela convergência da Q-table ou pelo número de passos até ao objetivo.
+  \item \F. Só alguns algoritmos exigem o número de clusters (K-Means, K-Medoids, Spectral). DBSCAN, Mean Shift, Affinity Propagation e o clustering hierárquico \textbf{não} precisam dele à partida.
+\end{enumerate}
+
+\subsection*{Grupo 4 (breast cancer + Random Forest)}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+Linha & Correção \\ \midrule
+{[1]} & \co{pd.read_csv(...)} (só é erro se \co{pandas} foi importado como \co{pd}) \\
+{[2]} & \co{df['diagnosis'] = df['diagnosis'].replace(['B','M'], [0,1])} (não existe \co{substitute}) \\
+{[5]} & \co{train_test_split(X, y, test_size=0.25, random_state=2023)} (\co{test_size=1} deixa 1 único exemplo para teste) \\
+{[7]} & \co{model.fit(X_train, y_train)} \\
+{[8]} & \co{inferences = model.predict(X_test)} \\
+{[9]} & \co{accuracy = accuracy_score(y_test, inferences)} \\
+{[10]} & Remover: MSE é uma métrica de regressão (e o nome correto em sklearn é \co{mean_squared_error}). Pode substituir-se por \co{f1_score(y_test, inferences)}. \\ \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Grupo 5 (V/F)}
+\textbf{Q1 — Boosting:} \F{} votar (isso é voting/bagging) $\cdot$ \F{} validar com mais dados $\cdot$ \V{} treinar modelos iterativamente de acordo com os erros de classificação $\cdot$ \F{} dividir aleatoriamente os dados (isso é bagging/bootstrap).\\
+\textbf{Q2 — Variável categórica:} \F{} não pode ser transformada (pode: one-hot, label encoding) $\cdot$ \F{} não se usam números para a codificar (o label encoding usa) $\cdot$ \F{} não pode ser o target (na classificação o target é categórico) $\cdot$ \V{} não pode ser usada como número/quantidade.
+
+%======================================================================
+\section{Prova escrita 2023/24 (14 dez 2023)}
+%======================================================================
+\subsection*{Grupo 1 (preencher)}
+\begin{enumerate}
+  \item O hold-out é um método de \p{partição (particionamento)} de dados que divide o dataset numa parte \p{de treino} e outra parte \p{de teste}.
+  \item O SVM é um algoritmo \p{supervisionado} que pode ser usado em problemas de \p{classificação} e de \p{regressão}.
+  \item O ensemble \p{bagging (Random Forest)} aproveita as previsões de vários modelos fracos (árvores)\ldots{} Cada árvore na \p{floresta (Random Forest)} é treinada num subconjunto diferente dos dados e a previsão final agrega as previsões através do cálculo \p{da média (regressão)} ou da \p{votação maioritária (classificação)}.
+\end{enumerate}
+
+\subsection*{Grupo 2 — Hiperparâmetros e fine tuning}
+\begin{resp}
+\textbf{a)} Hiperparâmetros são variáveis de configuração \textbf{externas} ao modelo, definidas \textbf{antes do treino}, que controlam o processo de aprendizagem e a complexidade do modelo. Não são aprendidos a partir dos dados, ao contrário dos \textbf{parâmetros} (pesos de uma rede, coeficientes de uma regressão, vetores de suporte). Exemplos: learning rate, número de camadas e neurónios, \co{max_depth} e \co{criterion} de uma árvore, $C$, $\gamma$ e kernel de uma SVM, \co{n_estimators} de um Random Forest, $k$ do K-Means.
+
+\textbf{b)} O desempenho de um modelo depende muito dos hiperparâmetros e os valores por omissão raramente são ótimos. O tuning controla o equilíbrio entre \textbf{underfitting e overfitting} (bias/variância), melhora a capacidade de generalização e o desempenho em dados novos, e pode reduzir o tempo de treino. Deve ser feito com validação (CV) e não com o conjunto de teste, para não sobrestimar o desempenho.
+
+\textbf{c)} \textbf{Grid Search} (\co{GridSearchCV}): define-se uma grelha de valores para cada hiperparâmetro e testam-se \textbf{todas as combinações}, avaliando cada uma com validação cruzada; escolhe-se a melhor. É exaustivo, mas tem um custo computacional elevado. \textbf{Random Search} (\co{RandomizedSearchCV}): testa um número fixo (\co{n_iter}) de combinações \textbf{amostradas aleatoriamente} de distribuições; é mais eficiente quando o espaço é grande. (Alternativa: otimização Bayesiana, que usa os resultados anteriores para escolher a próxima combinação.)
+\end{resp}
+
+\subsection*{Grupo 3 (V/F justificado)}
+\begin{enumerate}
+  \item \V. Pode-se ignorar a variável alvo e aplicar técnicas não supervisionadas (ex.: clustering ou PCA para explorar a estrutura dos dados, segmentar ou reduzir dimensionalidade). Ter rótulos não impede o uso destas técnicas; apenas não são utilizados.
+  \item \F. Isso é a definição de \textbf{recall} (capturar todas as instâncias relevantes: $TP/(TP+FN)$). A \textbf{precisão} mede a exatidão: de todos os casos classificados como positivos, quantos o são de facto ($TP/(TP+FP)$). Os falsos positivos penalizam a precisão; não são ``instâncias relevantes''.
+  \item \F. As árvores de decisão são \textbf{muito propensas a overfitting}: se crescerem sem restrições memorizam o treino e são instáveis. Por isso exigem pruning (\co{max_depth}, \co{min_samples_leaf}, \co{ccp_alpha}) ou ensembles (Random Forest). As redes neuronais também fazem overfitting, mas isso não torna as árvores menos propensas.
+  \item \F. Ambas combinam vários modelos, mas com princípios diferentes. O \textbf{bagging} treina modelos \textbf{independentes em paralelo} em amostras bootstrap e agrega por votação ou média (reduz a variância). O \textbf{boosting} treina modelos \textbf{sequencialmente}, cada um a corrigir os erros do anterior (reduz o bias).
+\end{enumerate}
+
+\subsection*{Grupo 4 (wine.csv — preparação de dados)}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+Linha & Correção \\ \midrule
+{[3]} & \co{df.drop_duplicates(inplace=True)} (com \co{inplace=False} e sem atribuição, os duplicados não são removidos) \\
+{[9]} & \co{df_group} não existe: \co{df_clean.groupby(by=['Class']).mean()} (agrupar pela classe; \co{Proline} é contínua, não faz sentido agrupar por ela) \\
+{[10]} & \co{print(df_clean.groupby(by=['Class']).agg(pandas.Series.mode))} (mesma variável inexistente; agrupar por \co{Alcohol}, que é contínua, não faz sentido) \\
+{[11]} & \co{estimator.bin_edges_[0]} (atributo em minúsculas) e só pode ser executada \textbf{depois} de [13] e [12] \\
+{[12]} & Tem de vir \textbf{depois} de [13] (o \co{estimator} ainda não existe) \\
+{[13]} & Correta, mas tem de ser executada antes: a ordem certa é [13] $\rightarrow$ [12] $\rightarrow$ [11] \\ \bottomrule
+\end{tabularx}
+\end{center}
+As linhas [1], [2], [4]--[8] estão corretas: [6] imprime o objeto do gráfico, mas desenha o histograma.
+
+\subsection*{Grupo 5 (V/F)}
+\textbf{Q1 — Regressão:} \V{} prever resultados contínuos $\cdot$ \F{} resultados discretos (isso é classificação) $\cdot$ \F{} só quando todos os dados de treino são contínuos (as features podem ser de qualquer tipo, desde que codificadas) $\cdot$ \F{} só quando todos são discretos.\\
+\textbf{Q2 — Max Voting:} \F $\cdot$ \F{} (média é averaging) $\cdot$ \V{} cada modelo vota numa classe e ganha a mais votada $\cdot$ \F{} (isso é seleção de modelo).
+
+%======================================================================
+\section{Prova escrita 2024/25 — versão A (12 dez 2024)}
+%======================================================================
+\subsection*{Grupo 1 (preencher)}
+\begin{enumerate}
+  \item A \p{redução} de dados recorre à discretização para reduzir a quantidade de valores de um atributo \p{contínuo}, dividindo-o em intervalos de igual \p{amplitude (largura)} (ou igual frequência).
+  \item A \p{validação cruzada (k-fold cross validation)} é uma técnica que \p{divide (particiona)} o conjunto de dados em \p{$k$} subconjuntos para treinar e testar o modelo várias vezes.
+  \item A ideia do algoritmo \p{Gradient Boosting (XGBoost)} é utilizar a descida do \p{gradiente} para otimizar os parâmetros de novos estimadores à medida que os \p{estimadores (modelos/árvores)} são adicionados no reforço.
+  \item A aprendizagem com \p{ensembles (conjuntos de modelos)} envolve o aproveitamento das previsões de vários modelos \p{fracos (base)}\ldots, com cada modelo especializado numa \p{região (parte)} diferente do espaço definido pelos dados de entrada.
+\end{enumerate}
+
+\subsection*{Grupo 2 — Feature Engineering}
+\begin{resp}
+\textbf{a)} É o processo de \textbf{criar novas features} (ou transformar as existentes) a partir da informação disponível, usando conhecimento do domínio, para representar melhor o problema e ajudar o modelo a fazer previsões mais precisas.
+
+\textbf{b)} (i) \textbf{Extração de features de datas}: de \texttt{2021-10-29 16h30} obter hora, dia da semana, mês, se é fim de semana ou feriado. (ii) \textbf{Codificação de variáveis categóricas}: one-hot ou label encoding. (iii) \textbf{Binning/discretização} de variáveis contínuas (ex.: faixas etárias). Outras: scaling (normalização/padronização), combinação ou interação de features, transformações logarítmicas, agregações, tratamento de valores em falta.
+
+\textbf{c)} No \textbf{Titanic}, criar \co{FamilySize = SibSp + Parch + 1}, \co{IsAlone} e o \co{Title} extraído do nome (Mr, Mrs, Miss, Master) melhora significativamente a accuracy: o título resume sexo, idade e estatuto social, que estão muito correlacionados com a sobrevivência. Outro exemplo é o dataset de incidentes rodoviários de Guimarães (PL 5): extrair a hora e o dia da semana de \co{record_date} ajuda a prever o nível de incidentes (horas de ponta).
+\end{resp}
+
+\subsection*{Grupo 3 (V/F justificado)}
+\begin{enumerate}
+  \item \V. O feature scaling (normalização min-max para $[0,1]$ ou padronização z-score) uniformiza a gama das variáveis independentes, para que nenhuma domine as distâncias (k-NN, K-Means, SVM) e o gradiente descendente convirja melhor.
+  \item \V. A regressão logística aplica a função sigmoide a uma combinação linear das features, obtendo a probabilidade (entre 0 e 1) de pertencer à classe positiva. Com um limiar (0.5) classifica, e é muito usada em classificação binária (extensível a multiclasse com one-vs-rest).
+  \item \F. Essa é a descrição das \textbf{redes neuronais artificiais}. O Random Forest é um \textbf{ensemble de árvores de decisão} treinadas em amostras bootstrap e com subconjuntos aleatórios de features (bagging), que combina as previsões por votação ou média.
+  \item \F. O tuning é um processo \textbf{iterativo}: avaliam-se várias combinações com validação cruzada e repete-se (ex.: pesquisa grosseira e depois fina) sempre que os dados, as features ou o modelo mudam. Alguns hiperparâmetros podem até ser ajustados durante o treino (learning rate schedules, early stopping).
+\end{enumerate}
+
+\subsection*{Grupo 4 (Titanic + regressão logística)}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+Linha & Correção \\ \midrule
+{[3]} & \co{corr_matrix = df.corr(numeric_only=True)} (\co{hist} desenha histogramas, não calcula correlações) \\
+{[4]} & \co{'PassengerId'} em vez de \co{'PassId'} (a coluna não existe) \\
+{[5]} & \co{y = df['Survived']} (o alvo é a sobrevivência, não a cabine) \\
+{[6]} & \co{train_test_split(x, y, test_size=0.25)} (ordem dos argumentos) \\
+{[7]} & \co{model = LogisticRegression()} (nome mal escrito; \co{criterion='gini'} é um hiperparâmetro das árvores) \\
+{[8]} & \co{model.fit(x_train, y_train)} \\
+{[10]} & \co{inferences = model.predict(x_test)} \\
+{[11]} & \co{confusion_matrix(y_test, inferences)} \\
+{[13]} & Remover (o MAE não se aplica a classificação) ou, no mínimo, \co{mean_absolute_error(y_test, inferences)} \\ \bottomrule
+\end{tabularx}
+\end{center}
+As linhas [1], [2], [9] (\co{intercept_} existe na regressão logística) e [12] estão corretas.
+
+\subsection*{Grupo 5 (V/F)}
+\textbf{Q1 — Árvores de decisão:} \V{} classificação $\cdot$ \F{} métodos de validação de modelos contínuos $\cdot$ \V{} regressão $\cdot$ \F{} métodos de validação de modelos discretos.\\
+\textbf{Q2 — SVM:} \V{} classificação $\cdot$ \V{} regressão (SVR) $\cdot$ \F{} não lidam com dados desbalanceados (lidam, com \co{class_weight} ou oversampling) $\cdot$ \V{} truque do kernel para problemas não lineares.
+
+%======================================================================
+\section{Exame de recurso 2024/25 (16 jan 2025)}
+%======================================================================
+\subsection*{Grupo 1 (preencher)}
+\begin{enumerate}
+  \item A limpeza de dados realiza ações de \p{preenchimento (imputação) de valores em falta}, de \p{remoção de ruído/outliers (e duplicados)} e de \p{correção de inconsistências}.
+  \item A Regressão Linear prevê o valor de um \p{resultado (variável dependente)}, \p{$Y$}, com base no valor de uma variável de \p{previsão (preditora/independente)}, \p{$X$}.
+  \item A combinação de modelos \p{semelhantes (ou bons)} não faz muita diferença; no entanto, a combinação de uma variedade de \p{técnicas} de AA \p{heterogéneas (fracas)} ajuda a melhorar a generalização.
+  \item O algoritmo \p{Q-Learning} segue uma aprendizagem \p{off-policy}, uma vez que atualiza os Q-values considerando a melhor ação futura. Já o \p{SARSA} segue uma aprendizagem \p{on-policy}.
+\end{enumerate}
+
+\subsection*{Grupo 2 — Ensemble Learning}
+\begin{resp}
+\textbf{a)} Ensemble learning é combinar as previsões de vários modelos base (frequentemente fracos, como árvores pouco profundas) para obter um modelo final mais preciso e robusto. \textbf{Motivação}: modelos diferentes cometem erros diferentes; ao agregá-los (votação, média, meta-modelo) os erros compensam-se, o que reduz a variância (overfitting) e/ou o bias e melhora a generalização (``sabedoria das multidões''), sobretudo com modelos diversos/heterogéneos.
+
+\textbf{b)} \textbf{Bagging}: gera vários datasets por bootstrap (amostragem com reposição), treina modelos \textbf{independentes em paralelo} e agrega por votação maioritária ou média; reduz sobretudo a \textbf{variância}. Ex.: Random Forest. \textbf{Boosting}: treina modelos \textbf{sequencialmente}, cada um a dar mais peso aos exemplos que o anterior errou (ou a ajustar-se aos resíduos/gradiente); a previsão é uma soma ponderada; reduz sobretudo o \textbf{bias}, mas é mais sensível a ruído e a overfitting. Ex.: AdaBoost, Gradient Boosting, XGBoost. Em comum: ambos combinam vários modelos base, normalmente árvores de decisão.
+
+\textbf{c)} \textbf{Deteção de fraude em cartões de crédito}: dados enormes, desbalanceados e com padrões complexos. Um XGBoost ou Random Forest obtém melhor recall e AUC do que uma única árvore, e é mais robusto a ruído. Outros exemplos: diagnóstico médico, credit scoring, competições Kaggle (incluindo o trabalho prático).
+\end{resp}
+
+\subsection*{Grupo 3 (V/F justificado)}
+\begin{enumerate}
+  \item \F. A Softmax usa-se em classificação \textbf{multiclasse}: transforma as saídas numa distribuição de probabilidades que soma 1. Na classificação binária usa-se normalmente um neurónio de saída com ativação \textbf{sigmoide}.
+  \item \V. Na aprendizagem não supervisionada os dados não têm rótulos e o algoritmo descobre sozinho padrões e estruturas: grupos (clustering), associações, redução de dimensionalidade, anomalias.
+  \item \V. Os hiperparâmetros (learning rate, \co{max_depth}, $C$\ldots) são definidos antes do treino e controlam o seu comportamento; os parâmetros (pesos, coeficientes) são aprendidos diretamente a partir dos dados durante o treino.
+  \item \F. As árvores de decisão lidam naturalmente com dados categóricos: os algoritmos ID3, C4.5 e CHAID dividem diretamente por categorias. É a implementação do scikit-learn (CART) que exige codificar as categóricas (one-hot ou label encoding), mas isso é uma limitação da biblioteca, não do método.
+\end{enumerate}
+
+\subsection*{Grupo 4 (iris.csv — preparação de dados)}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+Linha & Correção \\ \midrule
+{[2]} & \co{df.duplicated().sum()} \\
+{[3]} & \co{df.drop_duplicates(inplace=True)} \\
+{[4]} & \co{df.rename(columns={'sepal_length': 'sepal_len'}, inplace=True)} \\
+{[5]} & \co{df_clean = df.drop(df.loc[...].index)} (não existe \co{dropping}) \\
+{[6]} & \co{df['sepal_length'].hist()}. Depois de [4] a coluna passou a \co{sepal_len}, logo em [6]--[8] o correto é \co{df['sepal_len']}. \\
+{[7],[8]} & \co{df['sepal_len'].skew()} / \co{.kurt()} (pelo mesmo motivo) \\
+{[9]} & \co{df.groupby(by=['species']).mean()} (agrupar pela classe; \co{petal_width} é contínua) \\
+{[10]} & \co{df.groupby(by=['species']).agg(pandas.Series.mode)} (\co{aggregation} não existe) \\
+{[11]} & \co{sklearn.preprocessing.KBinsDiscretizer(n_bins=3, encode='ordinal', strategy='quantile')} \\
+{[12]} & \co{df['petal_width_binned'] = model.fit_transform(df[['petal_width']])} (\co{df_group} não existe) \\
+{[13]} & \co{model.bin_edges_[0]} (minúsculas; só há 1 feature, logo índice 0) \\ \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Grupo 5 (V/F)}
+\textbf{Q1 — Feature Engineering:} \V{} transforma dados em bruto em representações mais informativas $\cdot$ \F{} não tem impacto no modelo $\cdot$ \F{} só codifica variáveis numéricas $\cdot$ \V{} auxilia a seleção de features.\\
+\textbf{Q2 — Redes neuronais:} \F{} só duas camadas $\cdot$ \V{} a ativação escolhe-se conforme o tipo de problema $\cdot$ \V{} aplicam-se a imagens e vídeos $\cdot$ \V{} requerem grandes volumes de dados para serem eficazes (têm muitos parâmetros; com poucos dados fazem overfitting).
+
+%======================================================================
+\section{Prova escrita 2025/26 — versão A (17 dez 2025)}
+%======================================================================
+\subsection*{Grupo 1 (preencher)}
+\begin{enumerate}
+  \item Transformar os valores para um intervalo, geralmente $[0,1]$, é \p{normalização (min-max)}. Transformar para média 0 e desvio padrão 1 é \p{padronização (standardização, z-score)}.
+  \item O \p{Random Forest} recorre à técnica de \p{bagging} para treinar múltiplas árvores de forma independente, enquanto o XGBoost usa \p{boosting} (modelos sequenciais que corrigem os erros dos anteriores).
+  \item Nas SVM, quando os dados não são linearmente separáveis, recorre-se a um \p{kernel (truque do kernel)} para projetar os dados num espaço de dimensão superior, de modo a encontrar um \p{hiperplano} que os separe.
+  \item A avaliação de um modelo de \p{classificação} pode usar a matriz de confusão. TP em relação ao total classificado como positivo é a \p{precisão (precision)}; TP em relação ao total de casos realmente positivos é a \p{sensibilidade (recall)}.
+\end{enumerate}
+
+\subsection*{Grupo 2 — Aprendizagem por reforço}
+\textbf{Q1} \enun{Explique o conceito de função valor.}
+\begin{resp}
+A função valor mede quão bom é, \textbf{a longo prazo}, estar num estado (ou tomar uma ação num estado) sob uma política $\pi$. A \textbf{função valor de estado} $V^\pi(s)=\mathbb{E}_\pi\left[\sum_{t\ge0}\gamma^tR_{t}\mid s_0=s\right]$ é o retorno esperado (soma das recompensas futuras descontadas por $\gamma\in(0,1)$) começando em $s$ e seguindo $\pi$ (ex.: a probabilidade de ganhar no xadrez a partir da posição atual). A \textbf{função valor ação} $Q^\pi(s,a)$ é o retorno esperado ao tomar a ação $a$ em $s$ e depois seguir $\pi$. Ao contrário da \emph{recompensa}, que é imediata, o \emph{valor} considera as consequências futuras, e a política ótima escolhe em cada estado a ação de maior $Q$.
+\end{resp}
+\textbf{Q2} \enun{Distinga SARSA e Q-Learning (on/off-policy).}
+\begin{resp}
+Ambos são algoritmos de diferenças temporais, model-free, que mantêm uma Q-table e escolhem ações com $\varepsilon$-greedy.
+\textbf{Q-Learning é off-policy}: atualiza $Q(s,a)\leftarrow Q(s,a)+\alpha[r+\gamma\max_{a'}Q(s',a')-Q(s,a)]$, ou seja, usa a \textbf{melhor ação possível} no estado seguinte, assumindo a política gulosa/ótima, mesmo que a ação seguinte efetivamente tomada seja exploratória. Aprende a política ótima independentemente da política de comportamento.
+\textbf{SARSA é on-policy}: atualiza com $r+\gamma Q(s',a')$, em que $a'$ é a \textbf{ação realmente escolhida} pela política atual (o nome vem do tuplo $s,a,r,s',a'$). Avalia e melhora a própria política que segue, incluindo a exploração, por isso é mais conservador (evita caminhos arriscados durante a aprendizagem).
+\end{resp}
+\textbf{Q3} \enun{Aplicação real adequada ao Q-Learning.}
+\begin{resp}
+\textbf{Navegação de um robô/AGV num armazém} (ou o controlo de tráfego de máquinas autónomas numa mina, referido nos slides): os estados (posições) e as ações (movimentos) são discretos e finitos, cabem numa Q-table, e há uma recompensa clara (chegar ao destino: positiva; colidir ou demorar: negativa). O modelo do ambiente não é conhecido (Q-Learning é model-free) e é possível treinar em simulação por tentativa e erro. Como é off-policy, aprende o caminho ótimo mesmo enquanto explora. Outros exemplos: jogos, gestão de semáforos, controlo do pêndulo invertido.
+\end{resp}
+
+\subsection*{Grupo 3 (V/F justificado)}
+\begin{enumerate}
+  \item \V. A SVM procura o hiperplano de margem máxima, isto é, o que maximiza a distância aos pontos de cada classe mais próximos da fronteira (os vetores de suporte), o que favorece a generalização. Para setosa vs versicolor (linearmente separáveis) basta um kernel linear.
+  \item \V. A regularização L1 (Lasso) penaliza $\lambda\sum|\beta_j|$ e leva coeficientes exatamente a zero, eliminando as variáveis irrelevantes e fazendo seleção automática de features. A Ridge (L2) só os encolheria, mantendo as 100 variáveis.
+  \item \V. O gradiente da função de custo aponta na direção de maior crescimento do erro; o gradiente descendente atualiza $\theta:=\theta-\alpha\nabla J(\theta)$, ou seja, move os pesos na direção oposta, com passo $\alpha$, para minimizar o erro (log-loss).
+  \item \F. A sobrevivência é uma variável \textbf{binária/categórica} (sobreviveu ou não), logo é um problema de \textbf{classificação}. A regressão linear é para alvos contínuos e não dá probabilidades limitadas a $[0,1]$. O modelo adequado seria, por exemplo, a regressão logística (ou uma árvore de decisão).
+\end{enumerate}
+
+\subsection*{Grupo 4 (Titanic + Bagging + GridSearch)}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+Linha & Correção \\ \midrule
+{[2]} & \co{X = df.drop([..., 'PassengerId', ...], axis=1)} (\co{remove} não existe; a coluna é \co{PassengerId}) \\
+{[4]} & \co{sklearn.model_selection.train_test_split(X, y, test_size=0.30, random_state=2022)} \\
+{[5]} & \co{sklearn.tree.DecisionTreeClassifier(max_depth=2, random_state=2022)} \\
+{[6]} & \co{BaggingClassifier(estimator=dt_model, bootstrap=True)} (o estimador base é a árvore, não o \co{strat_ss}) \\
+{[7]} & \co{test_size=0.2} (o inteiro 20 significa 20 amostras) \\
+{[9]} & \co{GridSearchCV(estimator=bg_model, param_grid=parameters, cv=strat_ss)} \\
+{[11]} & Tem de vir \textbf{depois} de [12] (ou pode ser removida: com \co{refit=True} o melhor modelo já vem treinado) \\
+{[12]} & \co{best_bg_model = grid_bg.best_estimator_} \\
+{[14]} & \co{best_bg_model.predict(X_test)} \\
+{[15]} & \co{classification_report(y_test, best_bg_predictions)} \\ \bottomrule
+\end{tabularx}
+\end{center}
+As linhas [1], [3], [8], [10] e [13] estão corretas.
+
+\subsection*{Grupo 5 (V/F)}
+\textbf{Q1 — Clustering:}
+\begin{itemize}
+  \item \V{} O DBSCAN não exige o número de clusters e deteta anomalias (pontos de ruído).
+  \item \F{} Isso descreve o K-\textbf{Medoids}; o K-Means usa centróides (médias).
+  \item \F{} No método do cotovelo escolhe-se o ponto a partir do qual a redução da variação deixa de ser significativa, não o ponto de redução máxima.
+  \item \F{} O clustering hierárquico não precisa de $k$ à partida (escolhe-se depois cortando o dendrograma).
+\end{itemize}
+\textbf{Q2 — Exploração e preparação:}
+\begin{itemize}
+  \item \F{} Isso é Label/Ordinal Encoding; o One-Hot cria uma coluna binária por categoria e não impõe ordem.
+  \item \F{} O binning \textbf{perde} informação: torna o modelo mais robusto e ajuda contra o overfitting, mas não adiciona informação.
+  \item \F{} Para dados Gaussianos é mais apropriada a \textbf{padronização}; a normalização (min-max) usa-se quando a distribuição não é Gaussiana.
+  \item \V{} A seleção de features remove características redundantes ou irrelevantes, reduz a dimensionalidade e o overfitting e pode melhorar a accuracy.
+\end{itemize}
