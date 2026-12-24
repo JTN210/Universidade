@@ -7,8 +7,8 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-import Perfil.EI.QoSI.TP3.trafego.agregar as agregar  # noqa: E402
-import Perfil.EI.QoSI.TP3.trafego.resumo as resumo   # noqa: E402
+import agregar  # noqa: E402
+import resumo   # noqa: E402
 
 FICHEIROS = {
     'voip_itgdec.txt': 'Average delay            =      0.010231 s\n'
