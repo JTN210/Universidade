@@ -1,0 +1,650 @@
+2026-11-27T15:34:10.265783917Z[36m [INFO][AMF][Main] [0mAMF version:  
+	free5GC version: v4.1.0
+	build time:      2025-09-10T16:26:48Z
+	commit hash:     f2a5096a
+	commit time:     2025-07-31T11:01:14Z
+	go version:      go1.24.5 linux/amd64
+2026-11-27T15:34:10.266263833Z[36m [INFO][AMF][CFG] [0mRead config from [./config/amfcfg.yaml]
+2026-11-27T15:34:10.277515296Z[36m [INFO][AMF][Main] [0mLog enable is set to [true]
+2026-11-27T15:34:10.277756848Z[36m [INFO][AMF][Main] [0mLog level is set to [info]
+2026-11-27T15:34:10.277776100Z[36m [INFO][AMF][Main] [0mReport Caller is set to [false]
+2026-11-27T15:34:10.277959614Z[36m [INFO][AMF][SBI] [0mBinding addr: [amf.free5gc.org:8000]
+2026-11-27T15:34:10.278584629Z[36m [INFO][AMF][Util] [0mamfconfig Info: Version[1.0.9]
+2026-11-27T15:34:10.280127363Z[36m [INFO][AMF][Init] [0mServer started
+2026-11-27T15:34:10.280520397Z[36m [INFO][AMF][Ngap] [0mListen on 10.100.200.6:38412
+2026-11-27T15:34:10.612537087Z[36m [INFO][AMF][Main] [0mOAuth2 setting receive from NRF: true
+2026-11-27T15:34:10.612628438Z[36m [INFO][AMF][SBI] [0mStart SBI server (listen on amf.free5gc.org:8000)
+2026-11-27T15:34:12.014830934Z[36m [INFO][AMF][Ngap] [0m[AMF] SCTP Accept from: 10.100.200.15:38640
+2026-11-27T15:34:12.015837158Z[36m [INFO][AMF][Ngap] [0mCreate a new NG connection for: 10.100.200.15:38640
+2026-11-27T15:34:12.016086206Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:38640] [0mHandle NGSetupRequest
+2026-11-27T15:34:12.016117414Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:38640] [0mSend NG-Setup response
+2026-11-27T15:37:45.501983347Z[36m [INFO][AMF][Main] [0mTerminating AMF...
+2026-11-27T15:37:45.502036173Z[36m [INFO][AMF][SBI] [0mStop SBI server (listen on amf.free5gc.org:8000)
+2026-11-27T15:37:45.502136854Z[33m [WARN][AMF][SBI] [0mSBI server (listen on amf.free5gc.org:8000) stopped
+2026-11-27T15:37:45.502157951Z[36m [INFO][AMF][Consumer] [0m[AMF] Send Deregister NFInstance
+SCTP: Failed to shutdown fd operation not supported
+SCTPConn: SCTPWrite failed bad file descriptor
+2026-11-27T15:37:46.025042065Z[36m [INFO][AMF][Main] [0m[AMF] Deregister from NRF successfully
+2026-11-27T15:37:46.025089179Z[36m [INFO][AMF][Main] [0mSend AMF Status Indication to Notify RANs due to AMF terminating
+2026-11-27T15:37:46.025105164Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:38640] [0mSend AMF Status Indication
+2026-11-27T15:37:46.025351005Z[36m [INFO][AMF][Ngap] [0mClose SCTP server...
+2026-11-27T15:37:46.025448198Z[36m [INFO][AMF][Ngap] [0mSCTP server closed
+2026-11-27T15:37:46.025461929Z[36m [INFO][AMF][Main] [0mAMF App is terminated
+2026-11-27T15:37:46.424462421Z[36m [INFO][AMF][Main] [0mAMF version:  
+	free5GC version: v4.1.0
+	build time:      2025-09-10T16:26:48Z
+	commit hash:     f2a5096a
+	commit time:     2025-07-31T11:01:14Z
+	go version:      go1.24.5 linux/amd64
+2026-11-27T15:37:46.424785342Z[36m [INFO][AMF][CFG] [0mRead config from [./config/amfcfg.yaml]
+2026-11-27T15:37:46.426779088Z[36m [INFO][AMF][Main] [0mLog enable is set to [true]
+2026-11-27T15:37:46.426817092Z[36m [INFO][AMF][Main] [0mLog level is set to [debug]
+2026-11-27T15:37:46.426823145Z[36m [INFO][AMF][Main] [0mReport Caller is set to [false]
+2026-11-27T15:37:46.426974488Z[36m [INFO][AMF][SBI] [0mBinding addr: [amf.free5gc.org:8000]
+2026-11-27T15:37:46.427025580Z[36m [INFO][AMF][Util] [0mamfconfig Info: Version[1.0.9]
+2026-11-27T15:37:46.429484680Z[37m [DEBU][AMF][Ngap] [0mResolved address 'amf.free5gc.org' to 10.100.200.6
+2026-11-27T15:37:46.429556187Z[36m [INFO][AMF][Init] [0mServer started
+2026-11-27T15:37:46.430829739Z[36m [INFO][AMF][Ngap] [0mListen on 10.100.200.6:38412
+2026-11-27T15:37:46.445239891Z[36m [INFO][AMF][Main] [0mOAuth2 setting receive from NRF: true
+2026-11-27T15:37:46.445312411Z[36m [INFO][AMF][SBI] [0mStart SBI server (listen on amf.free5gc.org:8000)
+2026-11-27T15:48:55.373867034Z[37m [DEBU][AMF][Util] [0mAMFContext::AuthorizationCheck: token[Bearer eyJhbGciOiJSUzUxMiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiIiLCJzdWIiOiI0Nzg3ZjJjOS1lNDhlLTQ2ODctOTg4Yy02NTEyMDkxOGEzYjMiLCJhdWQiOiIiLCJzY29wZSI6Im5hbWYtb2FtIiwiZXhwIjoxNzk1Nzk1NTM1LCJpYXQiOjE3OTU3OTQ1MzV9.BJ30-G8Sbz59SUrh-_gmHpGf4JOIVMRoKMYEWBKEl4k30S1pjduEl4-xJFHpaXgz1QI6JgWGS3kI9VYKsv3HSlPGfTMWzm8OE2_pbYIPijihNuHt8T-iQyuq5W3akLX4hfXlrEErIjgX7l4LarNI1i-cov3B7hvDtByRMKJsRG1FgRBCJKdRx-BRh12sIWM4rQvYf17gThm6HnbliFcBX6Lmmb3mntAjKQoYxdwQdosEKG-LKfFKVe394aZc82-EBMM5-4uUlhgkriESwvfcTA_1IIyZUWEe6r0hncSUmX-WDdMV_6ZfSg-F6W0isUvZXDIyi1rpeNofq-Aj11TCfw] serviceName[namf-oam]
+2026-11-27T15:48:55.375027969Z[37m [DEBU][AMF][Util] [0mRouterAuthorizationCheck: Check Authorized
+2026-11-27T15:48:55.375111783Z[36m [INFO][AMF][Producer] [0m[OAM] Handle Registered UE Context
+2026-11-27T15:48:55.375219480Z[36m [INFO][AMF][GIN] [0m| 200 |   10.100.200.10 | GET     | /namf-oam/v1/registered-ue-context |  |
+2026-11-27T15:48:55.376419289Z[37m [DEBU][AMF][Util] [0mAMFContext::AuthorizationCheck: token[Bearer eyJhbGciOiJSUzUxMiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiIiLCJzdWIiOiI0Nzg3ZjJjOS1lNDhlLTQ2ODctOTg4Yy02NTEyMDkxOGEzYjMiLCJhdWQiOiIiLCJzY29wZSI6Im5hbWYtb2FtIiwiZXhwIjoxNzk1Nzk1NTM1LCJpYXQiOjE3OTU3OTQ1MzV9.BJ30-G8Sbz59SUrh-_gmHpGf4JOIVMRoKMYEWBKEl4k30S1pjduEl4-xJFHpaXgz1QI6JgWGS3kI9VYKsv3HSlPGfTMWzm8OE2_pbYIPijihNuHt8T-iQyuq5W3akLX4hfXlrEErIjgX7l4LarNI1i-cov3B7hvDtByRMKJsRG1FgRBCJKdRx-BRh12sIWM4rQvYf17gThm6HnbliFcBX6Lmmb3mntAjKQoYxdwQdosEKG-LKfFKVe394aZc82-EBMM5-4uUlhgkriESwvfcTA_1IIyZUWEe6r0hncSUmX-WDdMV_6ZfSg-F6W0isUvZXDIyi1rpeNofq-Aj11TCfw] serviceName[namf-oam]
+2026-11-27T15:48:55.377159728Z[37m [DEBU][AMF][Util] [0mRouterAuthorizationCheck: Check Authorized
+2026-11-27T15:48:55.377266213Z[36m [INFO][AMF][Producer] [0m[OAM] Handle Registered UE Context
+2026-11-27T15:48:55.377339704Z[36m [INFO][AMF][GIN] [0m| 200 |   10.100.200.10 | GET     | /namf-oam/v1/registered-ue-context |  |
+2026-11-27T16:20:22.376027230Z[37m [DEBU][AMF][Ngap] [0mGet default sent param[value: &{Stream:0 SSN:0 Flags:0 _:0 PPID:0 Context:0 TTL:0 TSN:0 CumTSN:0 AssocID:0}]
+2026-11-27T16:20:22.381343243Z[37m [DEBU][AMF][Ngap] [0mSet default sent param[value: &{Stream:0 SSN:0 Flags:0 _:0 PPID:1006632960 Context:0 TTL:0 TSN:0 CumTSN:0 AssocID:0}]
+2026-11-27T16:20:22.382351218Z[37m [DEBU][AMF][Ngap] [0mSubscribe SCTP event[DATA_IO, SHUTDOWN_EVENT, ASSOCIATION_CHANGE]
+2026-11-27T16:20:22.382437385Z[37m [DEBU][AMF][Ngap] [0mSet read buffer to 262144 bytes
+2026-11-27T16:20:22.382608185Z[37m [DEBU][AMF][Ngap] [0mSet read timeout: {Sec:2 Usec:0}
+2026-11-27T16:20:22.384818685Z[36m [INFO][AMF][Ngap] [0m[AMF] SCTP Accept from: 10.100.200.15:32936
+2026-11-27T16:20:22.392585718Z[36m [INFO][AMF][Ngap] [0mCreate a new NG connection for: 10.100.200.15:32936
+2026-11-27T16:20:22.398524340Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:32936] [0mHandle NGSetupRequest
+2026-11-27T16:20:22.400309466Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:32936] [0mSend NG-Setup response
+2026-11-27T16:20:22.401803768Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:32936] [0mSend NGAP message To Ran
+2026-11-27T16:20:22.401991918Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:32936] [0mWrite 53 bytes
+2026-11-27T16:20:24.411332465Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:20:26.455849260Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:20:28.503816073Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:20:30.551835416Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:20:32.608524426Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:20:34.648406677Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:20:36.704223344Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:20:38.744041976Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:20:40.791977827Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:20:42.841182746Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:20:44.887881312Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:20:46.937557353Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:20:48.984433591Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:20:51.033647836Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:20:53.080088083Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:20:55.145924674Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:20:57.175858011Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:20:59.223799772Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:20:59.782849840Z[36m [INFO][AMF][Ngap] [0mHandle SCTP Notification[addr: <nil>]
+2026-11-27T16:20:59.782904112Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:32936] [0mSCTP_SHUTDOWN_EVENT notification, close the connection
+2026-11-27T16:20:59.783144081Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:32936] [0mRemove RAN Context[ID: <PlmnID: {Mcc:208 Mnc:93}, GNbID: 00000001>]
+2026-11-27T16:20:59.783246876Z[36m [INFO][AMF][Ngap] [0mHandle SCTP Notification[addr: <nil>]
+2026-11-27T16:20:59.783253377Z[33m [WARN][AMF][Ngap] [0mRAN context has been removed[addr: <nil>]
+2026-11-27T16:20:59.783275735Z[37m [DEBU][AMF][Ngap] [0mRead EOF from client
+2026-11-27T16:20:59.783284840Z[36m [INFO][AMF][Ngap] [0mHandle SCTP Connection Error[addr: <nil>] - remove RAN
+2026-11-27T16:20:59.783803843Z[33m [WARN][AMF][Ngap] [0mRAN context has been removed[addr: <nil>]
+SCTPConn: SCTPWrite failed bad file descriptor
+2026-11-27T16:21:00.176578243Z[37m [DEBU][AMF][Ngap] [0mGet default sent param[value: &{Stream:0 SSN:0 Flags:0 _:0 PPID:0 Context:0 TTL:0 TSN:0 CumTSN:0 AssocID:0}]
+2026-11-27T16:21:00.176643154Z[37m [DEBU][AMF][Ngap] [0mSet default sent param[value: &{Stream:0 SSN:0 Flags:0 _:0 PPID:1006632960 Context:0 TTL:0 TSN:0 CumTSN:0 AssocID:0}]
+2026-11-27T16:21:00.176663358Z[37m [DEBU][AMF][Ngap] [0mSubscribe SCTP event[DATA_IO, SHUTDOWN_EVENT, ASSOCIATION_CHANGE]
+2026-11-27T16:21:00.176670711Z[37m [DEBU][AMF][Ngap] [0mSet read buffer to 262144 bytes
+2026-11-27T16:21:00.176680217Z[37m [DEBU][AMF][Ngap] [0mSet read timeout: {Sec:2 Usec:0}
+2026-11-27T16:21:00.176711921Z[36m [INFO][AMF][Ngap] [0m[AMF] SCTP Accept from: 10.100.200.15:40536
+2026-11-27T16:21:00.184820734Z[36m [INFO][AMF][Ngap] [0mCreate a new NG connection for: 10.100.200.15:40536
+2026-11-27T16:21:00.185364059Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle NGSetupRequest
+2026-11-27T16:21:00.185468286Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSend NG-Setup response
+2026-11-27T16:21:00.185553461Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSend NGAP message To Ran
+2026-11-27T16:21:00.185906852Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mWrite 53 bytes
+2026-11-27T16:21:02.234254573Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:04.281007672Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:06.329339095Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:08.376834928Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:09.660233280Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle InitialUEMessage
+2026-11-27T16:21:09.660576964Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:1(3GPP)][ran_addr:10.100.200.15:40536] [0mNew RanUe [RanUeNgapID:1][AmfUeNgapID:1]
+2026-11-27T16:21:09.660596447Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mNew RanUe [RanUeNgapID: 1]
+2026-11-27T16:21:09.661591680Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0m5GSMobileIdentity ["SUCI":"suci-0-208-93-0000-0-0-0000000001", err: <nil>]
+2026-11-27T16:21:09.661619237Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSUCI suci-0-208-93-0000-0-0-0000000001
+2026-11-27T16:21:09.661832480Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mTrigger initial Context Setup procedure
+2026-11-27T16:21:09.661921071Z[36m [INFO][AMF][CTX] [0mNew AmfUe [supi:][guti:20893cafe0000000001]
+2026-11-27T16:21:09.662449980Z[36m [INFO][AMF][Gmm] [0mHandle event[Gmm Message], transition from [Deregistered] to [Deregistered]
+2026-11-27T16:21:09.662468822Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:] [0mGmmMessageEvent at GMM State[DeRegistered]
+2026-11-27T16:21:09.662478859Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:] [0mHandle Registration Request
+2026-11-27T16:21:09.662486532Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:] [0mOnGoing[Nothing]->[Registration] PPI[0]->[0]
+2026-11-27T16:21:09.662536187Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:] [0mRegistrationType: Initial Registration
+2026-11-27T16:21:09.662551563Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:] [0mMobileIdentity5GS: SUCI[suci-0-208-93-0000-0-0-0000000001]
+2026-11-27T16:21:09.662580502Z[36m [INFO][AMF][Gmm] [0mHandle event[Start Authentication], transition from [Deregistered] to [Authentication]
+2026-11-27T16:21:09.662586923Z[37m [DEBU][AMF][Gmm] [0mStart Authentication
+2026-11-27T16:21:09.662590579Z[37m [DEBU][AMF][Gmm] [0mExit event
+2026-11-27T16:21:09.662788516Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:] [0mEntryEvent at GMM State[Authentication]
+2026-11-27T16:21:09.662810023Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:] [0mAuthRestartEvent at GMM State[Authentication]
+2026-11-27T16:21:09.662817536Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:] [0mAuthentication procedure
+2026-11-27T16:21:09.662832771Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:] [0mUE has SUCI / SUPI
+2026-11-27T16:21:11.908597605Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:] [0mSend Authentication Request
+2026-11-27T16:21:11.908675688Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:1(3GPP)][ran_addr:10.100.200.15:40536] [0mSend Downlink Nas Transport
+2026-11-27T16:21:11.908781818Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSend NGAP message To Ran
+2026-11-27T16:21:11.908889912Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mWrite 66 bytes
+2026-11-27T16:21:11.908901592Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:] [0mStart T3560 timer
+2026-11-27T16:21:11.911613946Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport
+2026-11-27T16:21:11.912012524Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:1(3GPP)][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport (RAN UE NGAP ID: 1)
+2026-11-27T16:21:11.912386430Z[36m [INFO][AMF][Gmm] [0mHandle event[Gmm Message], transition from [Authentication] to [Authentication]
+2026-11-27T16:21:11.912405412Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:] [0mGmmMessageEvent at GMM State[Authentication]
+2026-11-27T16:21:11.912412745Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:] [0mHandle Authentication Response
+2026-11-27T16:21:11.912419226Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:] [0mStop T3560 timer
+2026-11-27T16:21:11.965154412Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:] [0mue.DerivateKamf() f028a97790a2baabd4a5dde829d4ff8bb57af8439a1c4e48a58bbbb520f79ccb
+2026-11-27T16:21:11.965447571Z[36m [INFO][AMF][Gmm] [0mHandle event[Authentication Success], transition from [Authentication] to [SecurityMode]
+2026-11-27T16:21:11.965617971Z[37m [DEBU][AMF][Gmm] [0mAuthentication Success
+2026-11-27T16:21:11.965625554Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:] [0mExit event
+2026-11-27T16:21:11.965652370Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mEntryEvent at GMM State[SecurityMode]
+2026-11-27T16:21:11.965674998Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mSend Security Mode Command
+2026-11-27T16:21:11.965687259Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mSecurity header type: Integrity Protected With New 5G Security Context
+2026-11-27T16:21:11.965703647Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mCalculate NAS MAC (algorithm: 2, DLCount: 0x0)
+2026-11-27T16:21:11.965751939Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:1(3GPP)][ran_addr:10.100.200.15:40536] [0mSend Downlink Nas Transport
+2026-11-27T16:21:11.965849134Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSend NGAP message To Ran
+2026-11-27T16:21:11.965975760Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mWrite 45 bytes
+2026-11-27T16:21:11.965987800Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mStart T3560 timer
+2026-11-27T16:21:11.967246301Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport
+2026-11-27T16:21:11.967276282Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:1(3GPP)][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport (RAN UE NGAP ID: 1)
+2026-11-27T16:21:11.967328551Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mSecurity header type: Integrity Protected And Ciphered With New 5G Security Context
+2026-11-27T16:21:11.967340501Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mCalculate NAS MAC (algorithm: 2, ULCount: 0x0)
+2026-11-27T16:21:11.967362869Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mDecrypt NAS message (algorithm: 0, ULCount: 0x0)
+2026-11-27T16:21:11.967397458Z[36m [INFO][AMF][Gmm] [0mHandle event[Gmm Message], transition from [SecurityMode] to [SecurityMode]
+2026-11-27T16:21:11.967409258Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mGmmMessageEvent to GMM State[SecurityMode]
+2026-11-27T16:21:11.967420718Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mHandle Security Mode Complete
+2026-11-27T16:21:11.967427189Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mStop T3560 timer
+2026-11-27T16:21:11.967693492Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mreceieve IMEISV
+2026-11-27T16:21:11.967758973Z[36m [INFO][AMF][Gmm] [0mHandle event[SecurityMode Success], transition from [SecurityMode] to [ContextSetup]
+2026-11-27T16:21:11.967764162Z[37m [DEBU][AMF][Gmm] [0mSecurityMode Success
+2026-11-27T16:21:11.967770823Z[37m [DEBU][AMF][Gmm] [0mExit event
+2026-11-27T16:21:11.967780890Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mEntryEvent at GMM State[ContextSetup]
+2026-11-27T16:21:11.967842245Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mHandle InitialRegistration
+2026-11-27T16:21:12.012576244Z[36m [INFO][AMF][Gmm] [0mRequestedNssai: &{Iei:47 Len:5 Buffer:[4 1 1 2 3]}
+2026-11-27T16:21:12.012656009Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mRequestedNssai - ServingSnssai: &{Sst:1 Sd:010203}, HomeSnssai: <nil>
+2026-11-27T16:21:12.012678328Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mcommunicateWithUDM
+2026-11-27T16:21:12.296787070Z[37m [DEBU][AMF][Util] [0mAMFContext::AuthorizationCheck: token[Bearer eyJhbGciOiJSUzUxMiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiIiLCJzdWIiOiIwNWVmZTIyYi1mYmMwLTRlYTAtYjVhYy1mODAzMzc4NjU4YWEiLCJhdWQiOiIiLCJzY29wZSI6Im5hbWYtY29tbSIsImV4cCI6MTc5NTc5NzQ3MiwiaWF0IjoxNzk1Nzk2NDcyfQ.Hf0q8TAHrAbwwXDddursXDDAMVsDVU5ePxXGLFbPOcuBHktNowUuX6qrn1x_i3D4CfEuiDjKPxv-pSZ7KoH_2BfYqQtGIZCtfwLieDicW4TDCV-hEw-ptabA3A8z4tt2mrM8neBO5pJptEZkFqhHy4eHCSv5KfJ0H_dMxpxQiHtjfGpnDIRD1FRALbfpKkK9OPQIPxgX5FewEBEF-fA5thHkAOdsJeFmYeUM4tmJ8qxKY9TVkrANd7qwoSbavSQTZPYI7xyAG_kNQVL_AKjEDZbW81EhVdklGuhbgZ0AJTjs_d4OZVKeZfocQ-Jf2rpx_A7_16Vkjdj73PRCErkGNg] serviceName[namf-comm]
+2026-11-27T16:21:12.300193364Z[37m [DEBU][AMF][Util] [0mRouterAuthorizationCheck: Check Authorized
+2026-11-27T16:21:12.300376888Z[36m [INFO][AMF][Comm] [0mHandle AMF Status Change Subscribe Request
+2026-11-27T16:21:12.300568279Z[36m [INFO][AMF][Comm] [0mnew AMF Status Subscription[1]
+2026-11-27T16:21:12.300679714Z[36m [INFO][AMF][GIN] [0m| 201 |   10.100.200.12 | POST    | /namf-comm/v1/subscriptions |  |
+2026-11-27T16:21:12.303404849Z[37m [DEBU][AMF][Consumer] [0mlocation header: http://pcf.free5gc.org:8000/npcf-am-policy-control/v1/policies/imsi-208930000000001-1
+2026-11-27T16:21:12.303473961Z[37m [DEBU][AMF][Consumer] [0mUE AM Policy Association ID: imsi-208930000000001-1
+2026-11-27T16:21:12.303528782Z[37m [DEBU][AMF][Consumer] [0mAmPolicyAssociation: &{Request:0xc00084c600 Triggers:[] ServAreaRes:<nil> WlServAreaRes:<nil> Rfsp:0 TargetRfsp:0 SmfSelInfo:<nil> UeAmbr:<nil> UeSliceMbrs:[] Pras:map[] SuppFeat: PcfUeInfo:<nil> MatchPdus:[] AsTimeDisParam:<nil>}
+2026-11-27T16:21:12.303550089Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mUse original GUTI[20893cafe0000000001]
+2026-11-27T16:21:12.303576838Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mSend Registration Accept
+2026-11-27T16:21:12.303605300Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mSecurity header type: Integrity Protected And Ciphered
+2026-11-27T16:21:12.303645479Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mEncrypt NAS message (algorithm: 0, DLCount: 0x1)
+2026-11-27T16:21:12.303657285Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mCalculate NAS MAC (algorithm: 2, DLCount: 0x1)
+2026-11-27T16:21:12.303673791Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:1(3GPP)][ran_addr:10.100.200.15:40536] [0mSend Initial Context Setup Request
+2026-11-27T16:21:12.304517598Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSend NGAP message To Ran
+2026-11-27T16:21:12.304666515Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mWrite 165 bytes
+2026-11-27T16:21:12.304691540Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mStart T3550 timer
+2026-11-27T16:21:12.305542011Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle InitialContextSetupResponse
+2026-11-27T16:21:12.305578281Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:1(3GPP)][ran_addr:10.100.200.15:40536] [0mHandle InitialContextSetupResponse (RAN UE NGAP ID: 1)
+2026-11-27T16:21:12.512890567Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport
+2026-11-27T16:21:12.513097412Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:1(3GPP)][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport (RAN UE NGAP ID: 1)
+2026-11-27T16:21:12.513176166Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mSecurity header type: Integrity Protected And Ciphered
+2026-11-27T16:21:12.513186849Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mCalculate NAS MAC (algorithm: 2, ULCount: 0x1)
+2026-11-27T16:21:12.513216184Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mDecrypt NAS message (algorithm: 0, ULCount: 0x1)
+2026-11-27T16:21:12.513271966Z[36m [INFO][AMF][Gmm] [0mHandle event[Gmm Message], transition from [ContextSetup] to [ContextSetup]
+2026-11-27T16:21:12.513285306Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mGmmMessageEvent at GMM State[ContextSetup]
+2026-11-27T16:21:12.513291189Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mHandle Registration Complete
+2026-11-27T16:21:12.513296981Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mStop T3550 timer
+2026-11-27T16:21:12.513334514Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mSecurity header type: Integrity Protected And Ciphered
+2026-11-27T16:21:12.513403155Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mEncrypt NAS message (algorithm: 0, DLCount: 0x2)
+2026-11-27T16:21:12.513416825Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mCalculate NAS MAC (algorithm: 2, DLCount: 0x2)
+2026-11-27T16:21:12.513424602Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mSend Configuration Update Command
+2026-11-27T16:21:12.513441159Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:1(3GPP)][ran_addr:10.100.200.15:40536] [0mSend Downlink Nas Transport
+2026-11-27T16:21:12.513525805Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSend NGAP message To Ran
+2026-11-27T16:21:12.513691640Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mWrite 73 bytes
+2026-11-27T16:21:12.513707695Z[36m [INFO][AMF][Gmm] [0mHandle event[ContextSetup Success], transition from [ContextSetup] to [Registered]
+2026-11-27T16:21:12.513712155Z[37m [DEBU][AMF][Gmm] [0mContextSetup Success
+2026-11-27T16:21:12.513717336Z[37m [DEBU][AMF][Gmm] [0mExit event
+2026-11-27T16:21:12.513724011Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mEntryEvent at GMM State[Registered]
+2026-11-27T16:21:12.513867456Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport
+2026-11-27T16:21:12.513875594Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:1(3GPP)][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport (RAN UE NGAP ID: 1)
+2026-11-27T16:21:12.513928611Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mSecurity header type: Integrity Protected And Ciphered
+2026-11-27T16:21:12.513934654Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mCalculate NAS MAC (algorithm: 2, ULCount: 0x2)
+2026-11-27T16:21:12.513949026Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mDecrypt NAS message (algorithm: 0, ULCount: 0x2)
+2026-11-27T16:21:12.513968148Z[36m [INFO][AMF][Gmm] [0mHandle event[Gmm Message], transition from [Registered] to [Registered]
+2026-11-27T16:21:12.513976486Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mGmmMessageEvent at GMM State[Registered]
+2026-11-27T16:21:12.513990036Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mHandle UL NAS Transport
+2026-11-27T16:21:12.513995839Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mTransport 5GSM Message to SMF
+2026-11-27T16:21:12.514009980Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mSelect SMF [snssai: {Sst:1 Sd:010203}, dnn: internet]
+2026-11-27T16:21:12.587263401Z[33m [WARN][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mnsiInformation is still nil, use default NRF[http://nrf.free5gc.org:8000]
+2026-11-27T16:21:12.587326880Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mSearch SMF from NRF[http://nrf.free5gc.org:8000]
+2026-11-27T16:21:12.915845225Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mcreate smContext[pduSessionID: 1] Success
+2026-11-27T16:21:12.927723518Z[37m [DEBU][AMF][Util] [0mAMFContext::AuthorizationCheck: token[Bearer eyJhbGciOiJSUzUxMiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiIiLCJzdWIiOiJmOGRmYjg1NS01YjM0LTRkNTItYmZlMS1jNGEyMzQ5ZmFlMjQiLCJhdWQiOiIiLCJzY29wZSI6Im5hbWYtY29tbSIsImV4cCI6MTc5NTc5NzQ3MiwiaWF0IjoxNzk1Nzk2NDcyfQ.FlNxetZqtFtCEkFl1UXtgJez0D7qyh8WIs-5dU04naAs7BF-xwimiu145_u3rlmTGMfQsHKoIGj7c4ukb8U1387x4VnjcFe-H1k9M0OWhqzw7WqBHNEAL-_rW4PWVIHyvW7yVhACXzqiPAWvFV27SVOBvre7b3D-S57RgansOi1LcMOc56jbwl3fkpkr9WT8t5IqetdeJSw3_E9-m2jclPjbMcIFFK1w2krpVKKhwPkWy_jtlzChF_bgkLq9ki5OvdrpfAmdSNX4outa4IQfDvm2Fw0B8aDEQZAX36aljFLBhmHHa31v31O0DBlax5enVlPFHVG0R4kAlCVmkMJNfw] serviceName[namf-comm]
+2026-11-27T16:21:12.928180954Z[37m [DEBU][AMF][Util] [0mRouterAuthorizationCheck: Check Authorized
+2026-11-27T16:21:12.928581375Z[36m [INFO][AMF][Producer] [0mHandle N1N2 Message Transfer Request
+2026-11-27T16:21:12.928770722Z[37m [DEBU][AMF][Producer][supi:SUPI:imsi-208930000000001] [0mReceive N1 SM Message (PDU Session ID: 1)
+2026-11-27T16:21:12.928783821Z[37m [DEBU][AMF][Producer][supi:SUPI:imsi-208930000000001] [0mReceive N2 SM Message (PDU Session ID: 1)
+2026-11-27T16:21:12.928798062Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mSecurity header type: Integrity Protected And Ciphered
+2026-11-27T16:21:12.928818838Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mEncrypt NAS message (algorithm: 0, DLCount: 0x3)
+2026-11-27T16:21:12.928836928Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:1(3GPP)][supi:SUPI:imsi-208930000000001] [0mCalculate NAS MAC (algorithm: 2, DLCount: 0x3)
+2026-11-27T16:21:12.928849074Z[37m [DEBU][AMF][Producer][supi:SUPI:imsi-208930000000001] [0mAMF Transfer NGAP PDU Session Resource Setup Request from SMF
+2026-11-27T16:21:12.928859026Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:1(3GPP)][ran_addr:10.100.200.15:40536] [0mSend PDU Session Resource Setup Request
+2026-11-27T16:21:12.928974520Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSend NGAP message To Ran
+2026-11-27T16:21:12.929056982Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mWrite 221 bytes
+2026-11-27T16:21:12.929213065Z[36m [INFO][AMF][GIN] [0m| 200 |   10.100.200.11 | POST    | /namf-comm/v1/ue-contexts/imsi-208930000000001/n1-n2-messages |  |
+2026-11-27T16:21:12.931801229Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle PDUSessionResourceSetupResponse
+2026-11-27T16:21:12.931842961Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mNot comprehended IE ID 0x0079 (criticality: ignore)
+2026-11-27T16:21:12.931856731Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:1(3GPP)][ran_addr:10.100.200.15:40536] [0mHandle PDUSessionResourceSetupResponse (RAN UE NGAP ID: 1)
+2026-11-27T16:21:14.968909217Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:17.015868066Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:19.103308662Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:21.111867959Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:23.159810400Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:25.216749963Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:27.258163669Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:29.303828450Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:31.351802650Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:33.399851085Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:35.447884486Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:37.495816055Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:39.545992846Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:41.592169580Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:43.639915149Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:45.699815877Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:45.700180529Z[37m [DEBU][AMF][Ngap] [0mSCTPRead: interrupted system call
+2026-11-27T16:21:47.747179734Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:49.786859106Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:51.832814185Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:53.879873893Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:55.927838823Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:21:57.976906909Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:00.031031208Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:02.099999907Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:04.120054923Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:06.167977993Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:08.215895427Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:10.263909677Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:12.311959193Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:14.360777379Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:16.407774109Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:18.455786553Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:20.503826779Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:22.551856712Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:24.601798510Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:26.650913591Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:28.695819010Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:30.761581179Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:32.791847816Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:34.846560961Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:36.887827868Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:38.935950841Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:40.983845128Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:42.720775829Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle InitialUEMessage
+2026-11-27T16:22:42.720861227Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:2,AU:2(3GPP)][ran_addr:10.100.200.15:40536] [0mNew RanUe [RanUeNgapID:2][AmfUeNgapID:2]
+2026-11-27T16:22:42.720875208Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mNew RanUe [RanUeNgapID: 2]
+2026-11-27T16:22:42.720912289Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0m5GSMobileIdentity ["SUCI":"suci-0-208-93-0000-0-0-0000000001", err: <nil>]
+2026-11-27T16:22:42.720924105Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSUCI suci-0-208-93-0000-0-0-0000000001
+2026-11-27T16:22:42.720938056Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:2,AU:2(3GPP)][ran_addr:10.100.200.15:40536] [0mfind AmfUe ["SUCI":"suci-0-208-93-0000-0-0-0000000001"]
+2026-11-27T16:22:42.720947276Z[37m [DEBU][AMF][Ngap][amf_ue_ngap_id:RU:2,AU:2(3GPP)][ran_addr:10.100.200.15:40536] [0mAmfUe Attach RanUe [RanUeNgapID: 2]
+2026-11-27T16:22:42.720969515Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mTrigger initial Context Setup procedure
+2026-11-27T16:22:42.721031792Z[36m [INFO][AMF][CTX] [0mNew AmfUe [supi:][guti:20893cafe0000000002]
+2026-11-27T16:22:42.721072171Z[36m [INFO][AMF][Gmm] [0mHandle event[Gmm Message], transition from [Deregistered] to [Deregistered]
+2026-11-27T16:22:42.721081351Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:] [0mGmmMessageEvent at GMM State[DeRegistered]
+2026-11-27T16:22:42.721087385Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:] [0mHandle Registration Request
+2026-11-27T16:22:42.721100022Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:] [0mOnGoing[Nothing]->[Registration] PPI[0]->[0]
+2026-11-27T16:22:42.721106928Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:] [0mRegistrationType: Initial Registration
+2026-11-27T16:22:42.721119335Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:] [0mMobileIdentity5GS: SUCI[suci-0-208-93-0000-0-0-0000000001]
+2026-11-27T16:22:42.721137545Z[36m [INFO][AMF][Gmm] [0mHandle event[Start Authentication], transition from [Deregistered] to [Authentication]
+2026-11-27T16:22:42.721144580Z[37m [DEBU][AMF][Gmm] [0mStart Authentication
+2026-11-27T16:22:42.721149361Z[37m [DEBU][AMF][Gmm] [0mExit event
+2026-11-27T16:22:42.721155474Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:] [0mEntryEvent at GMM State[Authentication]
+2026-11-27T16:22:42.721162961Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:] [0mAuthRestartEvent at GMM State[Authentication]
+2026-11-27T16:22:42.721168222Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:] [0mAuthentication procedure
+2026-11-27T16:22:42.721172843Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:] [0mUE has SUCI / SUPI
+2026-11-27T16:22:42.792514934Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:] [0mSend Authentication Request
+2026-11-27T16:22:42.792622460Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:2,AU:2(3GPP)][ran_addr:10.100.200.15:40536] [0mSend Downlink Nas Transport
+2026-11-27T16:22:42.792743777Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSend NGAP message To Ran
+2026-11-27T16:22:42.792869865Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mWrite 66 bytes
+2026-11-27T16:22:42.792960654Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:] [0mStart T3560 timer
+2026-11-27T16:22:42.794027351Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport
+2026-11-27T16:22:42.794058590Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:2,AU:2(3GPP)][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport (RAN UE NGAP ID: 2)
+2026-11-27T16:22:42.794127552Z[36m [INFO][AMF][Gmm] [0mHandle event[Gmm Message], transition from [Authentication] to [Authentication]
+2026-11-27T16:22:42.794172040Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:] [0mGmmMessageEvent at GMM State[Authentication]
+2026-11-27T16:22:42.794178123Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:] [0mHandle Authentication Response
+2026-11-27T16:22:42.794183625Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:] [0mStop T3560 timer
+2026-11-27T16:22:42.834355442Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:] [0mue.DerivateKamf() 4fabaf5a1d17cef4751db07a2ccb38314c5a42fb425ffe558d09fddac18b6a1d
+2026-11-27T16:22:42.834415334Z[36m [INFO][AMF][Gmm] [0mHandle event[Authentication Success], transition from [Authentication] to [SecurityMode]
+2026-11-27T16:22:42.834424935Z[37m [DEBU][AMF][Gmm] [0mAuthentication Success
+2026-11-27T16:22:42.834428924Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:] [0mExit event
+2026-11-27T16:22:42.834441481Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mEntryEvent at GMM State[SecurityMode]
+2026-11-27T16:22:42.834453087Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mSend Security Mode Command
+2026-11-27T16:22:42.834481890Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mSecurity header type: Integrity Protected With New 5G Security Context
+2026-11-27T16:22:42.834500571Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mCalculate NAS MAC (algorithm: 2, DLCount: 0x0)
+2026-11-27T16:22:42.834517298Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:2,AU:2(3GPP)][ran_addr:10.100.200.15:40536] [0mSend Downlink Nas Transport
+2026-11-27T16:22:42.834587432Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSend NGAP message To Ran
+2026-11-27T16:22:42.834713259Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mWrite 45 bytes
+2026-11-27T16:22:42.834718852Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mStart T3560 timer
+2026-11-27T16:22:42.837431640Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport
+2026-11-27T16:22:42.837458809Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:2,AU:2(3GPP)][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport (RAN UE NGAP ID: 2)
+2026-11-27T16:22:42.837497625Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mSecurity header type: Integrity Protected And Ciphered With New 5G Security Context
+2026-11-27T16:22:42.837507025Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mCalculate NAS MAC (algorithm: 2, ULCount: 0x0)
+2026-11-27T16:22:42.837521367Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mDecrypt NAS message (algorithm: 0, ULCount: 0x0)
+2026-11-27T16:22:42.837541762Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:1(3GPP)][ran_addr:10.100.200.15:40536] [0mClear Holding RanUE
+2026-11-27T16:22:42.837546753Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:1(3GPP)][ran_addr:10.100.200.15:40536] [0mSend UE Context Release Command
+2026-11-27T16:22:42.837606635Z[33m [WARN][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:1(3GPP)][ran_addr:10.100.200.15:40536] [0mAmfUe is nil
+2026-11-27T16:22:42.837615704Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSend NGAP message To Ran
+2026-11-27T16:22:42.837655993Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mWrite 21 bytes
+2026-11-27T16:22:42.837669673Z[36m [INFO][AMF][Gmm] [0mHandle event[Gmm Message], transition from [SecurityMode] to [SecurityMode]
+2026-11-27T16:22:42.837674564Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mGmmMessageEvent to GMM State[SecurityMode]
+2026-11-27T16:22:42.837679134Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mHandle Security Mode Complete
+2026-11-27T16:22:42.837703678Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mStop T3560 timer
+2026-11-27T16:22:42.837723582Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mreceieve IMEISV
+2026-11-27T16:22:42.837736971Z[36m [INFO][AMF][Gmm] [0mHandle event[SecurityMode Success], transition from [SecurityMode] to [ContextSetup]
+2026-11-27T16:22:42.837740198Z[37m [DEBU][AMF][Gmm] [0mSecurityMode Success
+2026-11-27T16:22:42.837747114Z[37m [DEBU][AMF][Gmm] [0mExit event
+2026-11-27T16:22:42.837751303Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mEntryEvent at GMM State[ContextSetup]
+2026-11-27T16:22:42.837755512Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mHandle InitialRegistration
+2026-11-27T16:22:42.885772258Z[36m [INFO][AMF][Gmm] [0mRequestedNssai: &{Iei:47 Len:5 Buffer:[4 1 1 2 3]}
+2026-11-27T16:22:42.885822859Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mRequestedNssai - ServingSnssai: &{Sst:1 Sd:010203}, HomeSnssai: <nil>
+2026-11-27T16:22:42.885839416Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mcommunicateWithUDM
+2026-11-27T16:22:43.005337278Z[37m [DEBU][AMF][Consumer] [0mlocation header: http://pcf.free5gc.org:8000/npcf-am-policy-control/v1/policies/imsi-208930000000001-2
+2026-11-27T16:22:43.005410109Z[37m [DEBU][AMF][Consumer] [0mUE AM Policy Association ID: imsi-208930000000001-2
+2026-11-27T16:22:43.005440646Z[37m [DEBU][AMF][Consumer] [0mAmPolicyAssociation: &{Request:0xc00008cc00 Triggers:[] ServAreaRes:<nil> WlServAreaRes:<nil> Rfsp:0 TargetRfsp:0 SmfSelInfo:<nil> UeAmbr:<nil> UeSliceMbrs:[] Pras:map[] SuppFeat: PcfUeInfo:<nil> MatchPdus:[] AsTimeDisParam:<nil>}
+2026-11-27T16:22:43.005459517Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mUse original GUTI[20893cafe0000000002]
+2026-11-27T16:22:43.005482017Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mSend Registration Accept
+2026-11-27T16:22:43.005503865Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mSecurity header type: Integrity Protected And Ciphered
+2026-11-27T16:22:43.005524500Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mEncrypt NAS message (algorithm: 0, DLCount: 0x1)
+2026-11-27T16:22:43.005547772Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mCalculate NAS MAC (algorithm: 2, DLCount: 0x1)
+2026-11-27T16:22:43.005563296Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:2,AU:2(3GPP)][ran_addr:10.100.200.15:40536] [0mSend Initial Context Setup Request
+2026-11-27T16:22:43.005712594Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSend NGAP message To Ran
+2026-11-27T16:22:43.005804476Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mWrite 165 bytes
+2026-11-27T16:22:43.005809427Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mStart T3550 timer
+2026-11-27T16:22:43.006366553Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle UEContextReleaseComplete
+2026-11-27T16:22:43.006397932Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:1(3GPP)][ran_addr:10.100.200.15:40536] [0mHandle UEContextReleaseComplete (RAN UE NGAP ID: 1)
+2026-11-27T16:22:43.006420461Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mRelease UE Context : RanUe[AmfUeNgapId: 1]
+2026-11-27T16:22:43.006524550Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle InitialContextSetupResponse
+2026-11-27T16:22:43.006534202Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:2,AU:2(3GPP)][ran_addr:10.100.200.15:40536] [0mHandle InitialContextSetupResponse (RAN UE NGAP ID: 2)
+2026-11-27T16:22:43.208244630Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport
+2026-11-27T16:22:43.208310385Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:2,AU:2(3GPP)][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport (RAN UE NGAP ID: 2)
+2026-11-27T16:22:43.208365576Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mSecurity header type: Integrity Protected And Ciphered
+2026-11-27T16:22:43.208375258Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mCalculate NAS MAC (algorithm: 2, ULCount: 0x1)
+2026-11-27T16:22:43.208395071Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mDecrypt NAS message (algorithm: 0, ULCount: 0x1)
+2026-11-27T16:22:43.208436011Z[36m [INFO][AMF][Gmm] [0mHandle event[Gmm Message], transition from [ContextSetup] to [ContextSetup]
+2026-11-27T16:22:43.208447617Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mGmmMessageEvent at GMM State[ContextSetup]
+2026-11-27T16:22:43.208454342Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mHandle Registration Complete
+2026-11-27T16:22:43.208463732Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mStop T3550 timer
+2026-11-27T16:22:43.208540150Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mSecurity header type: Integrity Protected And Ciphered
+2026-11-27T16:22:43.208555224Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mEncrypt NAS message (algorithm: 0, DLCount: 0x2)
+2026-11-27T16:22:43.208561457Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mCalculate NAS MAC (algorithm: 2, DLCount: 0x2)
+2026-11-27T16:22:43.208570427Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mSend Configuration Update Command
+2026-11-27T16:22:43.208580098Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:2,AU:2(3GPP)][ran_addr:10.100.200.15:40536] [0mSend Downlink Nas Transport
+2026-11-27T16:22:43.208642676Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSend NGAP message To Ran
+2026-11-27T16:22:43.208797807Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mWrite 73 bytes
+2026-11-27T16:22:43.208816699Z[36m [INFO][AMF][Gmm] [0mHandle event[ContextSetup Success], transition from [ContextSetup] to [Registered]
+2026-11-27T16:22:43.208821610Z[37m [DEBU][AMF][Gmm] [0mContextSetup Success
+2026-11-27T16:22:43.208826540Z[37m [DEBU][AMF][Gmm] [0mExit event
+2026-11-27T16:22:43.208833205Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mEntryEvent at GMM State[Registered]
+2026-11-27T16:22:43.208939579Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport
+2026-11-27T16:22:43.210937535Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:2,AU:2(3GPP)][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport (RAN UE NGAP ID: 2)
+2026-11-27T16:22:43.211016488Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mSecurity header type: Integrity Protected And Ciphered
+2026-11-27T16:22:43.211038086Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mCalculate NAS MAC (algorithm: 2, ULCount: 0x2)
+2026-11-27T16:22:43.211056456Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mDecrypt NAS message (algorithm: 0, ULCount: 0x2)
+2026-11-27T16:22:43.211085069Z[36m [INFO][AMF][Gmm] [0mHandle event[Gmm Message], transition from [Registered] to [Registered]
+2026-11-27T16:22:43.211089609Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mGmmMessageEvent at GMM State[Registered]
+2026-11-27T16:22:43.211094119Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mHandle UL NAS Transport
+2026-11-27T16:22:43.211102057Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mTransport 5GSM Message to SMF
+2026-11-27T16:22:43.211112590Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mSelect SMF [snssai: {Sst:1 Sd:010203}, dnn: internet]
+2026-11-27T16:22:43.240043958Z[33m [WARN][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mnsiInformation is still nil, use default NRF[http://nrf.free5gc.org:8000]
+2026-11-27T16:22:43.240129567Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mSearch SMF from NRF[http://nrf.free5gc.org:8000]
+2026-11-27T16:22:43.451865952Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mcreate smContext[pduSessionID: 1] Success
+2026-11-27T16:22:43.458735435Z[37m [DEBU][AMF][Util] [0mAMFContext::AuthorizationCheck: token[Bearer eyJhbGciOiJSUzUxMiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiIiLCJzdWIiOiJmOGRmYjg1NS01YjM0LTRkNTItYmZlMS1jNGEyMzQ5ZmFlMjQiLCJhdWQiOiIiLCJzY29wZSI6Im5hbWYtY29tbSIsImV4cCI6MTc5NTc5NzU2MywiaWF0IjoxNzk1Nzk2NTYzfQ.b1XI4UZHG0NEc4k2RO-ld7Pjw97NmG2zrsDvkZJdv2KJE3UPrWFquA_s8EVMWgnheftHJXcaZnoLtz8WeBN9xPtw91sCN4IVKep9FHyRTkhimAYv4F2zn-6FEzQ6QlcAyGKz9TCrGC5DQn3ueKqZ8RKxnS2Ceky9VqQxNEgWQUDK-60KrwR1Yd2c0v6srnOPyM6N33eaZZnphinrOKZU8BcsyS6eXNfOeKLjaBO8J_I9S43bm7nOwhP5_-ZvD08HBIdNn2vGzjihLOXgXqNKBfgGxRnNM0YszQQlOM0nHA8CIfrnNCg3N8mtTR9RGcky4_d3umGv7GQm9jO5zwdTNA] serviceName[namf-comm]
+2026-11-27T16:22:43.459072226Z[37m [DEBU][AMF][Util] [0mRouterAuthorizationCheck: Check Authorized
+2026-11-27T16:22:43.459233721Z[36m [INFO][AMF][Producer] [0mHandle N1N2 Message Transfer Request
+2026-11-27T16:22:43.459246840Z[37m [DEBU][AMF][Producer][supi:SUPI:imsi-208930000000001] [0mReceive N1 SM Message (PDU Session ID: 1)
+2026-11-27T16:22:43.459257674Z[37m [DEBU][AMF][Producer][supi:SUPI:imsi-208930000000001] [0mReceive N2 SM Message (PDU Session ID: 1)
+2026-11-27T16:22:43.459275132Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mSecurity header type: Integrity Protected And Ciphered
+2026-11-27T16:22:43.459291198Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mEncrypt NAS message (algorithm: 0, DLCount: 0x3)
+2026-11-27T16:22:43.459298744Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:2,AU:2(3GPP)][supi:SUPI:imsi-208930000000001] [0mCalculate NAS MAC (algorithm: 2, DLCount: 0x3)
+2026-11-27T16:22:43.459315321Z[37m [DEBU][AMF][Producer][supi:SUPI:imsi-208930000000001] [0mAMF Transfer NGAP PDU Session Resource Setup Request from SMF
+2026-11-27T16:22:43.459324711Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:2,AU:2(3GPP)][ran_addr:10.100.200.15:40536] [0mSend PDU Session Resource Setup Request
+2026-11-27T16:22:43.459410540Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSend NGAP message To Ran
+2026-11-27T16:22:43.459495858Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mWrite 221 bytes
+2026-11-27T16:22:43.459539664Z[36m [INFO][AMF][GIN] [0m| 200 |   10.100.200.11 | POST    | /namf-comm/v1/ue-contexts/imsi-208930000000001/n1-n2-messages |  |
+2026-11-27T16:22:43.460990747Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle PDUSessionResourceSetupResponse
+2026-11-27T16:22:43.461069730Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mNot comprehended IE ID 0x0079 (criticality: ignore)
+2026-11-27T16:22:43.461104336Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:2,AU:2(3GPP)][ran_addr:10.100.200.15:40536] [0mHandle PDUSessionResourceSetupResponse (RAN UE NGAP ID: 2)
+2026-11-27T16:22:45.527901376Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:47.601742661Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:49.189904274Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle UEContextReleaseRequest
+2026-11-27T16:22:49.189954294Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:2,AU:2(3GPP)][ran_addr:10.100.200.15:40536] [0mHandle UEContextReleaseRequest (RAN UE NGAP ID: 2)
+2026-11-27T16:22:49.190000465Z[33m [WARN][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mCause RadioNetwork[21]
+2026-11-27T16:22:49.190032806Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:2,AU:2(3GPP)][ran_addr:10.100.200.15:40536] [0mUe Context in GMM-Registered
+2026-11-27T16:22:49.203053994Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:2,AU:2(3GPP)][ran_addr:10.100.200.15:40536] [0mSend UE Context Release Command
+2026-11-27T16:22:49.203200065Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSend NGAP message To Ran
+2026-11-27T16:22:49.203329680Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mWrite 21 bytes
+2026-11-27T16:22:49.203767463Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle UEContextReleaseComplete
+2026-11-27T16:22:49.203789692Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:2,AU:2(3GPP)][ran_addr:10.100.200.15:40536] [0mHandle UEContextReleaseComplete (RAN UE NGAP ID: 2)
+2026-11-27T16:22:49.203832186Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:2,AU:2(3GPP)][ran_addr:10.100.200.15:40536] [0mRelease Ue Context in GMM-Registered
+2026-11-27T16:22:49.203839131Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mRelease UE[imsi-208930000000001] Context : N2 Connection Release
+2026-11-27T16:22:51.226228706Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:53.271871017Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:55.320808765Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:57.368902620Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:22:59.416094900Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:01.463854678Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:03.511947109Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:05.565522321Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:07.607947841Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:09.656420387Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:11.704479989Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:13.752274594Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:15.800857823Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:15.981912620Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle InitialUEMessage
+2026-11-27T16:23:15.981996785Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:3,AU:3(3GPP)][ran_addr:10.100.200.15:40536] [0mNew RanUe [RanUeNgapID:3][AmfUeNgapID:3]
+2026-11-27T16:23:15.982004132Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mNew RanUe [RanUeNgapID: 3]
+2026-11-27T16:23:15.982035641Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0m5GSMobileIdentity ["SUCI":"suci-0-208-93-0000-0-0-0000000001", err: <nil>]
+2026-11-27T16:23:15.982046274Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSUCI suci-0-208-93-0000-0-0-0000000001
+2026-11-27T16:23:15.982058762Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:3,AU:3(3GPP)][ran_addr:10.100.200.15:40536] [0mfind AmfUe ["SUCI":"suci-0-208-93-0000-0-0-0000000001"]
+2026-11-27T16:23:15.982066138Z[37m [DEBU][AMF][Ngap][amf_ue_ngap_id:RU:3,AU:3(3GPP)][ran_addr:10.100.200.15:40536] [0mAmfUe Attach RanUe [RanUeNgapID: 3]
+2026-11-27T16:23:15.982087335Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mTrigger initial Context Setup procedure
+2026-11-27T16:23:15.982157128Z[36m [INFO][AMF][Gmm] [0mHandle event[Gmm Message], transition from [Registered] to [Registered]
+2026-11-27T16:23:15.982165727Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mGmmMessageEvent at GMM State[Registered]
+2026-11-27T16:23:15.982170447Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mHandle Registration Request
+2026-11-27T16:23:15.982181281Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mOnGoing[Nothing]->[Registration] PPI[0]->[0]
+2026-11-27T16:23:15.982186112Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mRegistrationType: Initial Registration
+2026-11-27T16:23:15.982192857Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mMobileIdentity5GS: SUCI[suci-0-208-93-0000-0-0-0000000001]
+2026-11-27T16:23:15.982206457Z[36m [INFO][AMF][Gmm] [0mHandle event[Start Authentication], transition from [Registered] to [Authentication]
+2026-11-27T16:23:15.982218393Z[37m [DEBU][AMF][Gmm] [0mStart Authentication
+2026-11-27T16:23:15.982224757Z[37m [DEBU][AMF][Gmm] [0mExit event
+2026-11-27T16:23:15.982229728Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mEntryEvent at GMM State[Authentication]
+2026-11-27T16:23:15.982241554Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mAuthRestartEvent at GMM State[Authentication]
+2026-11-27T16:23:15.982248239Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mAuthentication procedure
+2026-11-27T16:23:15.982252237Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mUE has SUCI / SUPI
+2026-11-27T16:23:16.025268152Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mSend Authentication Request
+2026-11-27T16:23:16.025369204Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:3,AU:3(3GPP)][ran_addr:10.100.200.15:40536] [0mSend Downlink Nas Transport
+2026-11-27T16:23:16.025452527Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSend NGAP message To Ran
+2026-11-27T16:23:16.025575357Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mWrite 66 bytes
+2026-11-27T16:23:16.025586211Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mStart T3560 timer
+2026-11-27T16:23:16.026772000Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport
+2026-11-27T16:23:16.026800282Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:3,AU:3(3GPP)][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport (RAN UE NGAP ID: 3)
+2026-11-27T16:23:16.026870406Z[36m [INFO][AMF][Gmm] [0mHandle event[Gmm Message], transition from [Authentication] to [Authentication]
+2026-11-27T16:23:16.026889108Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mGmmMessageEvent at GMM State[Authentication]
+2026-11-27T16:23:16.026894830Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mHandle Authentication Response
+2026-11-27T16:23:16.026901294Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mStop T3560 timer
+2026-11-27T16:23:16.058176168Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mue.DerivateKamf() 27e30f8e9653560e768625a2868c3ced93026ef33d433637621e30eef84724dc
+2026-11-27T16:23:16.058246844Z[36m [INFO][AMF][Gmm] [0mHandle event[Authentication Success], transition from [Authentication] to [SecurityMode]
+2026-11-27T16:23:16.058258860Z[37m [DEBU][AMF][Gmm] [0mAuthentication Success
+2026-11-27T16:23:16.058264473Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mExit event
+2026-11-27T16:23:16.058285439Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mEntryEvent at GMM State[SecurityMode]
+2026-11-27T16:23:16.058309642Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mSend Security Mode Command
+2026-11-27T16:23:16.058318502Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mSecurity header type: Integrity Protected With New 5G Security Context
+2026-11-27T16:23:16.058335028Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mCalculate NAS MAC (algorithm: 2, DLCount: 0x0)
+2026-11-27T16:23:16.058360394Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:3,AU:3(3GPP)][ran_addr:10.100.200.15:40536] [0mSend Downlink Nas Transport
+2026-11-27T16:23:16.058442865Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSend NGAP message To Ran
+2026-11-27T16:23:16.058573693Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mWrite 45 bytes
+2026-11-27T16:23:16.058584507Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mStart T3560 timer
+2026-11-27T16:23:16.059583374Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport
+2026-11-27T16:23:16.059605463Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:3,AU:3(3GPP)][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport (RAN UE NGAP ID: 3)
+2026-11-27T16:23:16.059649139Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mSecurity header type: Integrity Protected And Ciphered With New 5G Security Context
+2026-11-27T16:23:16.059658590Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mCalculate NAS MAC (algorithm: 2, ULCount: 0x0)
+2026-11-27T16:23:16.059673863Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mDecrypt NAS message (algorithm: 0, ULCount: 0x0)
+2026-11-27T16:23:16.059718121Z[36m [INFO][AMF][Gmm] [0mHandle event[Gmm Message], transition from [SecurityMode] to [SecurityMode]
+2026-11-27T16:23:16.059723863Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mGmmMessageEvent to GMM State[SecurityMode]
+2026-11-27T16:23:16.059729456Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mHandle Security Mode Complete
+2026-11-27T16:23:16.059734667Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mStop T3560 timer
+2026-11-27T16:23:16.059764763Z[36m [INFO][AMF][Gmm] [0mHandle event[SecurityMode Success], transition from [SecurityMode] to [ContextSetup]
+2026-11-27T16:23:16.059769023Z[37m [DEBU][AMF][Gmm] [0mSecurityMode Success
+2026-11-27T16:23:16.059773382Z[37m [DEBU][AMF][Gmm] [0mExit event
+2026-11-27T16:23:16.059778594Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mEntryEvent at GMM State[ContextSetup]
+2026-11-27T16:23:16.059783485Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mHandle InitialRegistration
+2026-11-27T16:23:16.059797746Z[36m [INFO][AMF][Gmm] [0mRequestedNssai: &{Iei:47 Len:5 Buffer:[4 1 1 2 3]}
+2026-11-27T16:23:16.059807758Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mRequestedNssai - ServingSnssai: &{Sst:1 Sd:010203}, HomeSnssai: <nil>
+2026-11-27T16:23:16.084006805Z[37m [DEBU][AMF][Consumer] [0mlocation header: http://pcf.free5gc.org:8000/npcf-am-policy-control/v1/policies/imsi-208930000000001-3
+2026-11-27T16:23:16.084117429Z[37m [DEBU][AMF][Consumer] [0mUE AM Policy Association ID: imsi-208930000000001-3
+2026-11-27T16:23:16.084160183Z[37m [DEBU][AMF][Consumer] [0mAmPolicyAssociation: &{Request:0xc00084d200 Triggers:[] ServAreaRes:<nil> WlServAreaRes:<nil> Rfsp:0 TargetRfsp:0 SmfSelInfo:<nil> UeAmbr:<nil> UeSliceMbrs:[] Pras:map[] SuppFeat: PcfUeInfo:<nil> MatchPdus:[] AsTimeDisParam:<nil>}
+2026-11-27T16:23:16.084193396Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mUse original GUTI[20893cafe0000000002]
+2026-11-27T16:23:16.084213901Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mSend Registration Accept
+2026-11-27T16:23:16.084311796Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mSecurity header type: Integrity Protected And Ciphered
+2026-11-27T16:23:16.084388796Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mEncrypt NAS message (algorithm: 0, DLCount: 0x1)
+2026-11-27T16:23:16.084407306Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mCalculate NAS MAC (algorithm: 2, DLCount: 0x1)
+2026-11-27T16:23:16.084439487Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:3,AU:3(3GPP)][ran_addr:10.100.200.15:40536] [0mSend Initial Context Setup Request
+2026-11-27T16:23:16.084674554Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSend NGAP message To Ran
+2026-11-27T16:23:16.084824655Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mWrite 165 bytes
+2026-11-27T16:23:16.084835569Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mStart T3550 timer
+2026-11-27T16:23:16.085396773Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle InitialContextSetupResponse
+2026-11-27T16:23:16.085416807Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:3,AU:3(3GPP)][ran_addr:10.100.200.15:40536] [0mHandle InitialContextSetupResponse (RAN UE NGAP ID: 3)
+2026-11-27T16:23:16.288357112Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport
+2026-11-27T16:23:16.288419780Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:3,AU:3(3GPP)][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport (RAN UE NGAP ID: 3)
+2026-11-27T16:23:16.288474330Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mSecurity header type: Integrity Protected And Ciphered
+2026-11-27T16:23:16.288486426Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mCalculate NAS MAC (algorithm: 2, ULCount: 0x1)
+2026-11-27T16:23:16.288506881Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mDecrypt NAS message (algorithm: 0, ULCount: 0x1)
+2026-11-27T16:23:16.288544885Z[36m [INFO][AMF][Gmm] [0mHandle event[Gmm Message], transition from [ContextSetup] to [ContextSetup]
+2026-11-27T16:23:16.288556019Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mGmmMessageEvent at GMM State[ContextSetup]
+2026-11-27T16:23:16.288564949Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mHandle Registration Complete
+2026-11-27T16:23:16.288572636Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mStop T3550 timer
+2026-11-27T16:23:16.352279550Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mSecurity header type: Integrity Protected And Ciphered
+2026-11-27T16:23:16.352350085Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mEncrypt NAS message (algorithm: 0, DLCount: 0x2)
+2026-11-27T16:23:16.352358323Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mCalculate NAS MAC (algorithm: 2, DLCount: 0x2)
+2026-11-27T16:23:16.352372284Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mSend Configuration Update Command
+2026-11-27T16:23:16.352385914Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:3,AU:3(3GPP)][ran_addr:10.100.200.15:40536] [0mSend Downlink Nas Transport
+2026-11-27T16:23:16.352489762Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSend NGAP message To Ran
+2026-11-27T16:23:16.352781554Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mWrite 68 bytes
+2026-11-27T16:23:16.352811410Z[36m [INFO][AMF][Gmm] [0mHandle event[ContextSetup Success], transition from [ContextSetup] to [Registered]
+2026-11-27T16:23:16.352819036Z[37m [DEBU][AMF][Gmm] [0mContextSetup Success
+2026-11-27T16:23:16.352822554Z[37m [DEBU][AMF][Gmm] [0mExit event
+2026-11-27T16:23:16.352828417Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mEntryEvent at GMM State[Registered]
+2026-11-27T16:23:16.352937788Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport
+2026-11-27T16:23:16.352953663Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:3,AU:3(3GPP)][ran_addr:10.100.200.15:40536] [0mHandle UplinkNASTransport (RAN UE NGAP ID: 3)
+2026-11-27T16:23:16.352993911Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mSecurity header type: Integrity Protected And Ciphered
+2026-11-27T16:23:16.353001879Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mCalculate NAS MAC (algorithm: 2, ULCount: 0x2)
+2026-11-27T16:23:16.353014887Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mDecrypt NAS message (algorithm: 0, ULCount: 0x2)
+2026-11-27T16:23:16.353042568Z[36m [INFO][AMF][Gmm] [0mHandle event[Gmm Message], transition from [Registered] to [Registered]
+2026-11-27T16:23:16.353049353Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mGmmMessageEvent at GMM State[Registered]
+2026-11-27T16:23:16.353054074Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mHandle UL NAS Transport
+2026-11-27T16:23:16.353065659Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mTransport 5GSM Message to SMF
+2026-11-27T16:23:16.353081744Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mSelect SMF [snssai: {Sst:1 Sd:010203}, dnn: internet]
+2026-11-27T16:23:16.364036074Z[33m [WARN][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mnsiInformation is still nil, use default NRF[http://nrf.free5gc.org:8000]
+2026-11-27T16:23:16.364073897Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mSearch SMF from NRF[http://nrf.free5gc.org:8000]
+2026-11-27T16:23:16.520322711Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mcreate smContext[pduSessionID: 1] Success
+2026-11-27T16:23:16.523113581Z[37m [DEBU][AMF][Util] [0mAMFContext::AuthorizationCheck: token[Bearer eyJhbGciOiJSUzUxMiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiIiLCJzdWIiOiJmOGRmYjg1NS01YjM0LTRkNTItYmZlMS1jNGEyMzQ5ZmFlMjQiLCJhdWQiOiIiLCJzY29wZSI6Im5hbWYtY29tbSIsImV4cCI6MTc5NTc5NzU5NiwiaWF0IjoxNzk1Nzk2NTk2fQ.bD-P-e8R3aLGToGRQQiiblcebGhlWOyEalFW0t51HIEl_yirFOZxCnHwbaPKghlHhKnnncmbyINQ4l-DyX87Oln0TbEO2wWNTVb7xvnA1UJB_o6S_2Y3U0q7Ey4eT6YFkuYDjVtkMU0OUuhXUc5vv1GyJpy9sxz6jdDl6E0OSL7OnfkDCZyG-OsXvLL_ebE56Lymgm9VNDFYnt_izbfPhl7BWu_eNrX0HOhCc-W4k_yiwmcF0znQduscnixGG13xqkgrW3yFzj1WpweOzK3ivbt4ZUspnxAtiLEWRLrTGoSRnR2w5r1OKrkhYGqPLVmvOfRgIDBXhuSDOymDZ-_rhw] serviceName[namf-comm]
+2026-11-27T16:23:16.523501204Z[37m [DEBU][AMF][Util] [0mRouterAuthorizationCheck: Check Authorized
+2026-11-27T16:23:16.523665084Z[36m [INFO][AMF][Producer] [0mHandle N1N2 Message Transfer Request
+2026-11-27T16:23:16.523676790Z[37m [DEBU][AMF][Producer][supi:SUPI:imsi-208930000000001] [0mReceive N1 SM Message (PDU Session ID: 1)
+2026-11-27T16:23:16.523712619Z[37m [DEBU][AMF][Producer][supi:SUPI:imsi-208930000000001] [0mReceive N2 SM Message (PDU Session ID: 1)
+2026-11-27T16:23:16.523726419Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mSecurity header type: Integrity Protected And Ciphered
+2026-11-27T16:23:16.523747075Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mEncrypt NAS message (algorithm: 0, DLCount: 0x3)
+2026-11-27T16:23:16.523755794Z[37m [DEBU][AMF][Gmm][amf_ue_ngap_id:RU:3,AU:3(3GPP)][supi:SUPI:imsi-208930000000001] [0mCalculate NAS MAC (algorithm: 2, DLCount: 0x3)
+2026-11-27T16:23:16.523777632Z[37m [DEBU][AMF][Producer][supi:SUPI:imsi-208930000000001] [0mAMF Transfer NGAP PDU Session Resource Setup Request from SMF
+2026-11-27T16:23:16.523786912Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:3,AU:3(3GPP)][ran_addr:10.100.200.15:40536] [0mSend PDU Session Resource Setup Request
+2026-11-27T16:23:16.523866928Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mSend NGAP message To Ran
+2026-11-27T16:23:16.523976189Z[37m [DEBU][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mWrite 221 bytes
+2026-11-27T16:23:16.524021548Z[36m [INFO][AMF][GIN] [0m| 200 |   10.100.200.11 | POST    | /namf-comm/v1/ue-contexts/imsi-208930000000001/n1-n2-messages |  |
+2026-11-27T16:23:16.525979536Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mHandle PDUSessionResourceSetupResponse
+2026-11-27T16:23:16.526023382Z[36m [INFO][AMF][Ngap][ran_addr:10.100.200.15:40536] [0mNot comprehended IE ID 0x0079 (criticality: ignore)
+2026-11-27T16:23:16.526035068Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:3,AU:3(3GPP)][ran_addr:10.100.200.15:40536] [0mHandle PDUSessionResourceSetupResponse (RAN UE NGAP ID: 3)
+2026-11-27T16:23:18.551946991Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:20.600416590Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:22.648385931Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:24.696198836Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:26.744182708Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:28.792009283Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:30.841232812Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:32.888114910Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:34.935827864Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:36.984836681Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:39.031836728Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:41.079915196Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:43.128083235Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:45.175877178Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:47.224994924Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:49.275223123Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:51.319853697Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:53.368364404Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:55.445348537Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:57.464875164Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:23:59.511916793Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:01.559953592Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:03.612765831Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:05.656018017Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:07.707425610Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:09.751878845Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:11.805565542Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:13.854934290Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:15.904014513Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:17.944342801Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:19.993923737Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:22.039846284Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:24.088057385Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:26.139179351Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:28.183923084Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:30.232208428Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:32.279933460Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:34.328036815Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:36.393242805Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:38.423823802Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:40.474725854Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:42.519860309Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:44.573537847Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:46.615832882Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:48.670932519Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:50.712837420Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:52.760089638Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:54.814393180Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:56.855896729Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:24:58.907795100Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:00.954496131Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:03.000099574Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:05.048831909Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:07.096451973Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:09.143820548Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:11.191902748Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:13.239806754Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:15.288055868Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:17.336776543Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:19.384349687Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:21.432127669Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:23.479870411Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:25.528182161Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:27.576365112Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:29.623878234Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:31.701821790Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:33.719852029Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:35.770057821Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:37.819584858Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:39.863891405Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:41.911841219Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:43.960933768Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:46.007844535Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:48.055910316Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:50.104663948Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:52.152582850Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:54.199874455Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:56.247820723Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:25:58.295851976Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:26:00.349080900Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:26:02.392019841Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:26:04.440483810Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:26:06.506431530Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout
+2026-11-27T16:26:08.536887386Z[37m [DEBU][AMF][Ngap] [0mSCTP read timeout

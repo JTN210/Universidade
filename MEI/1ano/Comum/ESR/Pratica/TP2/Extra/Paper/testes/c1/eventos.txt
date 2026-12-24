@@ -1,0 +1,13 @@
+17:38:20.147 === c1
+17:38:20.263 start n1 --bootstrap --stream f1
+17:38:24.287 start n3 
+17:38:28.306 start n17 --quero 10.0.0.20/f1
+17:39:38.343 TX n1 eth0 1 cliente: 795 kbit/s em 50 s
+17:39:38.352 start n11 --quero 10.0.0.20/f1
+17:40:48.384 TX n1 eth0 2 clientes: 793 kbit/s em 50 s
+17:40:48.390 caminhos: 10.0.0.20>10.0.0.1>10.0.12.20 | 10.0.0.20>10.0.0.1>10.0.10.20
+17:40:48.394 n17 10.0.0.20/f1: frame #1358, perdidos 0 | n11 10.0.0.20/f1: frame #1358, perdidos 0
+17:40:48.549 screenshots antes
+17:40:48.563 stop n17
+17:41:00.569 n3: 17:40:56.348 [rota] 10.0.0.20/f1: destino 10.0.12.20 saiu
+17:41:01.598 fim

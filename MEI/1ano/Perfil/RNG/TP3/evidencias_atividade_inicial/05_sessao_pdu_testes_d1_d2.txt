@@ -1,0 +1,47 @@
+=== ESTADO DA gNB E DO UE NOS LOGS DO UERANSIM ===
+[2026-11-27 15:34:12.015] [ngap] [debug] Sending NG Setup Request
+[2026-11-27 15:34:12.016] [ngap] [debug] NG Setup Response received
+[2026-11-27 15:34:12.016] [ngap] [info] NG Setup procedure is successful
+[2026-11-27 16:20:22.368] [ngap] [debug] Sending NG Setup Request
+[2026-11-27 16:20:22.402] [ngap] [debug] NG Setup Response received
+[2026-11-27 16:20:22.402] [ngap] [info] NG Setup procedure is successful
+[2026-11-27 16:21:00.179] [ngap] [debug] Sending NG Setup Request
+[2026-11-27 16:21:00.185] [ngap] [debug] NG Setup Response received
+[2026-11-27 16:21:00.186] [ngap] [info] NG Setup procedure is successful
+[2026-11-27 16:21:09.658] [rrc] [info] RRC Setup for UE[1]
+[2026-11-27 16:22:42.719] [rrc] [info] RRC Setup for UE[2]
+[2026-11-27 16:23:15.980] [rrc] [info] RRC Setup for UE[3]
+
+=== INTERFACE DE TUNEL DO UE (uesimtun0) ===
+5: uesimtun0: <POINTOPOINT,PROMISC,NOTRAILERS,UP,LOWER_UP> mtu 1400 qdisc fq_codel state UNKNOWN group default qlen 500
+    link/none 
+    inet 10.60.0.3/16 scope global uesimtun0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::aa35:cc50:c122:c440/64 scope link stable-privacy proto kernel_ll 
+       valid_lft forever preferred_lft forever
+
+=== TABELA DE ROTAS DO UE ===
+default via 10.100.200.1 dev eth0 
+10.60.0.0/16 dev uesimtun0 proto kernel scope link src 10.60.0.3 
+10.100.200.0/24 dev eth0 proto kernel scope link src 10.100.200.15 
+
+=== TESTE D1 (PERCURSO PREDEFINIDO VIA PSA-UPF: 8.8.8.8) ===
+PING 8.8.8.8 (8.8.8.8) from 10.60.0.3 uesimtun0: 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=60 time=84.8 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=60 time=97.9 ms
+64 bytes from 8.8.8.8: icmp_seq=3 ttl=60 time=219 ms
+
+--- 8.8.8.8 ping statistics ---
+4 packets transmitted, 3 received, 25% packet loss, time 3045ms
+rtt min/avg/max/mdev = 84.796/133.901/218.968/60.389 ms
+
+=== TESTE D2 (PERCURSO ESPECIFICO ULCL VIA I-UPF: 1.0.0.1) ===
+PING 1.0.0.1 (1.0.0.1) from 10.60.0.3 uesimtun0: 56(84) bytes of data.
+64 bytes from 1.0.0.1: icmp_seq=1 ttl=60 time=856 ms
+64 bytes from 1.0.0.1: icmp_seq=2 ttl=60 time=156 ms
+64 bytes from 1.0.0.1: icmp_seq=3 ttl=60 time=36.2 ms
+64 bytes from 1.0.0.1: icmp_seq=4 ttl=60 time=120 ms
+
+--- 1.0.0.1 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3001ms
+rtt min/avg/max/mdev = 36.204/292.181/856.385/328.634 ms

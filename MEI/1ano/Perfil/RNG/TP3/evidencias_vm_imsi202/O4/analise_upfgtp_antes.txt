@@ -1,0 +1,9 @@
+# O4_antes_i-upf_upfgtp.pcap: 11 pacotes
+              ->            icmp type : 1
+      1.0.0.1 -> 10.60.0.1  icmp type 0: 5
+    10.60.0.1 -> 1.0.0.1    icmp type 8: 5
+# O4_antes_psa-upf_upfgtp.pcap: 18 pacotes
+    10.60.0.1 -> 8.8.4.4    icmp type 8: 4
+    10.60.0.1 -> 8.8.8.8    icmp type 8: 5
+      8.8.4.4 -> 10.60.0.1  icmp type 0: 4
+      8.8.8.8 -> 10.60.0.1  icmp type 0: 5

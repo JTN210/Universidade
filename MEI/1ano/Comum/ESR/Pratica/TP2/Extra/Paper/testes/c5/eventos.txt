@@ -1,0 +1,43 @@
+17:51:14.380 === c5
+17:51:14.496 start n1 --bootstrap --stream f1
+17:51:19.516 start n3 
+17:51:20.533 start n4 
+17:51:21.553 start n5 
+17:51:22.577 start n6 
+17:51:23.597 start n7 
+17:51:24.617 start n8 
+17:51:25.637 start n10 
+17:51:26.651 start n24 
+17:51:27.675 start n25 
+17:51:28.683 start n22 
+17:51:29.703 start n23 
+17:51:30.715 start n20 
+17:51:31.735 start n21 
+17:51:32.748 start n18 
+17:51:33.768 start n19 
+17:51:34.779 start n9 
+17:51:35.800 start n12 --stream f3
+17:51:41.820 start n17 --quero 10.0.0.20/f1 --quero 10.0.11.20/f3
+17:52:06.835 n17 f1: 10.0.0.20/f1: frame #160, perdidos 0 | f3: 10.0.11.20/f3: frame #139, perdidos 0
+17:52:06.856 stop n12
+  17:52:11.890 [rota] expirou 10.0.11.20/f3
+  17:52:12.566 [rota] expirou 10.0.11.20/f3
+  17:52:12.606 [rota] expirou 10.0.11.20/f3
+  17:52:12.643 [rota] expirou 10.0.11.20/f3
+  17:52:12.671 [rota] expirou 10.0.11.20/f3
+  17:52:12.735 [rota] expirou 10.0.11.20/f3
+  17:52:12.741 [rota] expirou 10.0.11.20/f3
+  17:52:12.763 [rota] expirou 10.0.11.20/f3
+  17:52:12.795 [rota] expirou 10.0.11.20/f3
+  17:52:12.832 [rota] expirou 10.0.11.20/f3
+  17:52:13.573 [rota] expirou 10.0.11.20/f3
+  17:52:13.610 [rota] expirou 10.0.11.20/f3
+  17:52:13.655 [rota] expirou 10.0.11.20/f3
+  17:52:13.703 [rota] expirou 10.0.11.20/f3
+  17:52:13.727 [rota] expirou 10.0.11.20/f3
+  17:52:13.762 [rota] expirou 10.0.11.20/f3
+  17:52:13.787 [rota] expirou 10.0.11.20/f3
+  17:52:13.825 [rota] expirou 10.0.11.20/f3
+17:52:21.869 n17 f1 continua: 10.0.0.20/f1: frame #360, perdidos 0
+17:52:22.053 screenshots saida
+17:52:23.068 fim

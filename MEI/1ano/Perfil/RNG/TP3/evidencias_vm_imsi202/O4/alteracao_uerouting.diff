@@ -1,0 +1,13 @@
+diff --git a/config/ULCL/uerouting.yaml b/config/ULCL/uerouting.yaml
+index 56ea83f..e53b15e 100644
+--- a/config/ULCL/uerouting.yaml
++++ b/config/ULCL/uerouting.yaml
+@@ -14,7 +14,7 @@ ueRoutingInfo: # the list of UE routing information
+       - A: I-UPF
+         B: PSA-UPF
+     specificPath:
+-      - dest: 1.0.0.1/32
++      - dest: 8.8.4.4/32
+         path: [I-UPF]
+ 
+ pfdDataForApp: # PFDs for an Application

@@ -1,0 +1,477 @@
+\documentclass[journal,onecolumn]{IEEEtran}
+
+% *** PACOTES ***
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,backgrounds,fit}
+\usepackage[nolist,printonlyused]{acronym}
+\usepackage{float}
+\usepackage{placeins}
+
+% Nomes automáticos em português
+\renewcommand{\abstractname}{Resumo}
+\renewcommand{\IEEEkeywordsname}{Palavras-chave}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\figurename}{Fig.}
+\renewcommand{\refname}{Referências}
+
+\hyphenation{op-tical net-works semi-conduc-tor}
+
+% Macro auxiliar para identificar campos a preencher
+\newcommand{\todo}[1]{\textcolor{blue}{\textbf{[A preencher: #1]}}}
+% Caminho de um ficheiro de evidência (relativo a evidencias_vm_imsi202/ no repositório do grupo)
+\DeclareRobustCommand{\ev}[1]{\path{#1}}
+\sloppy
+
+% Estilo para excertos de logs / configuracoes / comandos
+\renewcommand{\lstlistingname}{Listagem}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!8},
+  captionpos=b
+}
+
+\begin{document}
+
+\title{Relatório do Trabalho Prático 3: Rede Móvel 5G SA com free5GC, UERANSIM e Encaminhamento ULCL}
+
+\author{
+  José Novais (PG63992),
+  João Neiva (PG63978),
+  Afonso Quartas (PG63917)%
+  \thanks{Unidade Curricular: Redes Fixas e Móveis (RFM) --- Mestrado em Engenharia Informática (MEI), Universidade do Minho, ano letivo 2026/2027.}%
+  \thanks{Repositório de referência: \texttt{free5gc-compose} na versão \texttt{v4.1.0}.}
+}
+
+\markboth{Redes Fixas e Móveis (MEI 2026/2027) --- Trabalho Prático 3}%
+{Novais, Neiva e Quartas: 5G SA com free5GC, UERANSIM e ULCL}
+
+\maketitle
+
+\begin{abstract}
+Este relatório descreve a montagem e a análise de uma rede 5G SA com o free5GC e o UERANSIM, numa única VM (Ubuntu 24.04, kernel 6.8.0-151, gtp5g 0.9.16). Usámos o cenário ULCL do \texttt{free5gc-compose} v4.1.0, com dois UPFs: um I-UPF, que classifica o tráfego, e um PSA-UPF, que é a âncora da sessão. O UE usa um SUPI próprio do grupo (\texttt{imsi-208930000000202}). Registámos o mesmo UE duas vezes seguidas (tentativas A e B): as mensagens NAS/NGAP são as mesmas, e as diferenças estão no contexto que o AMF guarda e na sessão PDU. Correlacionando logs com capturas PFCP e GTP-U, mostramos que o tráfego para D1 (8.8.8.8) segue N3$\to$N9$\to$N6 pelo PSA-UPF e que o tráfego para D2 (1.0.0.1), abrangido pela regra \texttt{specificPath}, sai por N6 no próprio I-UPF sem passar por N9. Por fim, mudámos o prefixo da regra para 8.8.4.4/32 e reiniciámos o SMF e a sessão. O novo PDR aparece na sinalização PFCP e os percursos de 1.0.0.1 e 8.8.4.4 trocam entre si, o que confirma que a classificação é feita no I-UPF.
+\end{abstract}
+
+\begin{IEEEkeywords}
+5G Standalone, free5GC, UERANSIM, ULCL, I-UPF, PSA-UPF, PFCP, GTP-U, NAS, NGAP.
+\end{IEEEkeywords}
+
+\IEEEpeerreviewmaketitle
+
+% Se tiver um ficheiro acronym.tex no projeto Overleaf, mantenha a linha abaixo;
+% caso contrário, comente ou defina os acronimos diretamente.
+%\input{acronym}
+
+\noindent\textit{Convenções.} As evidências citadas estão na pasta \texttt{evidencias\_vm\_imsi202/} do repositório do grupo. Os instantes estão em UTC e \texttt{\#n} é o número do frame na captura indicada. As referências técnicas são \cite{free5gc,free5gccompose,ueransim,ts23501,ts24501,ts38413,ts29244}.
+
+
+\section{Preparação do Ambiente e Cenário ULCL}
+
+
+\subsection{Pré-requisitos, Versões e Configuração Base}
+\begin{itemize}
+  \item \textbf{Sistema Operativo e Kernel Linux:} Ubuntu 24.04.5 LTS (ARM64, VM VirtualBox com 4 vCPU e 8 GB); \texttt{uname -r} = \texttt{6.8.0-151-generic}.
+  \item \textbf{Docker e Docker Compose:} Docker 29.10.1 (build \texttt{c48360f}); Docker Compose v5.8.1.
+  \item \textbf{Módulo \texttt{gtp5g}:} compilado e carregado: \texttt{lsmod | grep gtp5g} mostra \texttt{gtp5g} (dependência \texttt{udp\_tunnel}), e \texttt{modinfo} indica a versão 0.9.16 com \texttt{vermagic 6.8.0-151-generic} (\ev{ambiente.txt}).
+  \item \textbf{Repositório \texttt{free5gc-compose}:} tag \texttt{v4.1.0} (\texttt{git checkout v4.1.0}) = commit \texttt{af9bb2f9cf757d0b33e5d616c08a470d172a42d1}. O commit local do grupo é \texttt{0efc8d5} (\texttt{v4.1.0-2-g0efc8d5}) e contém só as alterações descritas na Secção~\ref{sec:ue} (\ev{diff_config_vs_v4.1.0.txt}).
+  \item \textbf{Imagens Docker utilizadas:} \texttt{free5gc/\{amf, ausf, chf, nef, nrf, nssf, pcf, smf, udm, udr, upf, webui\}:v4.1.0}, \texttt{free5gc/ueransim:latest} (UERANSIM v3.3.0, ID \texttt{b2515677513a}) e \texttt{mongo:4.4}. Os IDs de todas as imagens estão em \ev{imagens_docker.txt} (por exemplo \texttt{upf:v4.1.0} = \texttt{2ea1d80253b5}, \texttt{smf:v4.1.0} = \texttt{d051ef19ea11}).
+  \item \textbf{Arquitetura de execução:} tudo numa única VM, com todas as NFs, os dois UPFs e o UERANSIM na rede Docker \texttt{br-free5gc} (10.100.200.0/24). O contentor \texttt{ueransim} do compose arranca o \texttt{nr-gnb}. O \texttt{nr-ue} é lançado à parte no mesmo contentor (\texttt{docker exec -d ueransim ./nr-ue -c config/uecfg.yaml}), porque o serviço \texttt{ue} está comentado no compose. Assim é possível terminar e relançar só o UE.
+\end{itemize}
+
+\subsection{Serviços, Verificação das NFs, Associação PFCP e Logs}
+\begin{itemize}
+  \item \textbf{Serviços principais (\texttt{docker-compose-ulcl.yaml}):} \texttt{free5gc-i-upf} (contentor \texttt{i-upf}, \texttt{config/ULCL/upfcfg-i-upf.yaml}), \texttt{free5gc-psa-upf} (\texttt{psa-upf}, \texttt{upfcfg-psa-upf.yaml}), \texttt{free5gc-smf} (\texttt{smf}, arrancado com \texttt{./smf -c smfcfg.yaml -u uerouting.yaml}), \texttt{free5gc-amf} (\texttt{amf}) e \texttt{ueransim} (gNB, alias \texttt{gnb.free5gc.org}). As restantes NFs ativas são \texttt{nrf}, \texttt{ausf}, \texttt{udm}, \texttt{udr}, \texttt{pcf}, \texttt{nssf}, \texttt{nef}, \texttt{chf}, \texttt{webui} e \texttt{mongodb}, num total de 15 contentores.
+  \item \textbf{Disponibilidade das NFs e associação PFCP:} depois de \texttt{docker compose -f docker-compose-ulcl.yaml up -d} (19:53:15.003), todos os contentores ficam \emph{running}. A captura \ev{capturas/execucao1_br-free5gc.pcap} mostra a gNB a fazer NG Setup com o AMF (\#234/\#236, 19:53:15.986) e o SMF (10.100.200.14) a associar-se por PFCP ao I-UPF (10.100.200.4) e ao PSA-UPF (10.100.200.5): \emph{PFCP Association Setup Request/Response} em \#359--364 (19:53:16.94, \ev{capturas/execucao1_pfcp.txt}). No log do SMF aparece \texttt{UPF(...) setup association} para os dois UPFs.
+  \item \textbf{Recolha de logs:} \texttt{logger.level: debug} em \texttt{config/amfcfg.yaml}, \texttt{config/ULCL/smfcfg.yaml}, \texttt{upfcfg-i-upf.yaml} e \texttt{upfcfg-psa-upf.yaml} (o v4.1.0 vem com \texttt{info}). Os logs foram recolhidos com \texttt{docker logs -t <contentor>}; os do UE ficam em \texttt{/tmp/ue*.log}, dentro do contentor \texttt{ueransim}.
+\end{itemize}
+
+\subsection{Integração UE/gNB, SUPI/IMSI e Sessão PDU}\label{sec:ue}
+\begin{itemize}
+  \item \textbf{Verificação do UERANSIM:} o contentor \texttt{ueransim} tem \texttt{nr-gnb}, \texttt{nr-ue}, \texttt{nr-cli} e \texttt{binder/nr-binder} (com \texttt{binder/libdevbnd.so}). Nos testes usou-se \texttt{ping -I uesimtun0}, que liga o tráfego ao túnel do UE e dispensa o \texttt{nr-binder}. O \texttt{nr-cli} foi usado em O4 para fazer o \emph{deregister}.
+  \item \textbf{Parâmetros não secretos do assinante e encaminhamento:}
+    \begin{itemize}
+      \item \textbf{SUPI / IMSI do grupo:} \texttt{imsi-208930000000202}, diferente do exemplo de referência (\texttt{imsi-208930000000001}). Foi configurado em \texttt{config/uecfg-ulcl.yaml} e criado na WebUI (\ev{subscriber-imsi-208930000000202.json}, com K e OPc omitidos). O SUCI observado é \texttt{suci-0-208-93-0000-0-0-0000000202} (esquema de proteção nulo).
+      \item \textbf{DNN / S-NSSAI / parâmetros não secretos:} PLMN 208/93; DNN \texttt{internet}; sessão IPv4 no S-NSSAI \{SST 1, SD 010203\}, com \{1, 112233\} também subscrito; autenticação 5G-AKA, AMF field \texttt{8000}; \texttt{gnbSearchList: gnb.free5gc.org}; pool de IPs do UE 10.60.0.0/16; Session-AMBR 1000/1000 Mbps; 5QI 9.
+      \item \textbf{Associação em \texttt{config/ULCL/uerouting.yaml}:} o grupo \texttt{UE1} passou a ter \texttt{members: [imsi-208930000000202]}. O SMF confirma que leu o grupo no arranque (\texttt{Set context for ULCL group: UE1}).
+    \end{itemize}
+  \item \textbf{Registo, sessão PDU e IP do UE:} com o \texttt{nr-gnb} ativo, o \texttt{nr-ue} faz \emph{Initial Registration} e estabelece a sessão PDU (PSI 1) (\ev{execucao1/ue-A.log}): \texttt{Connection setup for PDU session[1] is successful, TUN interface[uesimtun0, 10.60.0.1] is up}. O IP atribuído ao UE é \textbf{10.60.0.1/16} (10.60.0.2 na Tentativa B).
+\end{itemize}
+
+\begin{lstlisting}[caption={config/ULCL/uerouting.yaml do grupo (referencia, antes de O4).},label={lst:uerouting}]
+ueRoutingInfo:
+  UE1:
+    members:
+      - imsi-208930000000202
+    topology:            # percurso predefinido (uplink A->B)
+      - A: gNB1
+        B: I-UPF
+      - A: I-UPF
+        B: PSA-UPF
+    specificPath:
+      - dest: 1.0.0.1/32
+        path: [I-UPF]    # saida N6 no proprio I-UPF
+\end{lstlisting}
+
+\noindent No \texttt{smfcfg.yaml} estão \texttt{ulcl: true}, os nós \texttt{gNB1} (AN), \texttt{I-UPF} (\texttt{i-upf.free5gc.org}) e \texttt{PSA-UPF} (\texttt{psa-upf.free5gc.org}), as ligações \texttt{gNB1--I-UPF} e \texttt{I-UPF--PSA-UPF}, e o pool 10.60.0.0/16 para o DNN \texttt{internet}.
+
+Para resumir a arquitetura usada, a Figura~\ref{fig:arquitetura_5g} separa o plano de controlo, o plano de dados e a rede externa. O esquema é uma adaptação do diagrama do enunciado aos componentes efetivamente usados neste trabalho: free5GC, UERANSIM, dois UPFs e acesso à Internet.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  box/.style={draw, rectangle, minimum width=1.35cm, minimum height=0.55cm, fill=white, font=\scriptsize},
+  link/.style={thick},
+  label/.style={font=\scriptsize, fill=white, inner sep=1pt}
+]
+  % Áreas principais, alinhadas como no esquema de referência
+  \filldraw[fill=green!12, draw=green!45!black, rounded corners]
+    (-5.35,0.65) rectangle (5.35,4.15);
+  \filldraw[fill=blue!8, draw=blue!35!black]
+    (-5.35,-2.05) rectangle (2.85,0.55);
+  \filldraw[fill=blue!12, draw=gray!55!black]
+    (2.85,-2.05) rectangle (5.35,0.55);
+
+  % Plano de controlo
+  \node[box] (nssf) at (-3.75,3.35) {NSSF};
+  \node[box] (nrf)  at (-1.65,3.35) {NRF};
+  \node[box] (pcf)  at (0.45,3.35) {PCF};
+  \node[box] (udm)  at (2.55,3.35) {UDM};
+  \node[box] (amf)  at (-1.55,1.55) {AMF};
+  \node[box] (smf)  at (0.55,1.55) {SMF};
+  \node[box] (ausf) at (2.65,1.55) {AUSF};
+  \draw[thick] (-4.55,2.65) -- (3.35,2.65);
+  \foreach \x in {-3.75,-1.65,0.45,2.55} {\draw[thick] (\x,3.08) -- (\x,2.65);}
+  \foreach \x in {-1.55,0.55,2.65} {\draw[thick] (\x,2.65) -- (\x,1.83);}
+  \node[font=\scriptsize\bfseries, anchor=east] at (5.2,3.98) {Plano de controlo};
+  \node[font=\scriptsize, anchor=east] at (5.2,3.76) {Interfaces baseadas em serviços};
+
+  % Plano de dados e interfaces
+  \node[box] (ue)  at (-4.45,-0.75) {UE};
+  \node[box] (ran) at (-2.35,-0.75) {gNB/RAN};
+  \node[box] (iupf) at (-0.15,-0.75) {I-UPF};
+  \node[box] (psa) at (1.95,-0.75) {PSA-UPF};
+  \node[box, fill=gray!18] (internet) at (4.1,-0.75) {Internet/DN};
+  \draw[link] (ue.north east) -- node[label, above left] {N1} (amf.south west);
+  \draw[link] (amf.south) -- node[label, left] {N2} (ran.north);
+  \draw[link] (ue) -- node[label, above] {Uu} (ran);
+  \draw[link] (ran) -- node[label, above] {N3} (iupf);
+  \draw[link] (iupf) -- node[label, above] {N9} (psa);
+  \draw[link] (psa) -- node[label, above] {N6} (internet);
+  \draw[link] (smf.south) -- node[label, left] {N4} (iupf.north);
+  \draw[link] (smf.south) -- node[label, right] {N4} (psa.north);
+  % saída N6 local do I-UPF (specificPath / local breakout)
+  \draw[link, dashed] (iupf.south) -- (-0.15,-1.45) -- node[label, below, pos=0.3] {N6 local (\texttt{specificPath})} (4.1,-1.45) -- (internet.south);
+  \node[font=\scriptsize\bfseries] at (-3.6,-1.8) {VM: free5GC + UERANSIM};
+  \node[font=\scriptsize\bfseries] at (4.1,-1.8) {Acesso à Internet};
+\end{tikzpicture}
+\caption{Arquitetura simplificada do cenário 5G SA com ULCL, adaptada do enunciado. As linhas representam interfaces (bidirecionais). O SMF configura os dois UPFs por N4/PFCP. O I-UPF classifica o tráfego: o percurso predefinido usa N9 até ao PSA-UPF, e o \texttt{specificPath} sai por N6 no próprio I-UPF (tracejado).}
+\label{fig:arquitetura_5g}
+\end{figure}
+
+\subsection{Destinos de Teste (D1 e D2) e Primeiros Ensaios de Tráfego}
+\begin{itemize}
+  \item \textbf{Destino D1 (percurso predefinido $\text{gNB} \to \text{I-UPF} \to \text{PSA-UPF}$):} \texttt{8.8.8.8}. Não é abrangido por nenhuma regra \texttt{specificPath} e responde ao ICMP.
+  \item \textbf{Destino D2 (regra \texttt{specificPath} no I-UPF):} \texttt{1.0.0.1}, abrangido pelo prefixo \texttt{1.0.0.1/32} com \texttt{path: [I-UPF]}. Também responde: cada UPF faz NAT (MASQUERADE) para a rede Docker, e a VM tem acesso à Internet por NAT do VirtualBox. Por isso, a saída N6 no I-UPF tem rota de retorno.
+  \item \textbf{Comandos e evidências iniciais:} \texttt{docker exec ueransim ping -I uesimtun0 -c 5 -s 111 8.8.8.8} e \texttt{... -s 222 1.0.0.1}. Os tamanhos de payload diferentes permitem distinguir os dois testes nas capturas. Resultado: 5/5 respostas em ambos (RTT médio 24,6 ms em D1 e 16,1 ms em D2; \ev{O3/ping_D1_D2.txt}). Capturámos na \texttt{br-free5gc} (N3, N9 e N6) e na \texttt{upfgtp} de cada UPF. Não houve falhas de conectividade. A análise detalhada dos percursos está em O3.
+\end{itemize}
+
+% =========================================================================
+\section{Análise do 5GC e do Encaminhamento ULCL}
+% =========================================================================
+
+\subsection{Preparação do Ambiente e Instrumentação}
+\begin{enumerate}
+  \item \textbf{Estado do cenário ULCL:} os 15 contentores estão em execução (\texttt{docker compose ps}), incluindo \texttt{ueransim} (gNB), \texttt{smf}, \texttt{i-upf} e \texttt{psa-upf}. Os dois UPFs estão no \texttt{docker-compose-ulcl.yaml} (serviços \texttt{free5gc-i-upf} e \texttt{free5gc-psa-upf}) e no \texttt{smfcfg.yaml} (\texttt{userplaneInformation}). O script \ev{scripts/arranque.sh} verifica o \texttt{gtp5g}, arranca o cenário com a captura já ativa e mostra os IPs e as associações PFCP.
+  \item \textbf{Logs e capturas (PFCP/N4 e GTP-U/N3/N9):} logs em nível \texttt{debug} nas quatro NFs. O AMF regista NAS/NGAP (\texttt{[Gmm]}, \texttt{[Ngap]}), o SMF a seleção do percurso e o PFCP (\texttt{[PduSess]}, \texttt{[PFCP]}) e os UPFs as regras. Como as NFs partilham a bridge \texttt{br-free5gc}, uma única captura no host apanha N2 (SCTP/38412), N4 (UDP/8805), N3/N9 (GTP-U, UDP/2152) e N6 (depois do NAT).
+  \item \textbf{Cronologia, contentores/interfaces e filtros:}
+  \begin{itemize}
+    \item Captura principal: \texttt{sudo tcpdump -i br-free5gc -U -s 0 -w <f>.pcap "not port 27017"} no host, excluindo o tráfego do MongoDB.
+    \item Capturas nos UPFs: \texttt{sudo nsenter -t <pid> -n tcpdump -i upfgtp -w <f>.pcap} no namespace de rede do \texttt{i-upf} e do \texttt{psa-upf}. Estas mostram os pacotes interiores, já sem GTP.
+    \item Análise: \texttt{tshark -Y "ngap"}, \texttt{"pfcp"} e \texttt{"icmp"}, com os scripts \ev{scripts/trace_paths.py} e \ev{scripts/count_upfgtp.py}.
+    \item Execução 1 (O1/O2/A-B, 27/11/2026): \texttt{compose up} 19:53:15.003; Tentativa A 19:53:46.050; Ctrl+C no \texttt{nr-ue} 19:54:06.881; Tentativa B 19:54:10.014 (\ev{execucao1/t*.txt}).
+    \item O3 (mesma instância, 27/11/2026): D1 às 19:59:44.36, D2 às 19:59:50.45.
+    \item O4 (nova instância, 11/12/2026): \ev{O4/t_*.txt}.
+  \end{itemize}
+  \item \textbf{Arranque inicial e IP do UE:} UE registado com 10.60.0.1 (A), 10.60.0.2 (B) e 10.60.0.1 (O4, antes e depois). Os IPs dos contentores mudam a cada \texttt{up}. Na Execução 1: gNB 10.100.200.15, AMF .6, SMF .14, I-UPF .4, PSA-UPF .5.
+  \item \textbf{Tentativas sucessivas de registo (Tentativa A vs. Tentativa B):}
+    \begin{itemize}
+      \item \textbf{Tentativa A (Registo inicial):} \texttt{nr-ue} lançado às 19:53:46.050. O registo termina às 19:53:46.163 (\texttt{Initial Registration is successful}) e a sessão PDU às 19:53:46.473 (\ev{execucao1/ue-A.log}, \ev{execucao1/amf.log}).
+      \item \textbf{Tentativa B (Novo registo terminando apenas \texttt{nr-ue}):} Ctrl+C no \texttt{nr-ue} às 19:54:06.881, com o \texttt{nr-gnb} e as NFs a continuar a correr. A gNB pede a libertação do contexto (UEContextReleaseRequest/Command/Complete, \#2152/2189/2190, 19:54:08.60). O \texttt{nr-ue} é relançado com a mesma configuração às 19:54:10.014, regista-se às 19:54:10.063 e tem sessão PDU às 19:54:10.417 (\ev{execucao1/ue-B.log}).
+      \item \textbf{Comparação A vs. B:} as duas tentativas concluem com sucesso, com a mesma sequência NAS/NGAP (Tabela~\ref{tab:ab}). As diferenças estão nos identificadores e no estado do AMF/SMF (ver O1). Não houve erros.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Observação das Quatro Operações Fundamentais}
+
+\subsubsection{(O1) Registo do UE (Registration Procedure)}
+A Tabela~\ref{tab:ab} lista as mensagens NGAP e as mensagens NAS que transportam, tal como aparecem em \ev{capturas/execucao1_br-free5gc.pcap} (resumo em \ev{capturas/execucao1_ngap_nas.txt}). Do lado do AMF, \ev{execucao1/amf.log} regista a sequência \emph{Handle Registration Request} $\to$ \emph{Send Authentication Request} $\to$ \emph{Handle Authentication Response} $\to$ \emph{Send Security Mode Command} $\to$ \emph{Handle Security Mode Complete} $\to$ \emph{Send Registration Accept} $\to$ \emph{Handle Registration Complete}.
+
+\begin{table}[H]
+\centering
+\caption{Mensagens NGAP [NAS] nas tentativas A e B (gNB 10.100.200.15 $\leftrightarrow$ AMF 10.100.200.6)}
+\label{tab:ab}
+\footnotesize
+\begin{tabular}{p{7.2cm}cccc}
+\toprule
+\textbf{NGAP [NAS]} & \textbf{A: \#} & \textbf{A: hora} & \textbf{B: \#} & \textbf{B: hora} \\
+\midrule
+InitialUEMessage [Registration Request, SUCI] & 481 & 19:53:46.083 & 2200 & 19:54:10.035 \\
+DownlinkNASTransport [Authentication Request] & 621 & 46.102 & 2325 & 10.047 \\
+UplinkNASTransport [Authentication Response] & 625 & 46.103 & 2326 & 10.048 \\
+DownlinkNASTransport [Security Mode Command] & 727 & 46.111 & 2434 & 10.055 \\
+UplinkNASTransport [Security Mode Complete + Registration Request] & 729 & 46.112 & 2436 & 10.056 \\
+InitialContextSetupRequest [Registration Accept] / Response & 1302/1303 & 46.162 & 2515/2516 & 10.063 \\
+UplinkNASTransport [Registration Complete] + [PDU Session Est. Request] & 1331 & 46.368 & 2533 & 10.264 \\
+DownlinkNASTransport [Configuration Update Command] & 1332 & 46.369 & 2735 & 10.309 \\
+PDUSessionResourceSetupRequest [PDU Session Est. Accept] / Response & 1822/1824 & 46.472 & 3255/3257 & 10.416 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Identificadores:} SUPI/IMSI \texttt{imsi-208930000000202}; SUCI \texttt{suci-0-208-93-0000-0-0-0000000202}; 5G-GUTI \texttt{20893cafe0000000001} (criado em A com \emph{New AmfUe [guti:20893cafe0000000001]}; \emph{Use original GUTI} em A e B); RAN-UE-NGAP-ID/AMF-UE-NGAP-ID = 1/1 em A e 2/2 em B; temporizadores T3560 (iniciado e parado em Authentication e em Security Mode) e T3550 (iniciado com o Registration Accept e parado com o Registration Complete).
+  \item \textbf{Associação SUPI--GUTI--contexto:} em A, o AMF cria o contexto ainda sem SUPI (\texttt{[supi:]}) e só o associa depois da autenticação (o UDM/AUSF resolve o SUCI). A partir do Security Mode Command, as linhas do log já trazem \texttt{supi:imsi-208930000000202}, e o GUTI é enviado no Registration Accept.
+  \item \textbf{Mensagens opcionais:} não houve \emph{Identity Request} (nenhuma ocorrência em \ev{execucao1/amf.log}), porque o UE envia o SUCI logo no Registration Request e o AMF não precisa de pedir a identidade.
+  \item \textbf{Três mensagens consecutivas A vs. B:} Registration Request $\to$ Authentication Request $\to$ Authentication Response (\#481/621/625 em A e \#2200/2325/2326 em B). A ordem é a mesma; só muda a latência (19 ms em A, 12 ms em B).
+  \item \textbf{Diferenças:} (i) em B, o AMF encontra o contexto existente pelo SUCI (\texttt{find AmfUe}), que ficou em GMM-Registered depois da libertação N2 (\texttt{Release Ue Context in GMM-Registered}), e passa de \emph{Registered} para \emph{Authentication}, ou seja, volta a autenticar; (ii) os NGAP IDs passam a 2/2 e o GUTI é reutilizado; (iii) em B, o SMF apaga primeiro a sessão antiga (PFCP Session Deletion para os dois UPFs, \#2699--2702, 19:54:10.300) e cria uma nova (SEIDs 3/4). Por isso o UE recebe 10.60.0.2; (iv) nos logs do UE (\ev{execucao1/ue-A.log} vs.\ \ev{execucao1/ue-B.log}) as únicas diferenças são o SQN recebido no Authentication Request (\texttt{000000000024} em A, \texttt{000000000025} em B), que confirma uma nova autenticação 5G-AKA, e o IP da sessão. O UERANSIM não guarda o GUTI entre execuções, por isso o pedido continua a ser um \emph{Initial Registration} com SUCI.
+\end{itemize}
+
+\subsubsection{(O2) Estabelecimento da Sessão de Dados (PDU Session Establishment) com ULCL}
+\textbf{Interação AMF--SMF (N11).} Em \ev{execucao1/smf.log}, na Tentativa A, o SMF regista \emph{Receive Create SM Context Request} (19:53:46.394), \emph{Allocated UE IP address: 10.60.0.1} (.412), \emph{Has pre-config ULCL paths} (.450, porque o SUPI pertence ao grupo UE1) e envia PFCP Session Establishment aos dois UPFs (.452). Depois recebe \emph{Update SM Context Request} (.475), que traz o F-TEID downlink da gNB vindo do PDUSessionResourceSetupResponse, e corre \emph{AddPDUSessionAnchorAndULCL / EstablishULCL} (.476--.478).
+
+\textbf{Configuração por N4/PFCP} (\ev{capturas/execucao1_pfcp.txt}; SMF 10.100.200.14, I-UPF .4, PSA-UPF .5):
+\begin{itemize}
+  \item \#1749/\#1750 (19:53:46.452), \emph{Session Establishment} para o PSA-UPF (SEID 2) e o I-UPF (SEID 1):
+  \begin{itemize}
+    \item I-UPF: F-TEID N3 UL 0x2 e FAR com OHC para o PSA-UPF, TEID 0x2 (N9 UL).
+    \item PSA-UPF: F-TEID N9 UL 0x2 e FAR DL com OHC para o I-UPF, TEID 0x1 (N9 DL).
+  \end{itemize}
+  \item \#1857 (.475), \emph{Session Modification} no I-UPF: FAR DL para a gNB 10.100.200.15, TEID 0x1 (N3 DL).
+  \item \#1862 (.478), \emph{Session Modification} no I-UPF: PDR de precedência 30 com SDF \texttt{permit out ip from 1.0.0.1/32 to 10.60.0.1} (regra ULCL).
+\end{itemize}
+Na sessão da Tentativa B, usada em O3, os TEIDs são: N3 UL 0x6, N9 UL 0x6, N9 DL 0x5 e N3 DL 0x2 (\#3164/3165/3288/3291).
+
+\textbf{PDR/FAR instaladas.} Descodificámos as regras de uma sessão com a mesma estrutura, a do O4-antes (\ev{O4/pfcp_pdr_far_antes_depois.txt}, \#1828/1829/1935/1938):
+\begin{itemize}
+  \item \textbf{I-UPF, percurso predefinido:} PDR 1 (prec.\ 255, Source Interface Access, F-TEID 0x2, \texttt{permit out ip from any to assigned}) $\to$ FAR 1 FORW com \emph{Outer Header Creation} para o PSA-UPF (GTP-U N9). PDR 2 (Core, F-TEID 0x1, tráfego vindo de N9) $\to$ FAR 2 com OHC para a gNB (N3 DL).
+  \item \textbf{I-UPF, regra \texttt{specificPath}:} PDR 5 (prec.\ \textbf{30}, Access, F-TEID 0x2, SDF \texttt{from 1.0.0.1/32}) $\to$ FAR 5 FORW sem OHC, com destino Core (saída N6 local). PDR 6 (prec.\ 255, Core, IP do UE) $\to$ FAR 6 com OHC para a gNB. Como a precedência 30 tem prioridade sobre 255, os pacotes para 1.0.0.1 que chegam pelo mesmo túnel N3 são desviados no I-UPF.
+  \item \textbf{PSA-UPF:} PDR 1 (Access, F-TEID 0x2 em N9) $\to$ FAR 1 FORW para \texttt{internet} (N6). PDR 2 (Core, IP do UE) $\to$ FAR 2 com OHC para o I-UPF (N9 DL).
+  \item Os PDR 3/4 com \texttt{1.1.1.1/32} (prec.\ 128) vêm das \emph{FlowRules} do assinante na WebUI (QoS/charging) e não estão relacionados com o ULCL.
+\end{itemize}
+
+\textbf{Interfaces e papéis.} N3 é o túnel GTP-U gNB$\leftrightarrow$I-UPF. N9 é o túnel GTP-U I-UPF$\leftrightarrow$PSA-UPF. N6 é tráfego IP sem túnel para a rede de dados, com NAT no UPF de saída. O I-UPF termina N3 e classifica o uplink por SDF (UL Classifier). O PSA-UPF é a âncora da sessão e faz a saída N6 do percurso predefinido. Para o \texttt{specificPath}, o próprio I-UPF é o ponto de saída N6 (\emph{local breakout}).
+
+\textbf{Relação com a configuração.} A topologia \texttt{gNB1--I-UPF--PSA-UPF} do \texttt{uerouting.yaml}/\texttt{smfcfg.yaml} dá origem aos PDR/FAR N3$\to$N9 no I-UPF e N9$\to$N6 no PSA-UPF. A entrada \texttt{specificPath: dest 1.0.0.1/32, path [I-UPF]} dá origem ao PDR de precedência 30, com SDF \texttt{1.0.0.1/32} e FAR para Core no I-UPF (\#1862).
+
+\subsubsection{(O3) Transferência de Dados: Percurso Predefinido e Encaminhamento Específico ULCL}
+Os testes usaram a sessão da Tentativa B (UE 10.60.0.2), com os comandos da subsecção ``Destinos de Teste'': D1 = 8.8.8.8 (payload 111 B) e D2 = 1.0.0.1 (payload 222 B). Ambos tiveram 5/5 respostas. A Tabela~\ref{tab:o3} conta os pacotes ICMP (pedidos e respostas) em cada troço.
+
+\begin{table}[H]
+\centering
+\caption{O3: pacotes por interface (\ev{O3/contagem_por_interface.txt}, \ev{O3/analise_upfgtp.txt})}
+\label{tab:o3}
+\footnotesize
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Destino} & \textbf{N3 (TEID UL/DL)} & \textbf{N9 (TEID UL/DL)} & \textbf{N6 no I-UPF} & \textbf{N6 no PSA-UPF} & \textbf{\texttt{upfgtp} com pacotes} \\
+\midrule
+D1 8.8.8.8 & 10 (0x6/0x2) & \textbf{10} (0x6/0x5) & 0 & \textbf{10} (src .5) & PSA-UPF (10) \\
+D2 1.0.0.1 & 10 (0x6/0x2) & \textbf{0} & \textbf{10} (src .4) & 0 & I-UPF (10) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{D1, percurso predefinido:} o pedido passa por N3 no frame \#13 (TEID 0x6), por N9 no frame \#16 (TEID 0x6) e sai por N6 no PSA-UPF no frame \#19, com origem 10.100.200.5 após NAT. A resposta regressa pelos frames \#20 (N6), \#21 (N9, TEID 0x5) e \#22 (N3, TEID 0x2). Os 10 pacotes aparecem na interface \texttt{upfgtp} do PSA-UPF e nenhum na do I-UPF (\ev{O3/analise_percursos_br.txt}).
+  \item \textbf{D2, \texttt{specificPath}:} o pedido entra pelo mesmo N3, no frame \#69 (TEID 0x6), mas sai diretamente pelo N6 do I-UPF no frame \#72, com origem 10.100.200.4. A resposta regressa pelos frames \#73 (N6) e \#74 (N3, TEID 0x2). Não há GTP-U N9 nem pacotes de 1.0.0.1 na interface \texttt{upfgtp} do PSA-UPF; portanto, \textbf{o D2 não passa pelo PSA-UPF}.
+  \item \textbf{Interpretação:} ambos os destinos entram no I-UPF pelo mesmo túnel N3. O D1 usa o PDR predefinido (precedência 255, FAR para N9); o D2 usa o PDR de precedência 30 (FAR para N6 local). Assim, o \emph{local breakout} é confirmado pelas capturas, pela ausência de N9 e pelo IP de saída do I-UPF, e não apenas pelo YAML. O D2 teve sempre resposta, sem falhas de conectividade.
+\end{itemize}
+
+\subsubsection{(O4) Alteração Controlada de uma Regra de Encaminhamento ULCL}
+\textbf{Referência e alteração.} Guardámos a configuração de referência (\ev{O4/uerouting_antes.yaml}) e repetimos as medições de referência numa nova instância (11/12: gNB .16, AMF .15, SMF .8, I-UPF .3, PSA-UPF .4), juntando um terceiro destino, D3 = 8.8.4.4 (payload 333 B). Em \texttt{config/ULCL/uerouting.yaml} mudámos \textbf{só o prefixo} da regra \texttt{specificPath} (\ev{O4/alteracao_uerouting.diff}):
+\begin{lstlisting}
+-      - dest: 1.0.0.1/32
++      - dest: 8.8.4.4/32
+         path: [I-UPF]
+\end{lstlisting}
+O novo destino responde ao ICMP, tal como D1/D2. A secção \texttt{pfdDataForApp} não foi alterada.
+
+\textbf{Aplicação controlada} (\ev{scripts/o4.sh}):
+\begin{enumerate}
+  \item Testes D1/D2/D3 com a regra original (UE 10.60.0.1, 15:32:33--45).
+  \item \texttt{nr-cli imsi-208930000000202 -e "deregister normal"} (15:32:47). A sessão é libertada e aparece PFCP Session Deletion para os dois UPFs (\ev{capturas/O4_br-free5gc.pcap} \#2748/2749). Depois termina-se o \texttt{nr-ue}.
+  \item Edição do YAML e \texttt{docker compose -f docker-compose-ulcl.yaml restart free5gc-smf} (15:32:52). O SMF volta a associar-se ao I-UPF e ao PSA-UPF (15:32:53.97, \ev{O4/smf_reassociacao.txt}).
+  \item Novo \texttt{nr-ue} (15:33:00), nova sessão PDU (UE 10.60.0.1) e repetição dos testes (15:33:04--16).
+\end{enumerate}
+
+\textbf{Confirmação de que a regra foi carregada.} Antes de repetir os testes, confirmámos na sinalização PFCP o PDR que o SMF instalou no I-UPF. Antes da alteração, o \#1938 (15:32:31.110) tem \texttt{permit out ip from 1.0.0.1/32 to 10.60.0.1}. Depois, o \#4524 (15:33:01.497) tem \texttt{permit out ip from 8.8.4.4/32 to 10.60.0.1}. Ambos têm precedência 30.
+
+\begin{table}[H]
+\centering
+\caption{O4: percurso antes/depois da alteração (\ev{O4/analise_percursos_antes.txt}, \ev{O4/analise_percursos_depois.txt})}
+\label{tab:o4}
+\footnotesize
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Fase} & \textbf{Destino} & \textbf{N3} & \textbf{N9} & \textbf{Saída N6} & \textbf{Ping} \\
+\midrule
+Antes & D1 8.8.8.8 & 10 & 10 & PSA-UPF & 5/5 \\
+Antes & D2 1.0.0.1 & 10 & \textbf{0} & \textbf{I-UPF} & 5/5 \\
+Antes & D3 8.8.4.4 & 10 & 10 & PSA-UPF & 5/5 \\
+\midrule
+Depois & D1 8.8.8.8 & 10 & 10 & PSA-UPF & 5/5 \\
+Depois & D2 1.0.0.1 & 10 & \textbf{10} & \textbf{PSA-UPF} & 5/5 \\
+Depois & D3 8.8.4.4 & 10 & \textbf{0} & \textbf{I-UPF} & 5/5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Comparação.} Os TEIDs são N3 UL 0x2 e N9 UL 0x2; no downlink são N9 DL 0x1 e N3 DL 0x1 (antes) ou 0x2 (depois). Nas capturas \texttt{upfgtp}:
+\begin{itemize}
+  \item Antes: a do I-UPF tem só 1.0.0.1; a do PSA-UPF tem 8.8.8.8 e 8.8.4.4.
+  \item Depois: a do I-UPF tem só 8.8.4.4; a do PSA-UPF tem 8.8.8.8 e 1.0.0.1 (\ev{O4/analise_upfgtp_depois.txt}). A comparação completa está também em \ev{O4/analise_upfgtp_antes.txt}.
+\end{itemize}
+Como esperado, 1.0.0.1 passou a usar N9 e 8.8.4.4 deixou de o usar; D1 permaneceu inalterado. O novo PDR confirma a alteração no plano de controlo e os percursos confirmam-na no plano de utilizador. Todos os pings tiveram resposta (5/5 antes e depois), por isso não houve falha a separar entre serviço/rota e classificação ULCL: a mudança de percurso resulta só da nova regra. As contagens da Tabela~\ref{tab:o4} vêm dos intervalos antes (15:32:33--45) e depois (15:33:04--16) de \ev{capturas/O4_br-free5gc.pcap}; os números de frame em \ev{O4/analise_percursos_*.txt} são relativos a esses excertos, e não ao pcap completo. As capturas \texttt{upfgtp} têm apenas 4 dos 5 pings de D3 porque o \texttt{tcpdump} terminou logo depois do último ping; a captura da \texttt{br-free5gc} contém os 5 pings nos troços N3/N9/N6.
+
+\subsection{Tabela Analítica das Operações}
+\begin{table}[H]
+\centering
+\caption{Resumo analítico das operações O1 a O4 (distinguindo D1/D2 em O3 e antes/depois em O4)}
+\label{tab:analitica_operacoes}
+\renewcommand{\arraystretch}{1.25}
+\footnotesize
+\begin{tabular}{p{1.2cm}p{2.3cm}p{2.2cm}p{5.0cm}p{4.6cm}}
+\toprule
+\textbf{Operação} & \textbf{NFs envolvidas} & \textbf{Interfaces utilizadas} & \textbf{Evidências nos logs/capturas (mensagens, IDs, TEIDs, PDR/FAR, ref.)} & \textbf{Papel funcional das NFs} \\
+\midrule
+\textbf{O1} & UE, gNB, AMF (+AUSF, UDM, UDR por SBI) & N1 (NAS), N2 (NGAP/SCTP) & execucao1 \#481--1331 (A) e \#2200--2533 (B): Registration Req.\ $\to$ Auth.\ Req./Resp.\ $\to$ SMC/Complete $\to$ Reg.\ Accept/Complete; SUPI \texttt{...0202}, GUTI \texttt{20893cafe0000000001}, NGAP IDs 1/1 e 2/2, T3560/T3550 (\texttt{amf.log}) & AMF: registo, autenticação e segurança NAS, contexto do UE e GUTI; gNB: transporta o NAS em NGAP \\
+\midrule
+\textbf{O2} & UE, gNB, AMF, SMF, I-UPF, PSA-UPF & N1, N2, N11, N4 & \texttt{smf.log} 19:53:46.394--.478 (Create/Update SM Context, IP 10.60.0.1, EstablishULCL); PFCP \#1749/1750 (Establishment, SEIDs 1/2), \#1857/1862 (Modification); PDR prec.\ 30 \texttt{1.0.0.1/32}; TEIDs N3 UL 0x2, N9 UL 0x2, N9 DL 0x1, N3 DL 0x1 & SMF: atribui o IP, escolhe o percurso ULCL e instala PDR/FAR por N4; UPFs: aplicam as regras; AMF: liga N1/N2 ao SMF \\
+\midrule
+\textbf{O3 (D1)} & gNB, I-UPF, PSA-UPF & N3, N9, N6 (PSA-UPF) & O3 \#13/16/19 (19:59:44.400); TEID N3 0x6, N9 0x6/0x5, N3 DL 0x2; N9 = 10 pacotes; \texttt{upfgtp} PSA-UPF = 10 & I-UPF encaminha por omissão para o PSA-UPF, que é a âncora e faz a saída N6 \\
+\addlinespace[2pt]
+\textbf{O3 (D2)} & gNB, I-UPF & N3, N6 (I-UPF) & O3 \#69/72 (19:59:50.495); N9 = 0; N6 com origem 10.100.200.4; \texttt{upfgtp} I-UPF = 10, PSA-UPF = 0 & I-UPF classifica pelo SDF \texttt{1.0.0.1/32} (prec.\ 30) e faz local breakout \\
+\midrule
+\textbf{O4 (Antes)} & SMF, I-UPF, PSA-UPF (+UE, gNB, AMF) & N4, N3, N9, N6 & PFCP \#1938 (\texttt{1.0.0.1/32}); D2: N9 = 0, saída I-UPF; D3 8.8.4.4: N9 = 10, saída PSA-UPF; D1 inalterado; TEIDs N3 0x2/0x1, N9 0x2/0x1 (UL/DL) & I-UPF desvia 1.0.0.1; PSA-UPF serve o restante tráfego \\
+\addlinespace[2pt]
+\textbf{O4 (Depois)} & SMF, I-UPF, PSA-UPF (+UE, gNB, AMF) & N4, N3, N9, N6 & diff \texttt{1.0.0.1/32}$\to$\texttt{8.8.4.4/32}; restart do SMF 15:32:52; PFCP \#4524 (\texttt{8.8.4.4/32}); D2: N9 = 10, saída PSA-UPF; D3: N9 = 0, saída I-UPF; TEIDs N3 0x2/0x2, N9 0x2/0x1 (UL/DL) & SMF só lê o \texttt{uerouting.yaml} no arranque e aplica-o a sessões novas; I-UPF passa a desviar 8.8.4.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent A Tabela~\ref{tab:analitica_operacoes} resume O1--O4. As referências \texttt{\#n} correspondem a \ev{capturas/execucao1_br-free5gc.pcap} (O1/O2), \ev{capturas/O3_br-free5gc.pcap} (O3) e \ev{capturas/O4_br-free5gc.pcap} (O4).
+
+\subsection{Etapa Conceptual: Análise Crítica e Diagrama de Sequência}
+
+\subsubsection{Análise Crítica}
+\textbf{(1) A vs.\ B.} As duas tentativas seguem a mesma sequência: Registration Request, Authentication Request/Response, Security Mode, Registration Accept e estabelecimento da sessão PDU. As três mensagens consecutivas comparadas são InitialUEMessage[Registration Request] $\to$ DownlinkNASTransport[Authentication Request] $\to$ UplinkNASTransport[Authentication Response] (\#481/621/625 em A e \#2200/2325/2326 em B), com a mesma ordem e apenas latências diferentes (19 ms vs.\ 12 ms). O UERANSIM repete o registo inicial com SUCI. Em B, o AMF encontra o contexto anterior em GMM-Registered, reutiliza o GUTI, atribui novos NGAP IDs (2/2) e o SMF elimina a sessão antiga antes de criar outra. Por isso, o IP muda para 10.60.0.2.
+
+\textbf{(2) Sessão PDU.} Pelo N11, o AMF pede ao SMF um contexto SM. O SMF atribui o IP, reconhece o SUPI como membro do grupo ULCL e instala regras PFCP nos dois UPFs. Depois de receber o F-TEID da gNB, modifica o I-UPF para configurar o downlink e o PDR/FAR do \texttt{specificPath}. N3 é o túnel gNB--I-UPF, N9 liga o I-UPF ao PSA-UPF e N6 é a saída IP sem túnel para a rede de dados, com NAT no UPF de saída.
+
+\textbf{(3) D1, D2 e O4.} D1 segue N3$\to$N9 e sai no PSA-UPF. D2 usa o PDR de precedência 30 para 1.0.0.1/32 e sai diretamente pelo N6 do I-UPF: não há GTP-U em N9, a saída N6 tem a origem do I-UPF (10.100.200.4) e a \texttt{upfgtp} do PSA-UPF não regista pacotes de D2. Em O4, a regra foi alterada para 8.8.4.4/32 e o SMF e a sessão foram reiniciados, porque editar o YAML não altera uma sessão já estabelecida. O novo PDR desviou 8.8.4.4 para o I-UPF, enquanto 1.0.0.1 voltou ao percurso N9+PSA-UPF; D1 não mudou. Isto confirma que a classificação é feita no I-UPF com base na regra PFCP derivada do \texttt{uerouting.yaml}.
+
+\clearpage
+\subsubsection{Diagrama de Sequência Baseado nas Evidências}
+A Figura~\ref{fig:seq_ulcl} representa O1, O2 e os dois percursos de O3, com O4 como segunda variante.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  >=Stealth,
+  life/.style={draw, rounded corners, fill=gray!12, minimum width=1.65cm, minimum height=0.7cm, font=\footnotesize\bfseries},
+  msg/.style={->, thick, font=\scriptsize},
+  gtp/.style={->, thick, blue!70!black, font=\scriptsize},
+  n6/.style={->, thick, green!45!black, font=\scriptsize},
+  lab/.style={font=\scriptsize, fill=white, inner sep=1pt},
+  ev/.style={font=\scriptsize\ttfamily, text=black, anchor=west},
+  sec/.style={font=\small\bfseries, anchor=west}
+]
+  % Participantes efetivamente observados
+  \foreach \n/\t [count=\i] in {ue/UE, gnb/gNB, amf/AMF, smf/SMF, iupf/I-UPF, psaf/PSA-UPF, dn/DN} {
+    \node[life] (\n) at ({(\i-1)*2.25},0) {\t};
+    \draw[dashed, gray!60] (\n.south) -- ++(0,-20.2cm);
+  }
+  % \m[estilo]{de}{para}{y}{etiqueta}{evidência}
+  \newcommand{\m}[6][msg]{%
+    \draw[#1] ({(#2-1)*2.25},-#4) -- node[lab,above]{#5} ({(#3-1)*2.25},-#4);
+    \node[ev] at (14.0,-#4) {#6};}
+
+  % O1: Registo (N1 sobre N2)
+  \node[sec] at (-0.9,-0.9) {O1 Registo (N1 NAS sobre N2 NGAP)};
+  \m{1}{3}{1.4}{E1: Registration Request (SUCI)}          {E1 \#481 19:53:46.083 InitialUEMessage}
+  \m{3}{1}{2.0}{E2: Authentication Request}               {E2 \#621 .102 (T3560)}
+  \m{1}{3}{2.6}{E3: Authentication Response}              {E3 \#625 .103}
+  \m[msg,<->]{3}{1}{3.2}{E4: Security Mode Command / Complete}     {E4 \#727/729 .111}
+  \m{3}{1}{3.8}{E5: Registration Accept (GUTI ...0001)}   {E5 \#1302 .162 (T3550)}
+  \m{1}{3}{4.4}{E6: Reg.\ Complete + PDU Sess.\ Est.\ Req.} {E6 \#1331 .368}
+
+  % O2: Sessao PDU e PFCP/N4
+  \node[sec] at (-0.9,-5.2) {O2 Sessão PDU (N11, N4/PFCP)};
+  \m{3}{4}{5.7}{E7: CreateSMContext (N11)}                {E7 smf.log .394; IP 10.60.0.1}
+  \m{4}{6}{6.3}{E8: PFCP Sess.\ Establishment (N4)}       {E8 \#1749 .452 (PSA-UPF, SEID 2)}
+  \m{4}{5}{6.9}{E9: PFCP Sess.\ Establishment (N4)}       {E9 \#1750 .452 (I-UPF, SEID 1)}
+  \m{3}{2}{7.5}{E10: PDUSessionResourceSetupReq.\ + Accept} {E10 \#1822 .472}
+  \m{3}{4}{8.1}{E11: UpdateSMContext (F-TEID gNB)}        {E11 smf.log .475}
+  \m{4}{5}{8.7}{E12: PFCP Mod.: FAR DL$\to$gNB}           {E12 \#1857 .475}
+  \m{4}{5}{9.3}{E13: PFCP Mod.: PDR prec.\,30 1.0.0.1/32}  {E13 \#1862 .478 (ULCL)}
+
+  % O3: Dados D1 e D2
+  \node[sec] at (-0.9,-10.1) {O3 Plano de utilizador (N3/N9/N6), UE 10.60.0.2};
+  \m[gtp]{2}{5}{10.6}{E14: D1 GTP-U N3 TEID 0x6}          {E14 \#13 19:59:44.400}
+  \m[gtp]{5}{6}{11.2}{E15: GTP-U N9 TEID 0x6}             {E15 \#16}
+  \m[n6]{6}{7}{11.8}{E16: N6 $\to$ 8.8.8.8}               {E16 \#19; resposta \#20 a \#22}
+  \m[gtp]{2}{5}{12.6}{E17: D2 GTP-U N3 TEID 0x6}          {E17 \#69 19:59:50.495}
+  \m[n6]{5}{7}{13.2}{E18: N6 $\to$ 1.0.0.1 (sem N9)}      {E18 \#72; resposta \#73/74}
+
+  % O4: variante apos alteracao
+  \node[sec] at (-0.9,-14.0) {O4 specificPath 1.0.0.1/32 $\to$ 8.8.4.4/32 (restart do SMF + nova sessão)};
+  \m{4}{5}{14.6}{E19: PFCP Mod.: PDR prec.\,30 8.8.4.4/32} {E19 \#4524 15:33:01.497}
+  \m[gtp]{2}{5}{15.3}{E20: D2 GTP-U N3 TEID 0x2}          {E20 15:33:08.318 (dep.\ \#32); N3 = 10}
+  \m[gtp]{5}{6}{15.9}{E21: GTP-U N9 TEID 0x2} {E21 dep.\ \#33; N9 = 10}
+  \m[n6]{6}{7}{16.5}{E22: N6 $\to$ 1.0.0.1}               {E22 dep.\ \#34; saída PSA-UPF (.4)}
+  \m[gtp]{2}{5}{17.3}{E23: D3 GTP-U N3 TEID 0x2}          {E23 15:33:12.434 (dep.\ \#165); N9 = 0}
+  \m[n6]{5}{7}{17.9}{E24: N6 $\to$ 8.8.4.4 (local breakout)} {E24 dep.\ \#166; saída I-UPF (.3)}
+  \m[gtp]{2}{5}{18.7}{E25: D1 GTP-U N3 TEID 0x2}          {E25 15:33:04.226 (dep.\ \#1); inalterado}
+  \m[gtp]{5}{6}{19.3}{E26: GTP-U N9 TEID 0x2}             {E26 dep.\ \#2; N9 = 10}
+  \m[n6]{6}{7}{19.9}{E27: N6 $\to$ 8.8.8.8}               {E27 dep.\ \#3; saída PSA-UPF (.4)}
+\end{tikzpicture}}
+\caption{Diagrama de sequência construído só com eventos observados em O1, O2 e O3, com O4 como segunda variante. As mensagens NAS do UE (N1) passam pela gNB dentro do NGAP (N2) e foram observadas na captura do lado N2. No plano de utilizador mostram-se só os pedidos \emph{uplink}; as respostas seguem o caminho inverso com os TEIDs DL indicados em O2/O3. O D2 foi comprovado até à resposta do destino, tanto antes como depois da alteração.}
+\label{fig:seq_ulcl}
+\end{figure}
+
+\noindent\textbf{Legenda de Evidências do Diagrama:}
+\begin{itemize}
+  \item \texttt{E1}--\texttt{E6}, \texttt{E8}--\texttt{E10}, \texttt{E12}--\texttt{E13}: \ev{capturas/execucao1_br-free5gc.pcap} (frames e horas indicados; resumo em \ev{capturas/execucao1_ngap_nas.txt} e \ev{capturas/execucao1_pfcp.txt}); temporizadores em \ev{execucao1/amf.log}.
+  \item \texttt{E7, E11}: \ev{execucao1/smf.log} (\emph{Receive Create/Update SM Context Request}, \emph{Allocated UE IP address}).
+  \item \texttt{E14}--\texttt{E18}: \ev{capturas/O3_br-free5gc.pcap} e \ev{O3/analise_percursos_br.txt} (TEIDs, IPs exteriores e interiores, payloads 111/222 B).
+  \item \textbf{Nota / Variante O4 (E19--E27):} \ev{capturas/O4_br-free5gc.pcap} (E19 = frame \#4524 do pcap completo), \ev{O4/analise_percursos_antes.txt} e \ev{O4/analise_percursos_depois.txt} (``dep.\ \#n'' = frame no excerto ``depois'' desse ficheiro; IPs de saída 10.100.200.3 = I-UPF e .4 = PSA-UPF nesta instância). Depois de mudar o prefixo \texttt{specificPath} para \texttt{8.8.4.4/32} e reiniciar o SMF e a sessão, o PDR de precedência 30 passa a ter o SDF \texttt{8.8.4.4/32} (\#4524). O tráfego para 1.0.0.1 volta ao percurso predefinido (N9 + PSA-UPF) e o tráfego para 8.8.4.4 passa a sair no I-UPF. Antes da alteração, os percursos eram os de E14--E18, e o D3 seguia o percurso de D1.
+\end{itemize}
+
+% =========================================================================
+\section{Conclusão}
+% =========================================================================
+O cenário ULCL do \texttt{free5gc-compose} v4.1.0 funcionou numa única VM com o SUPI do grupo. As evidências distinguem o plano de controlo do plano de utilizador: no primeiro, UE, gNB, AMF, AUSF/UDM e SMF tratam do registo e da sessão; no segundo, os UPFs encaminham os pacotes segundo as regras PFCP instaladas pelo SMF. O I-UPF termina N3 e escolhe entre N9, em direção ao PSA-UPF, e N6 local, conforme a precedência dos PDR. As capturas mostram que D2 evita o PSA-UPF. Em O4, a alteração do \texttt{specificPath} só afetou sessões novas e trocou os percursos dos destinos esperados. As tentativas A e B confirmam ainda que um novo registo repete a sinalização, reutiliza o contexto do AMF e substitui a sessão PDU.
+
+\FloatBarrier
+\begin{thebibliography}{7}
+\bibitem{free5gc} free5GC, ``free5GC: open source 5G core network.'' [Online]. Disponível: \url{https://free5gc.org}
+\bibitem{free5gccompose} free5GC, ``free5gc-compose,'' v4.1.0. [Online]. Disponível: \url{https://github.com/free5gc/free5gc-compose/tree/v4.1.0}
+\bibitem{ueransim} A. Güngör, ``UERANSIM.'' [Online]. Disponível: \url{https://github.com/aligungr/UERANSIM}
+\bibitem{ts23501} 3GPP, ``System architecture for the 5G System (5GS); Stage 2,'' TS 23.501, Release 15.
+\bibitem{ts24501} 3GPP, ``Non-Access-Stratum (NAS) protocol for 5G System (5GS); Stage 3,'' TS 24.501, Release 15.
+\bibitem{ts38413} 3GPP, ``NG-RAN; NG Application Protocol (NGAP),'' TS 38.413, Release 15.
+\bibitem{ts29244} 3GPP, ``Interface between the Control Plane and the User Plane nodes; Stage 3,'' TS 29.244, Release 15.
+\end{thebibliography}
+
+\end{document}

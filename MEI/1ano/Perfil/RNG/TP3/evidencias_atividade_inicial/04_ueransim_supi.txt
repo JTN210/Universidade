@@ -1,0 +1,17 @@
+=== TIMESTAMP UTC: 2026-12-15T20:19:05+00:00 ===
+=== EXECUTAVEIS DISPONIVEIS NA IMAGEM UERANSIM ===
+-rwxr-xr-x 1 root root   14776 Nov 27 01:48 /ueransim/binder/libdevbnd.so
+-rwxr-xr-x 1 root root     365 Nov 27 01:48 /ueransim/binder/nr-binder
+-rwxr-xr-x 1 root root  348232 Nov 27 01:48 /ueransim/nr-cli
+-rwxr-xr-x 1 root root 7354536 Nov 27 01:48 /ueransim/nr-gnb
+-rwxr-xr-x 1 root root 4331824 Nov 27 01:48 /ueransim/nr-ue
+
+=== FICHEIRO MONTADO NO DOCKER-COMPOSE-ULCL ===
+docker-compose-ulcl.yaml:265:      - ./config/uecfg-ulcl.yaml:/ueransim/config/uecfg.yaml
+docker-compose-ulcl.yaml:282:  #  command: ./nr-ue -c ./config/uecfg.yaml
+docker-compose-ulcl.yaml:284:  #    - ./config/uecfg.yaml:/ueransim/config/uecfg.yaml
+docker-compose-ulcl.yaml:301:  #    - ./config/n3uecfg.yaml:/n3iwue/config/n3ue.yaml
+
+=== SUPI CONFIGURADO EM UECFG-ULCL.YAML E UEROUTING.YAML ===
+config/uecfg-ulcl.yaml:2:supi: "imsi-208930000000002"
+config/ULCL/uerouting.yaml:8:      - imsi-208930000000002 # Subscription Permanent Identifier of the UE

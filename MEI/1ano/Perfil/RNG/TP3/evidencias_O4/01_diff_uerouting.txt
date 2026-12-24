@@ -1,0 +1,11 @@
+--- /media/sf_TP3/TP3_RFM/evidencias_O4/uerouting_antes_O4.yaml	2026-12-11 14:23:34.008710380 +0000
++++ /media/sf_TP3/TP3_RFM/evidencias_O4/uerouting_depois_O4.yaml	2026-12-11 14:23:47.609116338 +0000
+@@ -14,7 +14,7 @@
+       - A: I-UPF
+         B: PSA-UPF
+     specificPath:
+-      - dest: 1.0.0.1/32
++      - dest: 9.9.9.9/32
+         path: [I-UPF]
+ 
+ pfdDataForApp: # PFDs for an Application
