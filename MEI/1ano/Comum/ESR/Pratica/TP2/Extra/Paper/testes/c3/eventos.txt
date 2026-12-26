@@ -1,0 +1,29 @@
+17:42:31.112 === c3
+17:42:31.226 start n1 --bootstrap --stream f1 --stream f2
+17:42:36.244 start n3 
+17:42:37.264 start n4 
+17:42:38.285 start n5 
+17:42:39.309 start n6 
+17:42:40.329 start n7 
+17:42:41.351 start n8 
+17:42:42.369 start n10 
+17:42:43.382 start n24 
+17:42:44.402 start n25 
+17:42:45.411 start n22 
+17:42:46.429 start n23 
+17:42:47.438 start n20 
+17:42:48.452 start n21 
+17:42:49.461 start n18 
+17:42:50.481 start n19 
+17:42:51.489 start n9 
+17:42:52.506 start n12 --stream f3 --stream f4
+17:43:00.522 start n17 --quero 10.0.0.20/f1 --quero 10.0.11.20/f3
+17:43:02.542 start n11 --quero 10.0.0.20/f2 --quero 10.0.11.20/f4
+17:43:32.567 nós com java: 60 load: 0.34 0.29 0.22 mem livre: 1908 MB
+17:44:22.607 TX n1 eth0 f1+f2: 1553 kbit/s em 50 s
+17:44:22.615 n17 10.0.0.20/f1: frame #759, perdidos 0
+17:44:22.621 n17 10.0.11.20/f3: frame #758, perdidos 0
+17:44:22.624 n11 10.0.0.20/f2: frame #759, perdidos 0
+17:44:22.627 n11 10.0.11.20/f4: frame #758, perdidos 0
+17:44:22.981 screenshots c3
+17:44:24.001 fim

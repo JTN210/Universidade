@@ -1,0 +1,2 @@
+Inicio captura UTC: 2026-12-04T15:57:43+00:00
+Interface: br-free5gc | Filtro: sctp or udp port 8805 or udp port 2152

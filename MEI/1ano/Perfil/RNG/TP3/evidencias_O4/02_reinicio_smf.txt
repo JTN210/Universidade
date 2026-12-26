@@ -1,0 +1,115 @@
+Reinício controlado do SMF UTC: 2026-12-11T14:25:50+00:00
+=== IPS ATUAIS NA REDE br-free5gc ===
+amf        : 10.100.200.6
+smf        : 10.100.200.12
+i-upf      : 10.100.200.2
+psa-upf    : 10.100.200.4
+ueransim   : 10.100.200.7
+=== CONFIRMACAO DO FICHEIRO MONTADO DENTRO DO CONTENTOR SMF ===
+    specificPath:
+      - dest: 9.9.9.9/32
+        path: [I-UPF]
+
+=== LOGS DE ARRANQUE E PFCP DO SMF ===
+2026-12-11T14:25:51.198249957Z 2026-12-11T14:25:51.197652922Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:25:51.198405462Z 2026-12-11T14:25:51.197651802Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:25:51.199716313Z 2026-12-11T14:25:51.199600040Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:25:51.199724465Z 2026-12-11T14:25:51.199653938Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:25:56.200126201Z 2026-12-11T14:25:56.199838436Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:25:56.200670407Z 2026-12-11T14:25:56.199870300Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:25:56.202102660Z 2026-12-11T14:25:56.201729367Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:25:56.202126770Z 2026-12-11T14:25:56.202049597Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:01.203387191Z 2026-12-11T14:26:01.202828828Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:01.203453453Z 2026-12-11T14:26:01.202854596Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:01.204485790Z 2026-12-11T14:26:01.204358048Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:01.204507121Z 2026-12-11T14:26:01.204390380Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:02.052502579Z 2026-12-11T14:26:02.052316920Z[36m [INFO][SMF][Main] [0mCanceled association to UPF[[psa-upf.free5gc.org](10.100.200.4)]
+2026-12-11T14:26:02.052552620Z 2026-12-11T14:26:02.052360315Z[36m [INFO][SMF][Main] [0mCanceled association to UPF[[i-upf.free5gc.org](10.100.200.2)]
+2026-12-11T14:26:02.052566959Z 2026-12-11T14:26:02.052400677Z[36m [INFO][SMF][Main] [0mRelease all resources of UPF [i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:02.052569686Z 2026-12-11T14:26:02.052414517Z[36m [INFO][SMF][Main] [0mCanceled SMF PFCP context
+2026-12-11T14:26:02.052576434Z 2026-12-11T14:26:02.052370827Z[36m [INFO][SMF][Main] [0mRelease all resources of UPF [psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:02.052586255Z 2026-12-11T14:26:02.052426058Z[36m [INFO][SMF][Main] [0mCanceled SMF PFCP context
+2026-12-11T14:26:02.575842847Z 2026-12-11T14:26:02.575550624Z[36m [INFO][SMF][SBI] [0mStop SBI server (listen on smf.free5gc.org:8000)
+2026-12-11T14:26:02.575846704Z 2026-12-11T14:26:02.575692044Z[36m [INFO][SMF][SBI] [0mSBI server (listen on smf.free5gc.org:8000) stopped
+2026-12-11T14:26:02.928996979Z 2026-12-11T14:26:02.928743062Z[36m [INFO][SMF][CFG] [0mRead config from [./config/uerouting.yaml]
+2026-12-11T14:26:02.929368990Z 2026-12-11T14:26:02.929317911Z[36m [INFO][SMF][CTX] [0mEndpoints: [psa-upf.free5gc.org]
+2026-12-11T14:26:02.930766295Z 2026-12-11T14:26:02.930630696Z[36m [INFO][SMF][CTX] [0mEndpoints: [i-upf.free5gc.org]
+2026-12-11T14:26:02.930797966Z 2026-12-11T14:26:02.930664759Z[36m [INFO][SMF][CTX] [0mEndpoints: [i-upf.free5gc.org]
+2026-12-11T14:26:02.932270713Z 2026-12-11T14:26:02.932220347Z[37m [DEBU][SMF][Init] [0mPSA-UPF is Anchor UPF
+2026-12-11T14:26:02.948715017Z 2026-12-11T14:26:02.947253495Z[36m [INFO][SMF][SBI] [0mStart SBI server (listen on smf.free5gc.org:8000)
+2026-12-11T14:26:02.949331449Z 2026-12-11T14:26:02.949236029Z[36m [INFO][SMF][PFCP] [0mListen on 10.100.200.12:8805
+2026-12-11T14:26:02.949506402Z 2026-12-11T14:26:02.949336975Z[36m [INFO][SMF][PFCP] [0mPfcp running... [2026-12-11 14:26:02.949300277 +0000 UTC m=+0.041573159]
+2026-12-11T14:26:03.951535446Z 2026-12-11T14:26:03.951349460Z[36m [INFO][SMF][Main] [0mSending PFCP Association Request to UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:03.951643312Z 2026-12-11T14:26:03.951349410Z[36m [INFO][SMF][Main] [0mSending PFCP Association Request to UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:03.952851772Z 2026-12-11T14:26:03.952576962Z[36m [INFO][SMF][Main] [0mReceived PFCP Association Setup Accepted Response from UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:03.952882557Z 2026-12-11T14:26:03.952588869Z[36m [INFO][SMF][Main] [0mReceived PFCP Association Setup Accepted Response from UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:03.953031508Z 2026-12-11T14:26:03.952976064Z[36m [INFO][SMF][Main] [0mUPF(10.100.200.4) setup association
+2026-12-11T14:26:03.953036709Z 2026-12-11T14:26:03.952982882Z[36m [INFO][SMF][Main] [0mUPF(10.100.200.2) setup association
+2026-12-11T14:26:03.953115397Z 2026-12-11T14:26:03.953020354Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:03.953118349Z 2026-12-11T14:26:03.953003155Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:03.953732084Z 2026-12-11T14:26:03.953644389Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:03.953751054Z 2026-12-11T14:26:03.953646302Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:08.958190300Z 2026-12-11T14:26:08.957847426Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:08.958367227Z 2026-12-11T14:26:08.957882415Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:08.959480085Z 2026-12-11T14:26:08.959369165Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:08.960147677Z 2026-12-11T14:26:08.960055504Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:13.961939379Z 2026-12-11T14:26:13.961645844Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:13.962013773Z 2026-12-11T14:26:13.961653873Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:13.963232166Z 2026-12-11T14:26:13.963135363Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:13.963412462Z 2026-12-11T14:26:13.963296933Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:18.969732342Z 2026-12-11T14:26:18.969527845Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:18.969772175Z 2026-12-11T14:26:18.969552697Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:18.971073052Z 2026-12-11T14:26:18.970914362Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:18.971095564Z 2026-12-11T14:26:18.970937616Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:23.976308661Z 2026-12-11T14:26:23.976022198Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:23.976591755Z 2026-12-11T14:26:23.976042817Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:23.977769928Z 2026-12-11T14:26:23.977677175Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:23.977795412Z 2026-12-11T14:26:23.977699707Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:28.982625322Z 2026-12-11T14:26:28.982225335Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:28.982806921Z 2026-12-11T14:26:28.982260181Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:28.983877797Z 2026-12-11T14:26:28.983686734Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:28.983903647Z 2026-12-11T14:26:28.983721743Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:33.990891036Z 2026-12-11T14:26:33.990613315Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:33.990953003Z 2026-12-11T14:26:33.990629395Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:33.992115026Z 2026-12-11T14:26:33.992000229Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:33.992148854Z 2026-12-11T14:26:33.992002804Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:39.020023057Z 2026-12-11T14:26:39.018906435Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:39.021401890Z 2026-12-11T14:26:39.020022579Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:39.022272463Z 2026-12-11T14:26:39.022142798Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:39.022303065Z 2026-12-11T14:26:39.022225150Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:44.023091155Z 2026-12-11T14:26:44.022807440Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:44.023158263Z 2026-12-11T14:26:44.022838399Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:44.024458906Z 2026-12-11T14:26:44.024325394Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:44.024468758Z 2026-12-11T14:26:44.024326951Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:49.026831972Z 2026-12-11T14:26:49.026584579Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:49.026979345Z 2026-12-11T14:26:49.026617287Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:49.027821636Z 2026-12-11T14:26:49.027727824Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:49.027843405Z 2026-12-11T14:26:49.027758030Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:54.029860074Z 2026-12-11T14:26:54.029516244Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:54.029963829Z 2026-12-11T14:26:54.029588989Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:54.031134400Z 2026-12-11T14:26:54.030998628Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:54.031179820Z 2026-12-11T14:26:54.031035052Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:59.032068597Z 2026-12-11T14:26:59.031739839Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:59.032467119Z 2026-12-11T14:26:59.031758951Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:26:59.033367612Z 2026-12-11T14:26:59.033267603Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:26:59.033377382Z 2026-12-11T14:26:59.033331301Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:27:04.036648857Z 2026-12-11T14:27:04.035895096Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:27:04.036719903Z 2026-12-11T14:27:04.035944678Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:27:04.037659954Z 2026-12-11T14:27:04.037533647Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:27:04.037744261Z 2026-12-11T14:27:04.037685112Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:27:09.043520105Z 2026-12-11T14:27:09.043199804Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:27:09.044003493Z 2026-12-11T14:27:09.043221145Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:27:09.045391313Z 2026-12-11T14:27:09.045235086Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:27:09.045476536Z 2026-12-11T14:27:09.045253618Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:27:14.046900382Z 2026-12-11T14:27:14.046418439Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:27:14.046972873Z 2026-12-11T14:27:14.046455260Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:27:14.048404311Z 2026-12-11T14:27:14.048322987Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:27:14.048414468Z 2026-12-11T14:27:14.048351269Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:27:19.053944232Z 2026-12-11T14:27:19.053612919Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:27:19.054014657Z 2026-12-11T14:27:19.053633467Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:27:19.055021266Z 2026-12-11T14:27:19.054832747Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:27:19.055031128Z 2026-12-11T14:27:19.054835149Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:27:24.056787253Z 2026-12-11T14:27:24.056503030Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:27:24.056880678Z 2026-12-11T14:27:24.056512901Z[37m [DEBU][SMF][Main] [0mSending PFCP Heartbeat Request to UPF[psa-upf.free5gc.org](10.100.200.4)
+2026-12-11T14:27:24.058060276Z 2026-12-11T14:27:24.057992060Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[i-upf.free5gc.org](10.100.200.2)
+2026-12-11T14:27:24.058093799Z 2026-12-11T14:27:24.058007468Z[37m [DEBU][SMF][Main] [0mReceived PFCP Heartbeat Response from UPF[psa-upf.free5gc.org](10.100.200.4)

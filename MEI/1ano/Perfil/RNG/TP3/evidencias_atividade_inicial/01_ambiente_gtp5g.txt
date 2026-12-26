@@ -1,0 +1,19 @@
+=== SISTEMA OPERATIVO E KERNEL ===
+No LSB modules are available.
+Distributor ID:	Ubuntu
+Description:	Ubuntu 22.04.5 LTS
+Release:	22.04
+Codename:	jammy
+6.8.0-149-generic
+
+=== MODULO GTP5G ===
+gtp5g                 155648  0
+udp_tunnel             32768  2 gtp5g,sctp
+filename:       /lib/modules/6.8.0-149-generic/kernel/drivers/net/gtp5g.ko
+version:        0.9.14
+srcversion:     D11468E01AB89152BF6ED97
+vermagic:       6.8.0-149-generic SMP preempt mod_unload modversions 
+
+=== VERSOES DOCKER E COMPOSE ===
+Docker version 29.10.1, build c48360f
+Docker Compose version v5.8.0

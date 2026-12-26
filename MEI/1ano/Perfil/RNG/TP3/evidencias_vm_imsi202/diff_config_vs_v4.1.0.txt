@@ -1,0 +1,70 @@
+# free5gc-compose: tag v4.1.0 = af9bb2f9cf757d0b33e5d616c08a470d172a42d1
+# HEAD local: 0efc8d5c7714ad98edaab48160d831a5de5bf6f9 (v4.1.0-2-g0efc8d5)
+diff --git a/config/ULCL/smfcfg.yaml b/config/ULCL/smfcfg.yaml
+index f139280..4d9f636 100644
+--- a/config/ULCL/smfcfg.yaml
++++ b/config/ULCL/smfcfg.yaml
+@@ -104,5 +104,5 @@ configuration:
+   ulcl: true
+ logger: # log output setting
+   enable: true # true or false
+-  level: info # how detailed to output, value: trace, debug, info, warn, error, fatal, panic
++  level: debug # how detailed to output, value: trace, debug, info, warn, error, fatal, panic
+   reportCaller: false # enable the caller report or not, value: true or false
+diff --git a/config/ULCL/uerouting.yaml b/config/ULCL/uerouting.yaml
+index 924c727..56ea83f 100644
+--- a/config/ULCL/uerouting.yaml
++++ b/config/ULCL/uerouting.yaml
+@@ -5,7 +5,7 @@ info:
+ ueRoutingInfo: # the list of UE routing information
+   UE1: # Group Name
+     members:
+-      - imsi-208930000000001 # Subscription Permanent Identifier of the UE
++      - imsi-208930000000202 # Subscription Permanent Identifier of the UE
+     topology: # Network topology for this group (Uplink: A->B, Downlink: B->A)
+       # default path derived from this topology
+       # node name should be consistent with smfcfg.yaml
+diff --git a/config/ULCL/upfcfg-i-upf.yaml b/config/ULCL/upfcfg-i-upf.yaml
+index 39f1883..b28984f 100644
+--- a/config/ULCL/upfcfg-i-upf.yaml
++++ b/config/ULCL/upfcfg-i-upf.yaml
+@@ -27,5 +27,5 @@ dnnList:
+ 
+ logger: # log output setting
+   enable: true # true or false
+-  level: info # how detailed to output, value: trace, debug, info, warn, error, fatal, panic
++  level: debug # how detailed to output, value: trace, debug, info, warn, error, fatal, panic
+   reportCaller: false # enable the caller report or not, value: true or false
+diff --git a/config/ULCL/upfcfg-psa-upf.yaml b/config/ULCL/upfcfg-psa-upf.yaml
+index bd21f44..9fa9340 100644
+--- a/config/ULCL/upfcfg-psa-upf.yaml
++++ b/config/ULCL/upfcfg-psa-upf.yaml
+@@ -23,5 +23,5 @@ dnnList:
+ 
+ logger: # log output setting
+   enable: true # true or false
+-  level: info # how detailed to output, value: trace, debug, info, warn, error, fatal, panic
++  level: debug # how detailed to output, value: trace, debug, info, warn, error, fatal, panic
+   reportCaller: false # enable the caller report or not, value: true or false
+diff --git a/config/amfcfg.yaml b/config/amfcfg.yaml
+index c514dc5..a794bc7 100644
+--- a/config/amfcfg.yaml
++++ b/config/amfcfg.yaml
+@@ -133,5 +133,5 @@ configuration:
+ 
+ logger: # log output setting
+   enable: true # true or false
+-  level: info # how detailed to output, value: trace, debug, info, warn, error, fatal, panic
++  level: debug # how detailed to output, value: trace, debug, info, warn, error, fatal, panic
+   reportCaller: false # enable the caller report or not, value: true or false
+diff --git a/config/uecfg-ulcl.yaml b/config/uecfg-ulcl.yaml
+index bc11c1f..838a041 100644
+--- a/config/uecfg-ulcl.yaml
++++ b/config/uecfg-ulcl.yaml
+@@ -1,5 +1,5 @@
+ # IMSI number of the UE. IMSI = [MCC|MNC|MSISDN] (In total 15 digits)
+-supi: "imsi-208930000000001"
++supi: "imsi-208930000000202"
+ # Mobile Country Code value of HPLMN
+ mcc: "208"
+ # Mobile Network Code value of HPLMN (2 or 3 digits)

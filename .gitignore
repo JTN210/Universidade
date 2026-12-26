@@ -34,3 +34,6 @@ venv/
 *.synctex.gz
 *.fls
 *.fdb_latexmk
+
+# Vagrant (estado local das VMs, inclui chaves SSH)
+.vagrant/

@@ -1,0 +1,41 @@
+17:44:25.027 === c4
+17:44:25.148 start n1 --bootstrap --stream f1
+17:44:30.168 start n3 
+17:44:31.191 start n4 
+17:44:32.208 start n5 
+17:44:33.230 start n6 
+17:44:34.253 start n7 
+17:44:35.271 start n8 
+17:44:36.285 start n10 
+17:44:37.295 start n24 
+17:44:38.314 start n25 
+17:44:39.323 start n22 
+17:44:40.331 start n23 
+17:44:41.339 start n20 
+17:44:42.358 start n21 
+17:44:43.365 start n18 
+17:44:44.382 start n19 
+17:44:45.391 start n11 
+17:44:46.411 start n12 
+17:44:47.421 start n17 
+17:44:56.433 start n9 --quero 10.0.0.20/f1
+17:45:41.459 1 inicial: n1 n3 n8 n5 n9 ; 10.0.0.20/f1: frame #360, perdidos 0
+17:45:41.585 screenshots 1inicial
+17:45:41.608 netem n3 (eth3) - n8 (eth0): delay 50ms
+17:46:41.632 2 com atraso: n1 n3 n20 n5 n9 ; 10.0.0.20/f1: frame #959, perdidos 0
+17:46:41.721 screenshots 2degradado
+17:46:41.745 netem n3 (eth3) - n8 (eth0): off
+17:48:21.766 3 sem atraso: n1 n3 n20 n5 n9 ; 10.0.0.20/f1: frame #1957, perdidos 0
+17:48:21.859 screenshots 3recuperado
+17:48:21.891 netem n3 (eth1) - n20 (eth0): loss 10%
+17:49:21.912 4 com perda: n1 n3 n8 n5 n9 ; 10.0.0.20/f1: frame #2555, perdidos 79
+17:49:21.994 screenshots 4perda
+17:49:22.016 netem n3 (eth1) - n20 (eth0): off
+17:50:22.040 5 sem perda: n1 n3 n8 n5 n9 ; 10.0.0.20/f1: frame #3154, perdidos 79
+17:50:22.067 stop fora do caminho: n22
+17:50:42.084 6 caminho: n1 n3 n8 n5 n9 ; 10.0.0.20/f1: frame #3354, perdidos 79
+17:50:42.209 screenshots 5foradocaminho
+17:50:42.226 stop no caminho: n8
+17:51:12.249 7 após falha: n1 n3 n20 n5 n9 ; 10.0.0.20/f1: frame #3653, perdidos 129
+17:51:12.332 screenshots 6falha
+17:51:13.352 fim

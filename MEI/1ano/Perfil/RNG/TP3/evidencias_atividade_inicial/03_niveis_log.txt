@@ -1,0 +1,5 @@
+=== NIVEIS DE LOG ATIVOS ===
+2026-11-27T15:37:46.426817092Z[36m [INFO][AMF][Main] [0mLog level is set to [debug]
+2026-11-27T16:21:00.604637686Z[36m [INFO][SMF][Main] [0mLog level is set to [debug]
+2026-11-27T15:37:46.039664374Z[36m [INFO][UPF][Main] [0mLog level is set to [debug]
+2026-11-27T15:37:46.038337895Z[36m [INFO][UPF][Main] [0mLog level is set to [debug]

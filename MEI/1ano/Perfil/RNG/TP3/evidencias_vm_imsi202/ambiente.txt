@@ -1,0 +1,6 @@
+Description:	Ubuntu 24.04.5 LTS
+6.8.0-151-generic
+version:        0.9.16
+vermagic:       6.8.0-151-generic SMP preempt mod_unload modversions aarch64
+Docker version 29.10.1, build c48360f
+Docker Compose version v5.8.1

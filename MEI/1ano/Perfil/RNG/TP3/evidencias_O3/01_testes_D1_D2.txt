@@ -1,0 +1,27 @@
+=== INICIO O3 UTC: 2026-12-04T16:21:01+00:00 ===
+=== IP DO UE ===
+4: uesimtun0: <POINTOPOINT,PROMISC,NOTRAILERS,UP,LOWER_UP> mtu 1400 qdisc fq_codel state UNKNOWN group default qlen 500
+    inet 10.60.0.2/16 scope global uesimtun0
+       valid_lft forever preferred_lft forever
+=== TESTE D1 (8.8.8.8 - percurso predefinido via I-UPF -> PSA-UPF) ===
+Timestamp D1: 2026-12-04T16:21:01+00:00
+PING 8.8.8.8 (8.8.8.8) from 10.60.0.2 uesimtun0: 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=60 time=117 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=60 time=47.3 ms
+64 bytes from 8.8.8.8: icmp_seq=3 ttl=60 time=36.5 ms
+64 bytes from 8.8.8.8: icmp_seq=4 ttl=60 time=180 ms
+
+--- 8.8.8.8 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3059ms
+rtt min/avg/max/mdev = 36.465/95.072/180.015/57.873 ms
+=== TESTE D2 (1.0.0.1 - specificPath ULCL via I-UPF) ===
+Timestamp D2: 2026-12-04T16:21:06+00:00
+PING 1.0.0.1 (1.0.0.1) from 10.60.0.2 uesimtun0: 56(84) bytes of data.
+64 bytes from 1.0.0.1: icmp_seq=1 ttl=60 time=68.4 ms
+64 bytes from 1.0.0.1: icmp_seq=2 ttl=60 time=104 ms
+64 bytes from 1.0.0.1: icmp_seq=3 ttl=60 time=32.7 ms
+64 bytes from 1.0.0.1: icmp_seq=4 ttl=60 time=54.1 ms
+
+--- 1.0.0.1 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3031ms
+rtt min/avg/max/mdev = 32.746/64.874/104.306/26.058 ms

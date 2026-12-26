@@ -1,0 +1,2 @@
+T_A (inicio Tentativa A): 2026-12-04T15:59:37+00:00
+T_B (inicio Tentativa B): 2026-12-04T16:14:22+00:00

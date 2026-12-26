@@ -1,0 +1,4424 @@
+Frame 1828: 1181 bytes on wire (9448 bits), 1181 bytes captured (9448 bits)
+Ethernet II, Src: 3a:59:88:0f:1f:93 (3a:59:88:0f:1f:93), Dst: da:2f:0e:f6:dd:42 (da:2f:0e:f6:dd:42)
+Internet Protocol Version 4, Src: 10.100.200.8, Dst: 10.100.200.4
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+Packet Forwarding Control Protocol
+    Flags: 0x23, Message Priority (MP), SEID (S)
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..1. = Message Priority (MP): True
+        .... ...1 = SEID (S): True
+    Message Type: PFCP Session Establishment Request (50)
+    Length: 1135
+    SEID: 0x0000000000000000
+    Sequence Number: 13
+    .... .... .... .... 0000 .... = Message Priority: 0
+    .... 0000 = Spare: 0
+    Node ID : FQDN: smf.free5gc.org
+        IE Type: Node ID (60)
+        IE Length: 17
+        0000 .... = Spare: 0
+        .... 0010 = Address Type: FQDN (2)
+        FQDN: smf.free5gc.org
+    F-SEID : SEID: 0x0000000000000002, IPv4 10.100.200.8
+        IE Type: F-SEID (57)
+        IE Length: 13
+        0... .... = Spare: 0
+        .0.. .... = Spare: 0
+        ..0. .... = Spare: 0
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Spare: 0
+        .... ..1. = V4 (IPv4): Present
+        .... ...0 = V6 (IPv6): Not Present
+        SEID: 0x0000000000000002
+        IPv4 address: 10.100.200.8
+    Create PDR : [Grouped IE]: PDR ID: 1
+        IE Type: Create PDR (1)
+        IE Length: 152
+        PDR ID : 1
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 1
+        Precedence : 255
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 255
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 81
+            Source Interface : Access
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Source Interface: Access (0)
+            F-TEID : TEID: 0x00000002, IPv4 10.100.200.4
+                IE Type: F-TEID (21)
+                IE Length: 9
+                0000 .... = Spare: 0
+                .... 0... = CHID (CHOOSE_ID): False
+                .... .0.. = CH (CHOOSE): False
+                .... ..0. = V6 (IPv6): Not Present
+                .... ...1 = V4 (IPv4): Present
+                TEID: 0x00000002
+                IPv4 address: 10.100.200.4
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .0.. = S/D: Source IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 38
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 34
+                Flow Description: permit out ip from any to assigned
+        Outer Header Removal : GTP-U/UDP/IPv4
+            IE Type: Outer Header Removal (95)
+            IE Length: 1
+            Outer Header Removal Description: GTP-U/UDP/IPv4 (0)
+        FAR ID : Dynamic by CP 1
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = FAR ID: 1
+        URR ID : Dynamic by CP 3
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = URR ID: 3
+        URR ID : Dynamic by CP 4
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = URR ID: 4
+        URR ID : Dynamic by CP 7
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0111 = URR ID: 7
+        QER ID : Dynamic by CP 2
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = QER ID: 2
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+    Create PDR : [Grouped IE]: PDR ID: 2
+        IE Type: Create PDR (1)
+        IE Length: 134
+        PDR ID : 2
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 2
+        Precedence : 255
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 255
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 68
+            Source Interface : Core
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Source Interface: Core (1)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .1.. = S/D: Destination IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 38
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 34
+                Flow Description: permit out ip from any to assigned
+        FAR ID : Dynamic by CP 2
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = FAR ID: 2
+        URR ID : Dynamic by CP 3
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = URR ID: 3
+        URR ID : Dynamic by CP 4
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = URR ID: 4
+        URR ID : Dynamic by CP 7
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0111 = URR ID: 7
+        QER ID : Dynamic by CP 2
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = QER ID: 2
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+    Create PDR : [Grouped IE]: PDR ID: 3
+        IE Type: Create PDR (1)
+        IE Length: 167
+        PDR ID : 3
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 3
+        Precedence : 128
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 128
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 88
+            Source Interface : Access
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Source Interface: Access (0)
+            F-TEID : TEID: 0x00000002, IPv4 10.100.200.4
+                IE Type: F-TEID (21)
+                IE Length: 9
+                0000 .... = Spare: 0
+                .... 0... = CHID (CHOOSE_ID): False
+                .... .0.. = CH (CHOOSE): False
+                .... ..0. = V6 (IPv6): Not Present
+                .... ...1 = V4 (IPv4): Present
+                TEID: 0x00000002
+                IPv4 address: 10.100.200.4
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .0.. = S/D: Source IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 45
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 41
+                Flow Description: permit out ip from 1.1.1.1/32 to assigned
+        Outer Header Removal : GTP-U/UDP/IPv4
+            IE Type: Outer Header Removal (95)
+            IE Length: 1
+            Outer Header Removal Description: GTP-U/UDP/IPv4 (0)
+        FAR ID : Dynamic by CP 3
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = FAR ID: 3
+        URR ID : Dynamic by CP 3
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = URR ID: 3
+        URR ID : Dynamic by CP 4
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = URR ID: 4
+        URR ID : Dynamic by CP 8
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 1000 = URR ID: 8
+        URR ID : Dynamic by CP 7
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0111 = URR ID: 7
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+        QER ID : Dynamic by CP 3
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = QER ID: 3
+    Create PDR : [Grouped IE]: PDR ID: 4
+        IE Type: Create PDR (1)
+        IE Length: 149
+        PDR ID : 4
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 4
+        Precedence : 128
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 128
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 75
+            Source Interface : Core
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Source Interface: Core (1)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .1.. = S/D: Destination IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 45
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 41
+                Flow Description: permit out ip from 1.1.1.1/32 to assigned
+        FAR ID : Dynamic by CP 4
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = FAR ID: 4
+        URR ID : Dynamic by CP 3
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = URR ID: 3
+        URR ID : Dynamic by CP 4
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = URR ID: 4
+        URR ID : Dynamic by CP 8
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 1000 = URR ID: 8
+        URR ID : Dynamic by CP 7
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0111 = URR ID: 7
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+        QER ID : Dynamic by CP 3
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = QER ID: 3
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 1
+        IE Type: Create FAR (3)
+        IE Length: 34
+        FAR ID : Dynamic by CP 1
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = FAR ID: 1
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 17
+            Destination Interface : Core
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Interface: Core (1)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 2
+        IE Type: Create FAR (3)
+        IE Length: 36
+        FAR ID : Dynamic by CP 2
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = FAR ID: 2
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 19
+            Destination Interface : Access
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Interface: Access (0)
+            Outer Header Creation : 
+                IE Type: Outer Header Creation (84)
+                IE Length: 10
+                Outer Header Creation Description: N19 Indication  (256)
+                TEID: 0x00000001
+                IPv4 Address: 10.100.200.3
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 3
+        IE Type: Create FAR (3)
+        IE Length: 34
+        FAR ID : Dynamic by CP 3
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = FAR ID: 3
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 17
+            Destination Interface : Core
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Interface: Core (1)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 4
+        IE Type: Create FAR (3)
+        IE Length: 36
+        FAR ID : Dynamic by CP 4
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = FAR ID: 4
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 19
+            Destination Interface : Access
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Interface: Access (0)
+            Outer Header Creation : 
+                IE Type: Outer Header Creation (84)
+                IE Length: 10
+                Outer Header Creation Description: N19 Indication  (256)
+                TEID: 0x00000001
+                IPv4 Address: 10.100.200.3
+    Create URR : [Grouped IE]: URR ID: Dynamic by CP 7
+        IE Type: Create URR (6)
+        IE Length: 45
+        URR ID : Dynamic by CP 7
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0111 = URR ID: 7
+        Measurement Method : 
+            IE Type: Measurement Method (62)
+            IE Length: 1
+            0000 0... = Spare: 0
+            .... .0.. = EVENT (Event): False
+            .... ..1. = VOLUM (Volume): True
+            .... ...0 = DURAT (Duration): False
+        Reporting Triggers : 
+            IE Type: Reporting Triggers (37)
+            IE Length: 2
+            0... .... = LIUSA (Linked Usage Reporting): False
+            .0.. .... = DROTH (Dropped DL Traffic Threshold): False
+            ..0. .... = STOPT (Stop of Traffic): False
+            ...0 .... = START (Start of Traffic): False
+            .... 0... = QUHTI (Quota Holding Time): False
+            .... .0.. = TIMTH (Time Threshold): False
+            .... ..1. = VOLTH (Volume Threshold): True
+            .... ...0 = PERIO (Periodic Reporting): False
+            0... .... = QUVTI (Quota Validity Time): False
+            .0.. .... = IPMJL (IP Multicast Join/Leave): False
+            ..0. .... = EVEQU (Event Quota): False
+            ...0 .... = EVETH (Event Threshold): False
+            .... 0... = MACAR (MAC Addresses Reporting): False
+            .... .0.. = ENVCL (Envelope Closure): False
+            .... ..0. = TIMQU (Time Quota): False
+            .... ...0 = VOLQU (Volume Quota): False
+        Volume Threshold : 
+            IE Type: Volume Threshold (31)
+            IE Length: 17
+            0000 0... = Spare: 0
+            .... .1.. = DLVOL: True
+            .... ..1. = ULVOL: True
+            .... ...0 = TOVOL: False
+            Uplink Volume: 1000
+            Downlink Volume: 1000
+        Measurement Information : 
+            IE Type: Measurement Information (100)
+            IE Length: 1
+            0... .... = CIAM (Control of Inactive Measurement): False
+            .0.. .... = ASPOC (Applicable for Start Pause of Charging): False
+            ..0. .... = SSPOC (Send Start Pause of Charging): False
+            ...0 .... = MNOP (Measurement of Number of Packets): False
+            .... 0... = ISTM (Immediate Start Time Metering): False
+            .... .0.. = RADI (Reduced Application Detection Information): False
+            .... ..0. = INAM (Inactive Measurement): False
+            .... ...0 = MBQE (Measurement Before QoS Enforcement): False
+    Create URR : [Grouped IE]: URR ID: Dynamic by CP 8
+        IE Type: Create URR (6)
+        IE Length: 45
+        URR ID : Dynamic by CP 8
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 1000 = URR ID: 8
+        Measurement Method : 
+            IE Type: Measurement Method (62)
+            IE Length: 1
+            0000 0... = Spare: 0
+            .... .0.. = EVENT (Event): False
+            .... ..1. = VOLUM (Volume): True
+            .... ...0 = DURAT (Duration): False
+        Reporting Triggers : 
+            IE Type: Reporting Triggers (37)
+            IE Length: 2
+            0... .... = LIUSA (Linked Usage Reporting): False
+            .0.. .... = DROTH (Dropped DL Traffic Threshold): False
+            ..0. .... = STOPT (Stop of Traffic): False
+            ...0 .... = START (Start of Traffic): False
+            .... 0... = QUHTI (Quota Holding Time): False
+            .... .0.. = TIMTH (Time Threshold): False
+            .... ..1. = VOLTH (Volume Threshold): True
+            .... ...0 = PERIO (Periodic Reporting): False
+            0... .... = QUVTI (Quota Validity Time): False
+            .0.. .... = IPMJL (IP Multicast Join/Leave): False
+            ..0. .... = EVEQU (Event Quota): False
+            ...0 .... = EVETH (Event Threshold): False
+            .... 0... = MACAR (MAC Addresses Reporting): False
+            .... .0.. = ENVCL (Envelope Closure): False
+            .... ..0. = TIMQU (Time Quota): False
+            .... ...0 = VOLQU (Volume Quota): False
+        Volume Threshold : 
+            IE Type: Volume Threshold (31)
+            IE Length: 17
+            0000 0... = Spare: 0
+            .... .1.. = DLVOL: True
+            .... ..1. = ULVOL: True
+            .... ...0 = TOVOL: False
+            Uplink Volume: 1000
+            Downlink Volume: 1000
+        Measurement Information : 
+            IE Type: Measurement Information (100)
+            IE Length: 1
+            0... .... = CIAM (Control of Inactive Measurement): False
+            .0.. .... = ASPOC (Applicable for Start Pause of Charging): False
+            ..0. .... = SSPOC (Send Start Pause of Charging): False
+            ...0 .... = MNOP (Measurement of Number of Packets): False
+            .... 0... = ISTM (Immediate Start Time Metering): False
+            .... .0.. = RADI (Reduced Application Detection Information): False
+            .... ..0. = INAM (Inactive Measurement): False
+            .... ...0 = MBQE (Measurement Before QoS Enforcement): False
+    Create URR : [Grouped IE]: URR ID: Dynamic by CP 3
+        IE Type: Create URR (6)
+        IE Length: 53
+        URR ID : Dynamic by CP 3
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = URR ID: 3
+        Measurement Method : 
+            IE Type: Measurement Method (62)
+            IE Length: 1
+            0000 0... = Spare: 0
+            .... .0.. = EVENT (Event): False
+            .... ..1. = VOLUM (Volume): True
+            .... ...0 = DURAT (Duration): False
+        Reporting Triggers : 
+            IE Type: Reporting Triggers (37)
+            IE Length: 2
+            0... .... = LIUSA (Linked Usage Reporting): False
+            .0.. .... = DROTH (Dropped DL Traffic Threshold): False
+            ..0. .... = STOPT (Stop of Traffic): False
+            ...0 .... = START (Start of Traffic): False
+            .... 0... = QUHTI (Quota Holding Time): False
+            .... .0.. = TIMTH (Time Threshold): False
+            .... ..1. = VOLTH (Volume Threshold): True
+            .... ...1 = PERIO (Periodic Reporting): True
+            0... .... = QUVTI (Quota Validity Time): False
+            .0.. .... = IPMJL (IP Multicast Join/Leave): False
+            ..0. .... = EVEQU (Event Quota): False
+            ...0 .... = EVETH (Event Threshold): False
+            .... 0... = MACAR (MAC Addresses Reporting): False
+            .... .0.. = ENVCL (Envelope Closure): False
+            .... ..0. = TIMQU (Time Quota): False
+            .... ...0 = VOLQU (Volume Quota): False
+        Measurement Period : 10
+            IE Type: Measurement Period (64)
+            IE Length: 4
+            Measurement Period: 10
+        Volume Threshold : 
+            IE Type: Volume Threshold (31)
+            IE Length: 17
+            0000 0... = Spare: 0
+            .... .1.. = DLVOL: True
+            .... ..1. = ULVOL: True
+            .... ...0 = TOVOL: False
+            Uplink Volume: 1000
+            Downlink Volume: 1000
+        Measurement Information : 
+            IE Type: Measurement Information (100)
+            IE Length: 1
+            0... .... = CIAM (Control of Inactive Measurement): False
+            .0.. .... = ASPOC (Applicable for Start Pause of Charging): False
+            ..0. .... = SSPOC (Send Start Pause of Charging): False
+            ...1 .... = MNOP (Measurement of Number of Packets): True
+            .... 0... = ISTM (Immediate Start Time Metering): False
+            .... .0.. = RADI (Reduced Application Detection Information): False
+            .... ..0. = INAM (Inactive Measurement): False
+            .... ...1 = MBQE (Measurement Before QoS Enforcement): True
+    Create URR : [Grouped IE]: URR ID: Dynamic by CP 4
+        IE Type: Create URR (6)
+        IE Length: 53
+        URR ID : Dynamic by CP 4
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = URR ID: 4
+        Measurement Method : 
+            IE Type: Measurement Method (62)
+            IE Length: 1
+            0000 0... = Spare: 0
+            .... .0.. = EVENT (Event): False
+            .... ..1. = VOLUM (Volume): True
+            .... ...0 = DURAT (Duration): False
+        Reporting Triggers : 
+            IE Type: Reporting Triggers (37)
+            IE Length: 2
+            0... .... = LIUSA (Linked Usage Reporting): False
+            .0.. .... = DROTH (Dropped DL Traffic Threshold): False
+            ..0. .... = STOPT (Stop of Traffic): False
+            ...0 .... = START (Start of Traffic): False
+            .... 0... = QUHTI (Quota Holding Time): False
+            .... .0.. = TIMTH (Time Threshold): False
+            .... ..1. = VOLTH (Volume Threshold): True
+            .... ...1 = PERIO (Periodic Reporting): True
+            0... .... = QUVTI (Quota Validity Time): False
+            .0.. .... = IPMJL (IP Multicast Join/Leave): False
+            ..0. .... = EVEQU (Event Quota): False
+            ...0 .... = EVETH (Event Threshold): False
+            .... 0... = MACAR (MAC Addresses Reporting): False
+            .... .0.. = ENVCL (Envelope Closure): False
+            .... ..0. = TIMQU (Time Quota): False
+            .... ...0 = VOLQU (Volume Quota): False
+        Measurement Period : 10
+            IE Type: Measurement Period (64)
+            IE Length: 4
+            Measurement Period: 10
+        Volume Threshold : 
+            IE Type: Volume Threshold (31)
+            IE Length: 17
+            0000 0... = Spare: 0
+            .... .1.. = DLVOL: True
+            .... ..1. = ULVOL: True
+            .... ...0 = TOVOL: False
+            Uplink Volume: 1000
+            Downlink Volume: 1000
+        Measurement Information : 
+            IE Type: Measurement Information (100)
+            IE Length: 1
+            0... .... = CIAM (Control of Inactive Measurement): False
+            .0.. .... = ASPOC (Applicable for Start Pause of Charging): False
+            ..0. .... = SSPOC (Send Start Pause of Charging): False
+            ...1 .... = MNOP (Measurement of Number of Packets): True
+            .... 0... = ISTM (Immediate Start Time Metering): False
+            .... .0.. = RADI (Reduced Application Detection Information): False
+            .... ..0. = INAM (Inactive Measurement): False
+            .... ...0 = MBQE (Measurement Before QoS Enforcement): False
+    Create QER : [Grouped IE]: QER ID: Dynamic by CP 2
+        IE Type: Create QER (7)
+        IE Length: 18
+        QER ID : Dynamic by CP 2
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = QER ID: 2
+        Gate Status : 
+            IE Type: Gate Status (25)
+            IE Length: 1
+            .... 00.. = UL Gate: OPEN (0)
+            .... ..00 = DL Gate: OPEN (0)
+        QFI : 
+            IE Type: QFI (124)
+            IE Length: 1
+            00.. .... = Spare: 0
+            ..00 0001 = QFI: 0x01
+    Create QER : [Grouped IE]: QER ID: Dynamic by CP 1
+        IE Type: Create QER (7)
+        IE Length: 32
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+        Gate Status : 
+            IE Type: Gate Status (25)
+            IE Length: 1
+            .... 00.. = UL Gate: OPEN (0)
+            .... ..00 = DL Gate: OPEN (0)
+        MBR : 
+            IE Type: MBR (26)
+            IE Length: 10
+            UL MBR: 1000000
+            DL MBR: 1000000
+        QFI : 
+            IE Type: QFI (124)
+            IE Length: 1
+            00.. .... = Spare: 0
+            ..00 0001 = QFI: 0x01
+    Create QER : [Grouped IE]: QER ID: Dynamic by CP 3
+        IE Type: Create QER (7)
+        IE Length: 32
+        QER ID : Dynamic by CP 3
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = QER ID: 3
+        Gate Status : 
+            IE Type: Gate Status (25)
+            IE Length: 1
+            .... 00.. = UL Gate: OPEN (0)
+            .... ..00 = DL Gate: OPEN (0)
+        MBR : 
+            IE Type: MBR (26)
+            IE Length: 10
+            UL MBR: 208000
+            DL MBR: 208000
+        QFI : 
+            IE Type: QFI (124)
+            IE Length: 1
+            00.. .... = Spare: 0
+            ..00 0010 = QFI: 0x02
+    PDN Type : IPv4
+        IE Type: PDN Type (113)
+        IE Length: 1
+        .... .001 = PDN Type: IPv4 (1)
+
+Frame 1829: 1071 bytes on wire (8568 bits), 1071 bytes captured (8568 bits)
+Ethernet II, Src: 3a:59:88:0f:1f:93 (3a:59:88:0f:1f:93), Dst: de:f6:ff:09:a2:ff (de:f6:ff:09:a2:ff)
+Internet Protocol Version 4, Src: 10.100.200.8, Dst: 10.100.200.3
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+Packet Forwarding Control Protocol
+    Flags: 0x23, Message Priority (MP), SEID (S)
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..1. = Message Priority (MP): True
+        .... ...1 = SEID (S): True
+    Message Type: PFCP Session Establishment Request (50)
+    Length: 1025
+    SEID: 0x0000000000000000
+    Sequence Number: 14
+    .... .... .... .... 0000 .... = Message Priority: 0
+    .... 0000 = Spare: 0
+    Node ID : FQDN: smf.free5gc.org
+        IE Type: Node ID (60)
+        IE Length: 17
+        0000 .... = Spare: 0
+        .... 0010 = Address Type: FQDN (2)
+        FQDN: smf.free5gc.org
+    F-SEID : SEID: 0x0000000000000001, IPv4 10.100.200.8
+        IE Type: F-SEID (57)
+        IE Length: 13
+        0... .... = Spare: 0
+        .0.. .... = Spare: 0
+        ..0. .... = Spare: 0
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Spare: 0
+        .... ..1. = V4 (IPv4): Present
+        .... ...0 = V6 (IPv6): Not Present
+        SEID: 0x0000000000000001
+        IPv4 address: 10.100.200.8
+    Create PDR : [Grouped IE]: PDR ID: 1
+        IE Type: Create PDR (1)
+        IE Length: 144
+        PDR ID : 1
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 1
+        Precedence : 255
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 255
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 81
+            Source Interface : Access
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Source Interface: Access (0)
+            F-TEID : TEID: 0x00000002, IPv4 10.100.200.3
+                IE Type: F-TEID (21)
+                IE Length: 9
+                0000 .... = Spare: 0
+                .... 0... = CHID (CHOOSE_ID): False
+                .... .0.. = CH (CHOOSE): False
+                .... ..0. = V6 (IPv6): Not Present
+                .... ...1 = V4 (IPv4): Present
+                TEID: 0x00000002
+                IPv4 address: 10.100.200.3
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .0.. = S/D: Source IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 38
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 34
+                Flow Description: permit out ip from any to assigned
+        Outer Header Removal : GTP-U/UDP/IPv4
+            IE Type: Outer Header Removal (95)
+            IE Length: 1
+            Outer Header Removal Description: GTP-U/UDP/IPv4 (0)
+        FAR ID : Dynamic by CP 1
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = FAR ID: 1
+        URR ID : Dynamic by CP 5
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0101 = URR ID: 5
+        URR ID : Dynamic by CP 6
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0110 = URR ID: 6
+        QER ID : Dynamic by CP 2
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = QER ID: 2
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+    Create PDR : [Grouped IE]: PDR ID: 2
+        IE Type: Create PDR (1)
+        IE Length: 144
+        PDR ID : 2
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 2
+        Precedence : 255
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 255
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 81
+            Source Interface : Core
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Source Interface: Core (1)
+            F-TEID : TEID: 0x00000001, IPv4 10.100.200.3
+                IE Type: F-TEID (21)
+                IE Length: 9
+                0000 .... = Spare: 0
+                .... 0... = CHID (CHOOSE_ID): False
+                .... .0.. = CH (CHOOSE): False
+                .... ..0. = V6 (IPv6): Not Present
+                .... ...1 = V4 (IPv4): Present
+                TEID: 0x00000001
+                IPv4 address: 10.100.200.3
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .1.. = S/D: Destination IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 38
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 34
+                Flow Description: permit out ip from any to assigned
+        Outer Header Removal : GTP-U/UDP/IPv4
+            IE Type: Outer Header Removal (95)
+            IE Length: 1
+            Outer Header Removal Description: GTP-U/UDP/IPv4 (0)
+        FAR ID : Dynamic by CP 2
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = FAR ID: 2
+        URR ID : Dynamic by CP 5
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0101 = URR ID: 5
+        URR ID : Dynamic by CP 6
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0110 = URR ID: 6
+        QER ID : Dynamic by CP 2
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = QER ID: 2
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+    Create PDR : [Grouped IE]: PDR ID: 3
+        IE Type: Create PDR (1)
+        IE Length: 151
+        PDR ID : 3
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 3
+        Precedence : 128
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 128
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 88
+            Source Interface : Access
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Source Interface: Access (0)
+            F-TEID : TEID: 0x00000002, IPv4 10.100.200.3
+                IE Type: F-TEID (21)
+                IE Length: 9
+                0000 .... = Spare: 0
+                .... 0... = CHID (CHOOSE_ID): False
+                .... .0.. = CH (CHOOSE): False
+                .... ..0. = V6 (IPv6): Not Present
+                .... ...1 = V4 (IPv4): Present
+                TEID: 0x00000002
+                IPv4 address: 10.100.200.3
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .0.. = S/D: Source IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 45
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 41
+                Flow Description: permit out ip from 1.1.1.1/32 to assigned
+        Outer Header Removal : GTP-U/UDP/IPv4
+            IE Type: Outer Header Removal (95)
+            IE Length: 1
+            Outer Header Removal Description: GTP-U/UDP/IPv4 (0)
+        FAR ID : Dynamic by CP 3
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = FAR ID: 3
+        URR ID : Dynamic by CP 5
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0101 = URR ID: 5
+        URR ID : Dynamic by CP 6
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0110 = URR ID: 6
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+        QER ID : Dynamic by CP 3
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = QER ID: 3
+    Create PDR : [Grouped IE]: PDR ID: 4
+        IE Type: Create PDR (1)
+        IE Length: 151
+        PDR ID : 4
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 4
+        Precedence : 128
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 128
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 88
+            Source Interface : Core
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Source Interface: Core (1)
+            F-TEID : TEID: 0x00000001, IPv4 10.100.200.3
+                IE Type: F-TEID (21)
+                IE Length: 9
+                0000 .... = Spare: 0
+                .... 0... = CHID (CHOOSE_ID): False
+                .... .0.. = CH (CHOOSE): False
+                .... ..0. = V6 (IPv6): Not Present
+                .... ...1 = V4 (IPv4): Present
+                TEID: 0x00000001
+                IPv4 address: 10.100.200.3
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .1.. = S/D: Destination IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 45
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 41
+                Flow Description: permit out ip from 1.1.1.1/32 to assigned
+        Outer Header Removal : GTP-U/UDP/IPv4
+            IE Type: Outer Header Removal (95)
+            IE Length: 1
+            Outer Header Removal Description: GTP-U/UDP/IPv4 (0)
+        FAR ID : Dynamic by CP 4
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = FAR ID: 4
+        URR ID : Dynamic by CP 5
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0101 = URR ID: 5
+        URR ID : Dynamic by CP 6
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0110 = URR ID: 6
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+        QER ID : Dynamic by CP 3
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = QER ID: 3
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 1
+        IE Type: Create FAR (3)
+        IE Length: 48
+        FAR ID : Dynamic by CP 1
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = FAR ID: 1
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 31
+            Destination Interface : Core
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Interface: Core (1)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            Outer Header Creation : 
+                IE Type: Outer Header Creation (84)
+                IE Length: 10
+                Outer Header Creation Description: N19 Indication  (256)
+                TEID: 0x00000002
+                IPv4 Address: 10.100.200.4
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 2
+        IE Type: Create FAR (3)
+        IE Length: 22
+        FAR ID : Dynamic by CP 2
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = FAR ID: 2
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 5
+            Destination Interface : Access
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Interface: Access (0)
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 3
+        IE Type: Create FAR (3)
+        IE Length: 48
+        FAR ID : Dynamic by CP 3
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = FAR ID: 3
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 31
+            Destination Interface : Core
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Interface: Core (1)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            Outer Header Creation : 
+                IE Type: Outer Header Creation (84)
+                IE Length: 10
+                Outer Header Creation Description: N19 Indication  (256)
+                TEID: 0x00000002
+                IPv4 Address: 10.100.200.4
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 4
+        IE Type: Create FAR (3)
+        IE Length: 22
+        FAR ID : Dynamic by CP 4
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = FAR ID: 4
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 5
+            Destination Interface : Access
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Interface: Access (0)
+    Create URR : [Grouped IE]: URR ID: Dynamic by CP 5
+        IE Type: Create URR (6)
+        IE Length: 53
+        URR ID : Dynamic by CP 5
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0101 = URR ID: 5
+        Measurement Method : 
+            IE Type: Measurement Method (62)
+            IE Length: 1
+            0000 0... = Spare: 0
+            .... .0.. = EVENT (Event): False
+            .... ..1. = VOLUM (Volume): True
+            .... ...0 = DURAT (Duration): False
+        Reporting Triggers : 
+            IE Type: Reporting Triggers (37)
+            IE Length: 2
+            0... .... = LIUSA (Linked Usage Reporting): False
+            .0.. .... = DROTH (Dropped DL Traffic Threshold): False
+            ..0. .... = STOPT (Stop of Traffic): False
+            ...0 .... = START (Start of Traffic): False
+            .... 0... = QUHTI (Quota Holding Time): False
+            .... .0.. = TIMTH (Time Threshold): False
+            .... ..1. = VOLTH (Volume Threshold): True
+            .... ...1 = PERIO (Periodic Reporting): True
+            0... .... = QUVTI (Quota Validity Time): False
+            .0.. .... = IPMJL (IP Multicast Join/Leave): False
+            ..0. .... = EVEQU (Event Quota): False
+            ...0 .... = EVETH (Event Threshold): False
+            .... 0... = MACAR (MAC Addresses Reporting): False
+            .... .0.. = ENVCL (Envelope Closure): False
+            .... ..0. = TIMQU (Time Quota): False
+            .... ...0 = VOLQU (Volume Quota): False
+        Measurement Period : 10
+            IE Type: Measurement Period (64)
+            IE Length: 4
+            Measurement Period: 10
+        Volume Threshold : 
+            IE Type: Volume Threshold (31)
+            IE Length: 17
+            0000 0... = Spare: 0
+            .... .1.. = DLVOL: True
+            .... ..1. = ULVOL: True
+            .... ...0 = TOVOL: False
+            Uplink Volume: 1000
+            Downlink Volume: 1000
+        Measurement Information : 
+            IE Type: Measurement Information (100)
+            IE Length: 1
+            0... .... = CIAM (Control of Inactive Measurement): False
+            .0.. .... = ASPOC (Applicable for Start Pause of Charging): False
+            ..0. .... = SSPOC (Send Start Pause of Charging): False
+            ...1 .... = MNOP (Measurement of Number of Packets): True
+            .... 0... = ISTM (Immediate Start Time Metering): False
+            .... .0.. = RADI (Reduced Application Detection Information): False
+            .... ..0. = INAM (Inactive Measurement): False
+            .... ...1 = MBQE (Measurement Before QoS Enforcement): True
+    Create URR : [Grouped IE]: URR ID: Dynamic by CP 6
+        IE Type: Create URR (6)
+        IE Length: 53
+        URR ID : Dynamic by CP 6
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0110 = URR ID: 6
+        Measurement Method : 
+            IE Type: Measurement Method (62)
+            IE Length: 1
+            0000 0... = Spare: 0
+            .... .0.. = EVENT (Event): False
+            .... ..1. = VOLUM (Volume): True
+            .... ...0 = DURAT (Duration): False
+        Reporting Triggers : 
+            IE Type: Reporting Triggers (37)
+            IE Length: 2
+            0... .... = LIUSA (Linked Usage Reporting): False
+            .0.. .... = DROTH (Dropped DL Traffic Threshold): False
+            ..0. .... = STOPT (Stop of Traffic): False
+            ...0 .... = START (Start of Traffic): False
+            .... 0... = QUHTI (Quota Holding Time): False
+            .... .0.. = TIMTH (Time Threshold): False
+            .... ..1. = VOLTH (Volume Threshold): True
+            .... ...1 = PERIO (Periodic Reporting): True
+            0... .... = QUVTI (Quota Validity Time): False
+            .0.. .... = IPMJL (IP Multicast Join/Leave): False
+            ..0. .... = EVEQU (Event Quota): False
+            ...0 .... = EVETH (Event Threshold): False
+            .... 0... = MACAR (MAC Addresses Reporting): False
+            .... .0.. = ENVCL (Envelope Closure): False
+            .... ..0. = TIMQU (Time Quota): False
+            .... ...0 = VOLQU (Volume Quota): False
+        Measurement Period : 10
+            IE Type: Measurement Period (64)
+            IE Length: 4
+            Measurement Period: 10
+        Volume Threshold : 
+            IE Type: Volume Threshold (31)
+            IE Length: 17
+            0000 0... = Spare: 0
+            .... .1.. = DLVOL: True
+            .... ..1. = ULVOL: True
+            .... ...0 = TOVOL: False
+            Uplink Volume: 1000
+            Downlink Volume: 1000
+        Measurement Information : 
+            IE Type: Measurement Information (100)
+            IE Length: 1
+            0... .... = CIAM (Control of Inactive Measurement): False
+            .0.. .... = ASPOC (Applicable for Start Pause of Charging): False
+            ..0. .... = SSPOC (Send Start Pause of Charging): False
+            ...1 .... = MNOP (Measurement of Number of Packets): True
+            .... 0... = ISTM (Immediate Start Time Metering): False
+            .... .0.. = RADI (Reduced Application Detection Information): False
+            .... ..0. = INAM (Inactive Measurement): False
+            .... ...0 = MBQE (Measurement Before QoS Enforcement): False
+    Create QER : [Grouped IE]: QER ID: Dynamic by CP 2
+        IE Type: Create QER (7)
+        IE Length: 18
+        QER ID : Dynamic by CP 2
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = QER ID: 2
+        Gate Status : 
+            IE Type: Gate Status (25)
+            IE Length: 1
+            .... 00.. = UL Gate: OPEN (0)
+            .... ..00 = DL Gate: OPEN (0)
+        QFI : 
+            IE Type: QFI (124)
+            IE Length: 1
+            00.. .... = Spare: 0
+            ..00 0001 = QFI: 0x01
+    Create QER : [Grouped IE]: QER ID: Dynamic by CP 1
+        IE Type: Create QER (7)
+        IE Length: 32
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+        Gate Status : 
+            IE Type: Gate Status (25)
+            IE Length: 1
+            .... 00.. = UL Gate: OPEN (0)
+            .... ..00 = DL Gate: OPEN (0)
+        MBR : 
+            IE Type: MBR (26)
+            IE Length: 10
+            UL MBR: 1000000
+            DL MBR: 1000000
+        QFI : 
+            IE Type: QFI (124)
+            IE Length: 1
+            00.. .... = Spare: 0
+            ..00 0001 = QFI: 0x01
+    Create QER : [Grouped IE]: QER ID: Dynamic by CP 3
+        IE Type: Create QER (7)
+        IE Length: 32
+        QER ID : Dynamic by CP 3
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = QER ID: 3
+        Gate Status : 
+            IE Type: Gate Status (25)
+            IE Length: 1
+            .... 00.. = UL Gate: OPEN (0)
+            .... ..00 = DL Gate: OPEN (0)
+        MBR : 
+            IE Type: MBR (26)
+            IE Length: 10
+            UL MBR: 208000
+            DL MBR: 208000
+        QFI : 
+            IE Type: QFI (124)
+            IE Length: 1
+            00.. .... = Spare: 0
+            ..00 0010 = QFI: 0x02
+    PDN Type : IPv4
+        IE Type: PDN Type (113)
+        IE Length: 1
+        .... .001 = PDN Type: IPv4 (1)
+
+Frame 1935: 492 bytes on wire (3936 bits), 492 bytes captured (3936 bits)
+Ethernet II, Src: 3a:59:88:0f:1f:93 (3a:59:88:0f:1f:93), Dst: de:f6:ff:09:a2:ff (de:f6:ff:09:a2:ff)
+Internet Protocol Version 4, Src: 10.100.200.8, Dst: 10.100.200.3
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+Packet Forwarding Control Protocol
+    Flags: 0x23, Message Priority (MP), SEID (S)
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..1. = Message Priority (MP): True
+        .... ...1 = SEID (S): True
+    Message Type: PFCP Session Modification Request (52)
+    Length: 446
+    SEID: 0x0000000000000001
+    Sequence Number: 15
+    .... .... .... .... 1100 .... = Message Priority: 12
+    .... 0000 = Spare: 0
+    F-SEID : SEID: 0x0000000000000001, IPv4 10.100.200.8
+        IE Type: F-SEID (57)
+        IE Length: 13
+        0... .... = Spare: 0
+        .0.. .... = Spare: 0
+        ..0. .... = Spare: 0
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Spare: 0
+        .... ..1. = V4 (IPv4): Present
+        .... ...0 = V6 (IPv6): Not Present
+        SEID: 0x0000000000000001
+        IPv4 address: 10.100.200.8
+    Update PDR : [Grouped IE]: PDR ID: 2
+        IE Type: Update PDR (9)
+        IE Length: 144
+        PDR ID : 2
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 2
+        Outer Header Removal : GTP-U/UDP/IPv4
+            IE Type: Outer Header Removal (95)
+            IE Length: 1
+            Outer Header Removal Description: GTP-U/UDP/IPv4 (0)
+        Precedence : 255
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 255
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 81
+            Source Interface : Core
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Source Interface: Core (1)
+            F-TEID : TEID: 0x00000001, IPv4 10.100.200.3
+                IE Type: F-TEID (21)
+                IE Length: 9
+                0000 .... = Spare: 0
+                .... 0... = CHID (CHOOSE_ID): False
+                .... .0.. = CH (CHOOSE): False
+                .... ..0. = V6 (IPv6): Not Present
+                .... ...1 = V4 (IPv4): Present
+                TEID: 0x00000001
+                IPv4 address: 10.100.200.3
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .1.. = S/D: Destination IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 38
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 34
+                Flow Description: permit out ip from any to assigned
+        FAR ID : Dynamic by CP 2
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = FAR ID: 2
+        URR ID : Dynamic by CP 5
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0101 = URR ID: 5
+        URR ID : Dynamic by CP 6
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0110 = URR ID: 6
+        QER ID : Dynamic by CP 2
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = QER ID: 2
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+    Update PDR : [Grouped IE]: PDR ID: 4
+        IE Type: Update PDR (9)
+        IE Length: 151
+        PDR ID : 4
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 4
+        Outer Header Removal : GTP-U/UDP/IPv4
+            IE Type: Outer Header Removal (95)
+            IE Length: 1
+            Outer Header Removal Description: GTP-U/UDP/IPv4 (0)
+        Precedence : 128
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 128
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 88
+            Source Interface : Core
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Source Interface: Core (1)
+            F-TEID : TEID: 0x00000001, IPv4 10.100.200.3
+                IE Type: F-TEID (21)
+                IE Length: 9
+                0000 .... = Spare: 0
+                .... 0... = CHID (CHOOSE_ID): False
+                .... .0.. = CH (CHOOSE): False
+                .... ..0. = V6 (IPv6): Not Present
+                .... ...1 = V4 (IPv4): Present
+                TEID: 0x00000001
+                IPv4 address: 10.100.200.3
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .1.. = S/D: Destination IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 45
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 41
+                Flow Description: permit out ip from 1.1.1.1/32 to assigned
+        FAR ID : Dynamic by CP 4
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = FAR ID: 4
+        URR ID : Dynamic by CP 5
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0101 = URR ID: 5
+        URR ID : Dynamic by CP 6
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0110 = URR ID: 6
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+        QER ID : Dynamic by CP 3
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = QER ID: 3
+    Update FAR : [Grouped IE]: FAR ID: Dynamic by CP 2
+        IE Type: Update FAR (10)
+        IE Length: 53
+        FAR ID : Dynamic by CP 2
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = FAR ID: 2
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Update Forwarding Parameters : [Grouped IE]
+            IE Type: Update Forwarding Parameters (11)
+            IE Length: 36
+            Destination Interface : Access
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Interface: Access (0)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            Outer Header Creation : 
+                IE Type: Outer Header Creation (84)
+                IE Length: 10
+                Outer Header Creation Description: N19 Indication  (256)
+                TEID: 0x00000001
+                IPv4 Address: 10.100.200.16
+            PFCPSMReq-Flags : 
+                IE Type: PFCPSMReq-Flags (49)
+                IE Length: 1
+                00.. .... = Spare: 0
+                ..0. .... = DETEID (Delete All DL N3mb and/or N19mb F-TEIDs): False
+                ...0 .... = RUMUC (Resume of Usage Measurement to Un-pause of Charging): False
+                .... 0... = SUMPC (Stop of Usage Measurement to Pause Charging): False
+                .... .0.. = QAURR (Query All URRs): False
+                .... ..0. = SNDEM (Send End Marker Packets): False
+                .... ...0 = DROBU (Drop Buffered Packets): False
+    Update FAR : [Grouped IE]: FAR ID: Dynamic by CP 4
+        IE Type: Update FAR (10)
+        IE Length: 53
+        FAR ID : Dynamic by CP 4
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = FAR ID: 4
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Update Forwarding Parameters : [Grouped IE]
+            IE Type: Update Forwarding Parameters (11)
+            IE Length: 36
+            Destination Interface : Access
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Interface: Access (0)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            Outer Header Creation : 
+                IE Type: Outer Header Creation (84)
+                IE Length: 10
+                Outer Header Creation Description: N19 Indication  (256)
+                TEID: 0x00000001
+                IPv4 Address: 10.100.200.16
+            PFCPSMReq-Flags : 
+                IE Type: PFCPSMReq-Flags (49)
+                IE Length: 1
+                00.. .... = Spare: 0
+                ..0. .... = DETEID (Delete All DL N3mb and/or N19mb F-TEIDs): False
+                ...0 .... = RUMUC (Resume of Usage Measurement to Un-pause of Charging): False
+                .... 0... = SUMPC (Stop of Usage Measurement to Pause Charging): False
+                .... .0.. = QAURR (Query All URRs): False
+                .... ..0. = SNDEM (Send End Marker Packets): False
+                .... ...0 = DROBU (Drop Buffered Packets): False
+
+Frame 1938: 572 bytes on wire (4576 bits), 572 bytes captured (4576 bits)
+Ethernet II, Src: 3a:59:88:0f:1f:93 (3a:59:88:0f:1f:93), Dst: de:f6:ff:09:a2:ff (de:f6:ff:09:a2:ff)
+Internet Protocol Version 4, Src: 10.100.200.8, Dst: 10.100.200.3
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+Packet Forwarding Control Protocol
+    Flags: 0x23, Message Priority (MP), SEID (S)
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..1. = Message Priority (MP): True
+        .... ...1 = SEID (S): True
+    Message Type: PFCP Session Modification Request (52)
+    Length: 526
+    SEID: 0x0000000000000001
+    Sequence Number: 16
+    .... .... .... .... 1100 .... = Message Priority: 12
+    .... 0000 = Spare: 0
+    F-SEID : SEID: 0x0000000000000001, IPv4 10.100.200.8
+        IE Type: F-SEID (57)
+        IE Length: 13
+        0... .... = Spare: 0
+        .0.. .... = Spare: 0
+        ..0. .... = Spare: 0
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Spare: 0
+        .... ..1. = V4 (IPv4): Present
+        .... ...0 = V6 (IPv6): Not Present
+        SEID: 0x0000000000000001
+        IPv4 address: 10.100.200.8
+    Create PDR : [Grouped IE]: PDR ID: 5
+        IE Type: Create PDR (1)
+        IE Length: 152
+        PDR ID : 5
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 5
+        Precedence : 30
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 30
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 89
+            Source Interface : Access
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Source Interface: Access (0)
+            F-TEID : TEID: 0x00000002, IPv4 10.100.200.3
+                IE Type: F-TEID (21)
+                IE Length: 9
+                0000 .... = Spare: 0
+                .... 0... = CHID (CHOOSE_ID): False
+                .... .0.. = CH (CHOOSE): False
+                .... ..0. = V6 (IPv6): Not Present
+                .... ...1 = V4 (IPv4): Present
+                TEID: 0x00000002
+                IPv4 address: 10.100.200.3
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .0.. = S/D: Source IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 46
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 42
+                Flow Description: permit out ip from 1.0.0.1/32 to 10.60.0.1
+        Outer Header Removal : GTP-U/UDP/IPv4
+            IE Type: Outer Header Removal (95)
+            IE Length: 1
+            Outer Header Removal Description: GTP-U/UDP/IPv4 (0)
+        FAR ID : Dynamic by CP 5
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0101 = FAR ID: 5
+        URR ID : Dynamic by CP 1
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = URR ID: 1
+        URR ID : Dynamic by CP 2
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = URR ID: 2
+        URR ID : Dynamic by CP 7
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0111 = URR ID: 7
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+    Create PDR : [Grouped IE]: PDR ID: 6
+        IE Type: Create PDR (1)
+        IE Length: 84
+        PDR ID : 6
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 6
+        Precedence : 255
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 255
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 26
+            Source Interface : Core
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Source Interface: Core (1)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .1.. = S/D: Destination IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+        FAR ID : Dynamic by CP 6
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0110 = FAR ID: 6
+        URR ID : Dynamic by CP 1
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = URR ID: 1
+        URR ID : Dynamic by CP 2
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = URR ID: 2
+        URR ID : Dynamic by CP 7
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0111 = URR ID: 7
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 5
+        IE Type: Create FAR (3)
+        IE Length: 34
+        FAR ID : Dynamic by CP 5
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0101 = FAR ID: 5
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 17
+            Destination Interface : Core
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Interface: Core (1)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 6
+        IE Type: Create FAR (3)
+        IE Length: 48
+        FAR ID : Dynamic by CP 6
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0110 = FAR ID: 6
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 31
+            Destination Interface : Access
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Interface: Access (0)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            Outer Header Creation : 
+                IE Type: Outer Header Creation (84)
+                IE Length: 10
+                Outer Header Creation Description: N19 Indication  (256)
+                TEID: 0x00000001
+                IPv4 Address: 10.100.200.16
+    Create URR : [Grouped IE]: URR ID: Dynamic by CP 1
+        IE Type: Create URR (6)
+        IE Length: 53
+        URR ID : Dynamic by CP 1
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = URR ID: 1
+        Measurement Method : 
+            IE Type: Measurement Method (62)
+            IE Length: 1
+            0000 0... = Spare: 0
+            .... .0.. = EVENT (Event): False
+            .... ..1. = VOLUM (Volume): True
+            .... ...0 = DURAT (Duration): False
+        Reporting Triggers : 
+            IE Type: Reporting Triggers (37)
+            IE Length: 2
+            0... .... = LIUSA (Linked Usage Reporting): False
+            .0.. .... = DROTH (Dropped DL Traffic Threshold): False
+            ..0. .... = STOPT (Stop of Traffic): False
+            ...0 .... = START (Start of Traffic): False
+            .... 0... = QUHTI (Quota Holding Time): False
+            .... .0.. = TIMTH (Time Threshold): False
+            .... ..1. = VOLTH (Volume Threshold): True
+            .... ...1 = PERIO (Periodic Reporting): True
+            0... .... = QUVTI (Quota Validity Time): False
+            .0.. .... = IPMJL (IP Multicast Join/Leave): False
+            ..0. .... = EVEQU (Event Quota): False
+            ...0 .... = EVETH (Event Threshold): False
+            .... 0... = MACAR (MAC Addresses Reporting): False
+            .... .0.. = ENVCL (Envelope Closure): False
+            .... ..0. = TIMQU (Time Quota): False
+            .... ...0 = VOLQU (Volume Quota): False
+        Measurement Period : 10
+            IE Type: Measurement Period (64)
+            IE Length: 4
+            Measurement Period: 10
+        Volume Threshold : 
+            IE Type: Volume Threshold (31)
+            IE Length: 17
+            0000 0... = Spare: 0
+            .... .1.. = DLVOL: True
+            .... ..1. = ULVOL: True
+            .... ...0 = TOVOL: False
+            Uplink Volume: 1000
+            Downlink Volume: 1000
+        Measurement Information : 
+            IE Type: Measurement Information (100)
+            IE Length: 1
+            0... .... = CIAM (Control of Inactive Measurement): False
+            .0.. .... = ASPOC (Applicable for Start Pause of Charging): False
+            ..0. .... = SSPOC (Send Start Pause of Charging): False
+            ...1 .... = MNOP (Measurement of Number of Packets): True
+            .... 0... = ISTM (Immediate Start Time Metering): False
+            .... .0.. = RADI (Reduced Application Detection Information): False
+            .... ..0. = INAM (Inactive Measurement): False
+            .... ...1 = MBQE (Measurement Before QoS Enforcement): True
+    Create URR : [Grouped IE]: URR ID: Dynamic by CP 2
+        IE Type: Create URR (6)
+        IE Length: 53
+        URR ID : Dynamic by CP 2
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = URR ID: 2
+        Measurement Method : 
+            IE Type: Measurement Method (62)
+            IE Length: 1
+            0000 0... = Spare: 0
+            .... .0.. = EVENT (Event): False
+            .... ..1. = VOLUM (Volume): True
+            .... ...0 = DURAT (Duration): False
+        Reporting Triggers : 
+            IE Type: Reporting Triggers (37)
+            IE Length: 2
+            0... .... = LIUSA (Linked Usage Reporting): False
+            .0.. .... = DROTH (Dropped DL Traffic Threshold): False
+            ..0. .... = STOPT (Stop of Traffic): False
+            ...0 .... = START (Start of Traffic): False
+            .... 0... = QUHTI (Quota Holding Time): False
+            .... .0.. = TIMTH (Time Threshold): False
+            .... ..1. = VOLTH (Volume Threshold): True
+            .... ...1 = PERIO (Periodic Reporting): True
+            0... .... = QUVTI (Quota Validity Time): False
+            .0.. .... = IPMJL (IP Multicast Join/Leave): False
+            ..0. .... = EVEQU (Event Quota): False
+            ...0 .... = EVETH (Event Threshold): False
+            .... 0... = MACAR (MAC Addresses Reporting): False
+            .... .0.. = ENVCL (Envelope Closure): False
+            .... ..0. = TIMQU (Time Quota): False
+            .... ...0 = VOLQU (Volume Quota): False
+        Measurement Period : 10
+            IE Type: Measurement Period (64)
+            IE Length: 4
+            Measurement Period: 10
+        Volume Threshold : 
+            IE Type: Volume Threshold (31)
+            IE Length: 17
+            0000 0... = Spare: 0
+            .... .1.. = DLVOL: True
+            .... ..1. = ULVOL: True
+            .... ...0 = TOVOL: False
+            Uplink Volume: 1000
+            Downlink Volume: 1000
+        Measurement Information : 
+            IE Type: Measurement Information (100)
+            IE Length: 1
+            0... .... = CIAM (Control of Inactive Measurement): False
+            .0.. .... = ASPOC (Applicable for Start Pause of Charging): False
+            ..0. .... = SSPOC (Send Start Pause of Charging): False
+            ...1 .... = MNOP (Measurement of Number of Packets): True
+            .... 0... = ISTM (Immediate Start Time Metering): False
+            .... .0.. = RADI (Reduced Application Detection Information): False
+            .... ..0. = INAM (Inactive Measurement): False
+            .... ...0 = MBQE (Measurement Before QoS Enforcement): False
+    Create URR : [Grouped IE]: URR ID: Dynamic by CP 7
+        IE Type: Create URR (6)
+        IE Length: 45
+        URR ID : Dynamic by CP 7
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0111 = URR ID: 7
+        Measurement Method : 
+            IE Type: Measurement Method (62)
+            IE Length: 1
+            0000 0... = Spare: 0
+            .... .0.. = EVENT (Event): False
+            .... ..1. = VOLUM (Volume): True
+            .... ...0 = DURAT (Duration): False
+        Reporting Triggers : 
+            IE Type: Reporting Triggers (37)
+            IE Length: 2
+            0... .... = LIUSA (Linked Usage Reporting): False
+            .0.. .... = DROTH (Dropped DL Traffic Threshold): False
+            ..0. .... = STOPT (Stop of Traffic): False
+            ...0 .... = START (Start of Traffic): False
+            .... 0... = QUHTI (Quota Holding Time): False
+            .... .0.. = TIMTH (Time Threshold): False
+            .... ..1. = VOLTH (Volume Threshold): True
+            .... ...0 = PERIO (Periodic Reporting): False
+            0... .... = QUVTI (Quota Validity Time): False
+            .0.. .... = IPMJL (IP Multicast Join/Leave): False
+            ..0. .... = EVEQU (Event Quota): False
+            ...0 .... = EVETH (Event Threshold): False
+            .... 0... = MACAR (MAC Addresses Reporting): False
+            .... .0.. = ENVCL (Envelope Closure): False
+            .... ..0. = TIMQU (Time Quota): False
+            .... ...0 = VOLQU (Volume Quota): False
+        Volume Threshold : 
+            IE Type: Volume Threshold (31)
+            IE Length: 17
+            0000 0... = Spare: 0
+            .... .1.. = DLVOL: True
+            .... ..1. = ULVOL: True
+            .... ...0 = TOVOL: False
+            Uplink Volume: 1000
+            Downlink Volume: 1000
+        Measurement Information : 
+            IE Type: Measurement Information (100)
+            IE Length: 1
+            0... .... = CIAM (Control of Inactive Measurement): False
+            .0.. .... = ASPOC (Applicable for Start Pause of Charging): False
+            ..0. .... = SSPOC (Send Start Pause of Charging): False
+            ...0 .... = MNOP (Measurement of Number of Packets): False
+            .... 0... = ISTM (Immediate Start Time Metering): False
+            .... .0.. = RADI (Reduced Application Detection Information): False
+            .... ..0. = INAM (Inactive Measurement): False
+            .... ...0 = MBQE (Measurement Before QoS Enforcement): False
+
+Frame 4411: 1071 bytes on wire (8568 bits), 1071 bytes captured (8568 bits)
+Ethernet II, Src: 82:3a:e3:90:dd:2d (82:3a:e3:90:dd:2d), Dst: de:f6:ff:09:a2:ff (de:f6:ff:09:a2:ff)
+Internet Protocol Version 4, Src: 10.100.200.8, Dst: 10.100.200.3
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+Packet Forwarding Control Protocol
+    Flags: 0x23, Message Priority (MP), SEID (S)
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..1. = Message Priority (MP): True
+        .... ...1 = SEID (S): True
+    Message Type: PFCP Session Establishment Request (50)
+    Length: 1025
+    SEID: 0x0000000000000000
+    Sequence Number: 7
+    .... .... .... .... 0000 .... = Message Priority: 0
+    .... 0000 = Spare: 0
+    Node ID : FQDN: smf.free5gc.org
+        IE Type: Node ID (60)
+        IE Length: 17
+        0000 .... = Spare: 0
+        .... 0010 = Address Type: FQDN (2)
+        FQDN: smf.free5gc.org
+    F-SEID : SEID: 0x0000000000000001, IPv4 10.100.200.8
+        IE Type: F-SEID (57)
+        IE Length: 13
+        0... .... = Spare: 0
+        .0.. .... = Spare: 0
+        ..0. .... = Spare: 0
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Spare: 0
+        .... ..1. = V4 (IPv4): Present
+        .... ...0 = V6 (IPv6): Not Present
+        SEID: 0x0000000000000001
+        IPv4 address: 10.100.200.8
+    Create PDR : [Grouped IE]: PDR ID: 1
+        IE Type: Create PDR (1)
+        IE Length: 144
+        PDR ID : 1
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 1
+        Precedence : 255
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 255
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 81
+            Source Interface : Access
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Source Interface: Access (0)
+            F-TEID : TEID: 0x00000002, IPv4 10.100.200.3
+                IE Type: F-TEID (21)
+                IE Length: 9
+                0000 .... = Spare: 0
+                .... 0... = CHID (CHOOSE_ID): False
+                .... .0.. = CH (CHOOSE): False
+                .... ..0. = V6 (IPv6): Not Present
+                .... ...1 = V4 (IPv4): Present
+                TEID: 0x00000002
+                IPv4 address: 10.100.200.3
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .0.. = S/D: Source IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 38
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 34
+                Flow Description: permit out ip from any to assigned
+        Outer Header Removal : GTP-U/UDP/IPv4
+            IE Type: Outer Header Removal (95)
+            IE Length: 1
+            Outer Header Removal Description: GTP-U/UDP/IPv4 (0)
+        FAR ID : Dynamic by CP 1
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = FAR ID: 1
+        URR ID : Dynamic by CP 5
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0101 = URR ID: 5
+        URR ID : Dynamic by CP 6
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0110 = URR ID: 6
+        QER ID : Dynamic by CP 2
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = QER ID: 2
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+    Create PDR : [Grouped IE]: PDR ID: 2
+        IE Type: Create PDR (1)
+        IE Length: 144
+        PDR ID : 2
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 2
+        Precedence : 255
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 255
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 81
+            Source Interface : Core
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Source Interface: Core (1)
+            F-TEID : TEID: 0x00000001, IPv4 10.100.200.3
+                IE Type: F-TEID (21)
+                IE Length: 9
+                0000 .... = Spare: 0
+                .... 0... = CHID (CHOOSE_ID): False
+                .... .0.. = CH (CHOOSE): False
+                .... ..0. = V6 (IPv6): Not Present
+                .... ...1 = V4 (IPv4): Present
+                TEID: 0x00000001
+                IPv4 address: 10.100.200.3
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .1.. = S/D: Destination IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 38
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 34
+                Flow Description: permit out ip from any to assigned
+        Outer Header Removal : GTP-U/UDP/IPv4
+            IE Type: Outer Header Removal (95)
+            IE Length: 1
+            Outer Header Removal Description: GTP-U/UDP/IPv4 (0)
+        FAR ID : Dynamic by CP 2
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = FAR ID: 2
+        URR ID : Dynamic by CP 5
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0101 = URR ID: 5
+        URR ID : Dynamic by CP 6
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0110 = URR ID: 6
+        QER ID : Dynamic by CP 2
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = QER ID: 2
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+    Create PDR : [Grouped IE]: PDR ID: 3
+        IE Type: Create PDR (1)
+        IE Length: 151
+        PDR ID : 3
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 3
+        Precedence : 128
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 128
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 88
+            Source Interface : Access
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Source Interface: Access (0)
+            F-TEID : TEID: 0x00000002, IPv4 10.100.200.3
+                IE Type: F-TEID (21)
+                IE Length: 9
+                0000 .... = Spare: 0
+                .... 0... = CHID (CHOOSE_ID): False
+                .... .0.. = CH (CHOOSE): False
+                .... ..0. = V6 (IPv6): Not Present
+                .... ...1 = V4 (IPv4): Present
+                TEID: 0x00000002
+                IPv4 address: 10.100.200.3
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .0.. = S/D: Source IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 45
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 41
+                Flow Description: permit out ip from 1.1.1.1/32 to assigned
+        Outer Header Removal : GTP-U/UDP/IPv4
+            IE Type: Outer Header Removal (95)
+            IE Length: 1
+            Outer Header Removal Description: GTP-U/UDP/IPv4 (0)
+        FAR ID : Dynamic by CP 3
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = FAR ID: 3
+        URR ID : Dynamic by CP 5
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0101 = URR ID: 5
+        URR ID : Dynamic by CP 6
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0110 = URR ID: 6
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+        QER ID : Dynamic by CP 3
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = QER ID: 3
+    Create PDR : [Grouped IE]: PDR ID: 4
+        IE Type: Create PDR (1)
+        IE Length: 151
+        PDR ID : 4
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 4
+        Precedence : 128
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 128
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 88
+            Source Interface : Core
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Source Interface: Core (1)
+            F-TEID : TEID: 0x00000001, IPv4 10.100.200.3
+                IE Type: F-TEID (21)
+                IE Length: 9
+                0000 .... = Spare: 0
+                .... 0... = CHID (CHOOSE_ID): False
+                .... .0.. = CH (CHOOSE): False
+                .... ..0. = V6 (IPv6): Not Present
+                .... ...1 = V4 (IPv4): Present
+                TEID: 0x00000001
+                IPv4 address: 10.100.200.3
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .1.. = S/D: Destination IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 45
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 41
+                Flow Description: permit out ip from 1.1.1.1/32 to assigned
+        Outer Header Removal : GTP-U/UDP/IPv4
+            IE Type: Outer Header Removal (95)
+            IE Length: 1
+            Outer Header Removal Description: GTP-U/UDP/IPv4 (0)
+        FAR ID : Dynamic by CP 4
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = FAR ID: 4
+        URR ID : Dynamic by CP 5
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0101 = URR ID: 5
+        URR ID : Dynamic by CP 6
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0110 = URR ID: 6
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+        QER ID : Dynamic by CP 3
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = QER ID: 3
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 1
+        IE Type: Create FAR (3)
+        IE Length: 48
+        FAR ID : Dynamic by CP 1
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = FAR ID: 1
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 31
+            Destination Interface : Core
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Interface: Core (1)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            Outer Header Creation : 
+                IE Type: Outer Header Creation (84)
+                IE Length: 10
+                Outer Header Creation Description: N19 Indication  (256)
+                TEID: 0x00000002
+                IPv4 Address: 10.100.200.4
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 2
+        IE Type: Create FAR (3)
+        IE Length: 22
+        FAR ID : Dynamic by CP 2
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = FAR ID: 2
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 5
+            Destination Interface : Access
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Interface: Access (0)
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 3
+        IE Type: Create FAR (3)
+        IE Length: 48
+        FAR ID : Dynamic by CP 3
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = FAR ID: 3
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 31
+            Destination Interface : Core
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Interface: Core (1)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            Outer Header Creation : 
+                IE Type: Outer Header Creation (84)
+                IE Length: 10
+                Outer Header Creation Description: N19 Indication  (256)
+                TEID: 0x00000002
+                IPv4 Address: 10.100.200.4
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 4
+        IE Type: Create FAR (3)
+        IE Length: 22
+        FAR ID : Dynamic by CP 4
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = FAR ID: 4
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 5
+            Destination Interface : Access
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Interface: Access (0)
+    Create URR : [Grouped IE]: URR ID: Dynamic by CP 5
+        IE Type: Create URR (6)
+        IE Length: 53
+        URR ID : Dynamic by CP 5
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0101 = URR ID: 5
+        Measurement Method : 
+            IE Type: Measurement Method (62)
+            IE Length: 1
+            0000 0... = Spare: 0
+            .... .0.. = EVENT (Event): False
+            .... ..1. = VOLUM (Volume): True
+            .... ...0 = DURAT (Duration): False
+        Reporting Triggers : 
+            IE Type: Reporting Triggers (37)
+            IE Length: 2
+            0... .... = LIUSA (Linked Usage Reporting): False
+            .0.. .... = DROTH (Dropped DL Traffic Threshold): False
+            ..0. .... = STOPT (Stop of Traffic): False
+            ...0 .... = START (Start of Traffic): False
+            .... 0... = QUHTI (Quota Holding Time): False
+            .... .0.. = TIMTH (Time Threshold): False
+            .... ..1. = VOLTH (Volume Threshold): True
+            .... ...1 = PERIO (Periodic Reporting): True
+            0... .... = QUVTI (Quota Validity Time): False
+            .0.. .... = IPMJL (IP Multicast Join/Leave): False
+            ..0. .... = EVEQU (Event Quota): False
+            ...0 .... = EVETH (Event Threshold): False
+            .... 0... = MACAR (MAC Addresses Reporting): False
+            .... .0.. = ENVCL (Envelope Closure): False
+            .... ..0. = TIMQU (Time Quota): False
+            .... ...0 = VOLQU (Volume Quota): False
+        Measurement Period : 10
+            IE Type: Measurement Period (64)
+            IE Length: 4
+            Measurement Period: 10
+        Volume Threshold : 
+            IE Type: Volume Threshold (31)
+            IE Length: 17
+            0000 0... = Spare: 0
+            .... .1.. = DLVOL: True
+            .... ..1. = ULVOL: True
+            .... ...0 = TOVOL: False
+            Uplink Volume: 1000
+            Downlink Volume: 1000
+        Measurement Information : 
+            IE Type: Measurement Information (100)
+            IE Length: 1
+            0... .... = CIAM (Control of Inactive Measurement): False
+            .0.. .... = ASPOC (Applicable for Start Pause of Charging): False
+            ..0. .... = SSPOC (Send Start Pause of Charging): False
+            ...1 .... = MNOP (Measurement of Number of Packets): True
+            .... 0... = ISTM (Immediate Start Time Metering): False
+            .... .0.. = RADI (Reduced Application Detection Information): False
+            .... ..0. = INAM (Inactive Measurement): False
+            .... ...1 = MBQE (Measurement Before QoS Enforcement): True
+    Create URR : [Grouped IE]: URR ID: Dynamic by CP 6
+        IE Type: Create URR (6)
+        IE Length: 53
+        URR ID : Dynamic by CP 6
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0110 = URR ID: 6
+        Measurement Method : 
+            IE Type: Measurement Method (62)
+            IE Length: 1
+            0000 0... = Spare: 0
+            .... .0.. = EVENT (Event): False
+            .... ..1. = VOLUM (Volume): True
+            .... ...0 = DURAT (Duration): False
+        Reporting Triggers : 
+            IE Type: Reporting Triggers (37)
+            IE Length: 2
+            0... .... = LIUSA (Linked Usage Reporting): False
+            .0.. .... = DROTH (Dropped DL Traffic Threshold): False
+            ..0. .... = STOPT (Stop of Traffic): False
+            ...0 .... = START (Start of Traffic): False
+            .... 0... = QUHTI (Quota Holding Time): False
+            .... .0.. = TIMTH (Time Threshold): False
+            .... ..1. = VOLTH (Volume Threshold): True
+            .... ...1 = PERIO (Periodic Reporting): True
+            0... .... = QUVTI (Quota Validity Time): False
+            .0.. .... = IPMJL (IP Multicast Join/Leave): False
+            ..0. .... = EVEQU (Event Quota): False
+            ...0 .... = EVETH (Event Threshold): False
+            .... 0... = MACAR (MAC Addresses Reporting): False
+            .... .0.. = ENVCL (Envelope Closure): False
+            .... ..0. = TIMQU (Time Quota): False
+            .... ...0 = VOLQU (Volume Quota): False
+        Measurement Period : 10
+            IE Type: Measurement Period (64)
+            IE Length: 4
+            Measurement Period: 10
+        Volume Threshold : 
+            IE Type: Volume Threshold (31)
+            IE Length: 17
+            0000 0... = Spare: 0
+            .... .1.. = DLVOL: True
+            .... ..1. = ULVOL: True
+            .... ...0 = TOVOL: False
+            Uplink Volume: 1000
+            Downlink Volume: 1000
+        Measurement Information : 
+            IE Type: Measurement Information (100)
+            IE Length: 1
+            0... .... = CIAM (Control of Inactive Measurement): False
+            .0.. .... = ASPOC (Applicable for Start Pause of Charging): False
+            ..0. .... = SSPOC (Send Start Pause of Charging): False
+            ...1 .... = MNOP (Measurement of Number of Packets): True
+            .... 0... = ISTM (Immediate Start Time Metering): False
+            .... .0.. = RADI (Reduced Application Detection Information): False
+            .... ..0. = INAM (Inactive Measurement): False
+            .... ...0 = MBQE (Measurement Before QoS Enforcement): False
+    Create QER : [Grouped IE]: QER ID: Dynamic by CP 2
+        IE Type: Create QER (7)
+        IE Length: 18
+        QER ID : Dynamic by CP 2
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = QER ID: 2
+        Gate Status : 
+            IE Type: Gate Status (25)
+            IE Length: 1
+            .... 00.. = UL Gate: OPEN (0)
+            .... ..00 = DL Gate: OPEN (0)
+        QFI : 
+            IE Type: QFI (124)
+            IE Length: 1
+            00.. .... = Spare: 0
+            ..00 0001 = QFI: 0x01
+    Create QER : [Grouped IE]: QER ID: Dynamic by CP 1
+        IE Type: Create QER (7)
+        IE Length: 32
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+        Gate Status : 
+            IE Type: Gate Status (25)
+            IE Length: 1
+            .... 00.. = UL Gate: OPEN (0)
+            .... ..00 = DL Gate: OPEN (0)
+        MBR : 
+            IE Type: MBR (26)
+            IE Length: 10
+            UL MBR: 1000000
+            DL MBR: 1000000
+        QFI : 
+            IE Type: QFI (124)
+            IE Length: 1
+            00.. .... = Spare: 0
+            ..00 0001 = QFI: 0x01
+    Create QER : [Grouped IE]: QER ID: Dynamic by CP 3
+        IE Type: Create QER (7)
+        IE Length: 32
+        QER ID : Dynamic by CP 3
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = QER ID: 3
+        Gate Status : 
+            IE Type: Gate Status (25)
+            IE Length: 1
+            .... 00.. = UL Gate: OPEN (0)
+            .... ..00 = DL Gate: OPEN (0)
+        MBR : 
+            IE Type: MBR (26)
+            IE Length: 10
+            UL MBR: 208000
+            DL MBR: 208000
+        QFI : 
+            IE Type: QFI (124)
+            IE Length: 1
+            00.. .... = Spare: 0
+            ..00 0010 = QFI: 0x02
+    PDN Type : IPv4
+        IE Type: PDN Type (113)
+        IE Length: 1
+        .... .001 = PDN Type: IPv4 (1)
+
+Frame 4413: 1181 bytes on wire (9448 bits), 1181 bytes captured (9448 bits)
+Ethernet II, Src: 82:3a:e3:90:dd:2d (82:3a:e3:90:dd:2d), Dst: da:2f:0e:f6:dd:42 (da:2f:0e:f6:dd:42)
+Internet Protocol Version 4, Src: 10.100.200.8, Dst: 10.100.200.4
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+Packet Forwarding Control Protocol
+    Flags: 0x23, Message Priority (MP), SEID (S)
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..1. = Message Priority (MP): True
+        .... ...1 = SEID (S): True
+    Message Type: PFCP Session Establishment Request (50)
+    Length: 1135
+    SEID: 0x0000000000000000
+    Sequence Number: 8
+    .... .... .... .... 0000 .... = Message Priority: 0
+    .... 0000 = Spare: 0
+    Node ID : FQDN: smf.free5gc.org
+        IE Type: Node ID (60)
+        IE Length: 17
+        0000 .... = Spare: 0
+        .... 0010 = Address Type: FQDN (2)
+        FQDN: smf.free5gc.org
+    F-SEID : SEID: 0x0000000000000002, IPv4 10.100.200.8
+        IE Type: F-SEID (57)
+        IE Length: 13
+        0... .... = Spare: 0
+        .0.. .... = Spare: 0
+        ..0. .... = Spare: 0
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Spare: 0
+        .... ..1. = V4 (IPv4): Present
+        .... ...0 = V6 (IPv6): Not Present
+        SEID: 0x0000000000000002
+        IPv4 address: 10.100.200.8
+    Create PDR : [Grouped IE]: PDR ID: 1
+        IE Type: Create PDR (1)
+        IE Length: 152
+        PDR ID : 1
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 1
+        Precedence : 255
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 255
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 81
+            Source Interface : Access
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Source Interface: Access (0)
+            F-TEID : TEID: 0x00000002, IPv4 10.100.200.4
+                IE Type: F-TEID (21)
+                IE Length: 9
+                0000 .... = Spare: 0
+                .... 0... = CHID (CHOOSE_ID): False
+                .... .0.. = CH (CHOOSE): False
+                .... ..0. = V6 (IPv6): Not Present
+                .... ...1 = V4 (IPv4): Present
+                TEID: 0x00000002
+                IPv4 address: 10.100.200.4
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .0.. = S/D: Source IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 38
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 34
+                Flow Description: permit out ip from any to assigned
+        Outer Header Removal : GTP-U/UDP/IPv4
+            IE Type: Outer Header Removal (95)
+            IE Length: 1
+            Outer Header Removal Description: GTP-U/UDP/IPv4 (0)
+        FAR ID : Dynamic by CP 1
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = FAR ID: 1
+        URR ID : Dynamic by CP 3
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = URR ID: 3
+        URR ID : Dynamic by CP 4
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = URR ID: 4
+        URR ID : Dynamic by CP 7
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0111 = URR ID: 7
+        QER ID : Dynamic by CP 2
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = QER ID: 2
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+    Create PDR : [Grouped IE]: PDR ID: 2
+        IE Type: Create PDR (1)
+        IE Length: 134
+        PDR ID : 2
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 2
+        Precedence : 255
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 255
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 68
+            Source Interface : Core
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Source Interface: Core (1)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .1.. = S/D: Destination IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 38
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 34
+                Flow Description: permit out ip from any to assigned
+        FAR ID : Dynamic by CP 2
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = FAR ID: 2
+        URR ID : Dynamic by CP 3
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = URR ID: 3
+        URR ID : Dynamic by CP 4
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = URR ID: 4
+        URR ID : Dynamic by CP 7
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0111 = URR ID: 7
+        QER ID : Dynamic by CP 2
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = QER ID: 2
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+    Create PDR : [Grouped IE]: PDR ID: 3
+        IE Type: Create PDR (1)
+        IE Length: 167
+        PDR ID : 3
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 3
+        Precedence : 128
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 128
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 88
+            Source Interface : Access
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Source Interface: Access (0)
+            F-TEID : TEID: 0x00000002, IPv4 10.100.200.4
+                IE Type: F-TEID (21)
+                IE Length: 9
+                0000 .... = Spare: 0
+                .... 0... = CHID (CHOOSE_ID): False
+                .... .0.. = CH (CHOOSE): False
+                .... ..0. = V6 (IPv6): Not Present
+                .... ...1 = V4 (IPv4): Present
+                TEID: 0x00000002
+                IPv4 address: 10.100.200.4
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .0.. = S/D: Source IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 45
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 41
+                Flow Description: permit out ip from 1.1.1.1/32 to assigned
+        Outer Header Removal : GTP-U/UDP/IPv4
+            IE Type: Outer Header Removal (95)
+            IE Length: 1
+            Outer Header Removal Description: GTP-U/UDP/IPv4 (0)
+        FAR ID : Dynamic by CP 3
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = FAR ID: 3
+        URR ID : Dynamic by CP 3
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = URR ID: 3
+        URR ID : Dynamic by CP 4
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = URR ID: 4
+        URR ID : Dynamic by CP 8
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 1000 = URR ID: 8
+        URR ID : Dynamic by CP 7
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0111 = URR ID: 7
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+        QER ID : Dynamic by CP 3
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = QER ID: 3
+    Create PDR : [Grouped IE]: PDR ID: 4
+        IE Type: Create PDR (1)
+        IE Length: 149
+        PDR ID : 4
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 4
+        Precedence : 128
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 128
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 75
+            Source Interface : Core
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Source Interface: Core (1)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .1.. = S/D: Destination IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 45
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 41
+                Flow Description: permit out ip from 1.1.1.1/32 to assigned
+        FAR ID : Dynamic by CP 4
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = FAR ID: 4
+        URR ID : Dynamic by CP 3
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = URR ID: 3
+        URR ID : Dynamic by CP 4
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = URR ID: 4
+        URR ID : Dynamic by CP 8
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 1000 = URR ID: 8
+        URR ID : Dynamic by CP 7
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0111 = URR ID: 7
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+        QER ID : Dynamic by CP 3
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = QER ID: 3
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 1
+        IE Type: Create FAR (3)
+        IE Length: 34
+        FAR ID : Dynamic by CP 1
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = FAR ID: 1
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 17
+            Destination Interface : Core
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Interface: Core (1)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 2
+        IE Type: Create FAR (3)
+        IE Length: 36
+        FAR ID : Dynamic by CP 2
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = FAR ID: 2
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 19
+            Destination Interface : Access
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Interface: Access (0)
+            Outer Header Creation : 
+                IE Type: Outer Header Creation (84)
+                IE Length: 10
+                Outer Header Creation Description: N19 Indication  (256)
+                TEID: 0x00000001
+                IPv4 Address: 10.100.200.3
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 3
+        IE Type: Create FAR (3)
+        IE Length: 34
+        FAR ID : Dynamic by CP 3
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = FAR ID: 3
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 17
+            Destination Interface : Core
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Interface: Core (1)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 4
+        IE Type: Create FAR (3)
+        IE Length: 36
+        FAR ID : Dynamic by CP 4
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = FAR ID: 4
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 19
+            Destination Interface : Access
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Interface: Access (0)
+            Outer Header Creation : 
+                IE Type: Outer Header Creation (84)
+                IE Length: 10
+                Outer Header Creation Description: N19 Indication  (256)
+                TEID: 0x00000001
+                IPv4 Address: 10.100.200.3
+    Create URR : [Grouped IE]: URR ID: Dynamic by CP 3
+        IE Type: Create URR (6)
+        IE Length: 53
+        URR ID : Dynamic by CP 3
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = URR ID: 3
+        Measurement Method : 
+            IE Type: Measurement Method (62)
+            IE Length: 1
+            0000 0... = Spare: 0
+            .... .0.. = EVENT (Event): False
+            .... ..1. = VOLUM (Volume): True
+            .... ...0 = DURAT (Duration): False
+        Reporting Triggers : 
+            IE Type: Reporting Triggers (37)
+            IE Length: 2
+            0... .... = LIUSA (Linked Usage Reporting): False
+            .0.. .... = DROTH (Dropped DL Traffic Threshold): False
+            ..0. .... = STOPT (Stop of Traffic): False
+            ...0 .... = START (Start of Traffic): False
+            .... 0... = QUHTI (Quota Holding Time): False
+            .... .0.. = TIMTH (Time Threshold): False
+            .... ..1. = VOLTH (Volume Threshold): True
+            .... ...1 = PERIO (Periodic Reporting): True
+            0... .... = QUVTI (Quota Validity Time): False
+            .0.. .... = IPMJL (IP Multicast Join/Leave): False
+            ..0. .... = EVEQU (Event Quota): False
+            ...0 .... = EVETH (Event Threshold): False
+            .... 0... = MACAR (MAC Addresses Reporting): False
+            .... .0.. = ENVCL (Envelope Closure): False
+            .... ..0. = TIMQU (Time Quota): False
+            .... ...0 = VOLQU (Volume Quota): False
+        Measurement Period : 10
+            IE Type: Measurement Period (64)
+            IE Length: 4
+            Measurement Period: 10
+        Volume Threshold : 
+            IE Type: Volume Threshold (31)
+            IE Length: 17
+            0000 0... = Spare: 0
+            .... .1.. = DLVOL: True
+            .... ..1. = ULVOL: True
+            .... ...0 = TOVOL: False
+            Uplink Volume: 1000
+            Downlink Volume: 1000
+        Measurement Information : 
+            IE Type: Measurement Information (100)
+            IE Length: 1
+            0... .... = CIAM (Control of Inactive Measurement): False
+            .0.. .... = ASPOC (Applicable for Start Pause of Charging): False
+            ..0. .... = SSPOC (Send Start Pause of Charging): False
+            ...1 .... = MNOP (Measurement of Number of Packets): True
+            .... 0... = ISTM (Immediate Start Time Metering): False
+            .... .0.. = RADI (Reduced Application Detection Information): False
+            .... ..0. = INAM (Inactive Measurement): False
+            .... ...1 = MBQE (Measurement Before QoS Enforcement): True
+    Create URR : [Grouped IE]: URR ID: Dynamic by CP 4
+        IE Type: Create URR (6)
+        IE Length: 53
+        URR ID : Dynamic by CP 4
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = URR ID: 4
+        Measurement Method : 
+            IE Type: Measurement Method (62)
+            IE Length: 1
+            0000 0... = Spare: 0
+            .... .0.. = EVENT (Event): False
+            .... ..1. = VOLUM (Volume): True
+            .... ...0 = DURAT (Duration): False
+        Reporting Triggers : 
+            IE Type: Reporting Triggers (37)
+            IE Length: 2
+            0... .... = LIUSA (Linked Usage Reporting): False
+            .0.. .... = DROTH (Dropped DL Traffic Threshold): False
+            ..0. .... = STOPT (Stop of Traffic): False
+            ...0 .... = START (Start of Traffic): False
+            .... 0... = QUHTI (Quota Holding Time): False
+            .... .0.. = TIMTH (Time Threshold): False
+            .... ..1. = VOLTH (Volume Threshold): True
+            .... ...1 = PERIO (Periodic Reporting): True
+            0... .... = QUVTI (Quota Validity Time): False
+            .0.. .... = IPMJL (IP Multicast Join/Leave): False
+            ..0. .... = EVEQU (Event Quota): False
+            ...0 .... = EVETH (Event Threshold): False
+            .... 0... = MACAR (MAC Addresses Reporting): False
+            .... .0.. = ENVCL (Envelope Closure): False
+            .... ..0. = TIMQU (Time Quota): False
+            .... ...0 = VOLQU (Volume Quota): False
+        Measurement Period : 10
+            IE Type: Measurement Period (64)
+            IE Length: 4
+            Measurement Period: 10
+        Volume Threshold : 
+            IE Type: Volume Threshold (31)
+            IE Length: 17
+            0000 0... = Spare: 0
+            .... .1.. = DLVOL: True
+            .... ..1. = ULVOL: True
+            .... ...0 = TOVOL: False
+            Uplink Volume: 1000
+            Downlink Volume: 1000
+        Measurement Information : 
+            IE Type: Measurement Information (100)
+            IE Length: 1
+            0... .... = CIAM (Control of Inactive Measurement): False
+            .0.. .... = ASPOC (Applicable for Start Pause of Charging): False
+            ..0. .... = SSPOC (Send Start Pause of Charging): False
+            ...1 .... = MNOP (Measurement of Number of Packets): True
+            .... 0... = ISTM (Immediate Start Time Metering): False
+            .... .0.. = RADI (Reduced Application Detection Information): False
+            .... ..0. = INAM (Inactive Measurement): False
+            .... ...0 = MBQE (Measurement Before QoS Enforcement): False
+    Create URR : [Grouped IE]: URR ID: Dynamic by CP 7
+        IE Type: Create URR (6)
+        IE Length: 45
+        URR ID : Dynamic by CP 7
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0111 = URR ID: 7
+        Measurement Method : 
+            IE Type: Measurement Method (62)
+            IE Length: 1
+            0000 0... = Spare: 0
+            .... .0.. = EVENT (Event): False
+            .... ..1. = VOLUM (Volume): True
+            .... ...0 = DURAT (Duration): False
+        Reporting Triggers : 
+            IE Type: Reporting Triggers (37)
+            IE Length: 2
+            0... .... = LIUSA (Linked Usage Reporting): False
+            .0.. .... = DROTH (Dropped DL Traffic Threshold): False
+            ..0. .... = STOPT (Stop of Traffic): False
+            ...0 .... = START (Start of Traffic): False
+            .... 0... = QUHTI (Quota Holding Time): False
+            .... .0.. = TIMTH (Time Threshold): False
+            .... ..1. = VOLTH (Volume Threshold): True
+            .... ...0 = PERIO (Periodic Reporting): False
+            0... .... = QUVTI (Quota Validity Time): False
+            .0.. .... = IPMJL (IP Multicast Join/Leave): False
+            ..0. .... = EVEQU (Event Quota): False
+            ...0 .... = EVETH (Event Threshold): False
+            .... 0... = MACAR (MAC Addresses Reporting): False
+            .... .0.. = ENVCL (Envelope Closure): False
+            .... ..0. = TIMQU (Time Quota): False
+            .... ...0 = VOLQU (Volume Quota): False
+        Volume Threshold : 
+            IE Type: Volume Threshold (31)
+            IE Length: 17
+            0000 0... = Spare: 0
+            .... .1.. = DLVOL: True
+            .... ..1. = ULVOL: True
+            .... ...0 = TOVOL: False
+            Uplink Volume: 1000
+            Downlink Volume: 1000
+        Measurement Information : 
+            IE Type: Measurement Information (100)
+            IE Length: 1
+            0... .... = CIAM (Control of Inactive Measurement): False
+            .0.. .... = ASPOC (Applicable for Start Pause of Charging): False
+            ..0. .... = SSPOC (Send Start Pause of Charging): False
+            ...0 .... = MNOP (Measurement of Number of Packets): False
+            .... 0... = ISTM (Immediate Start Time Metering): False
+            .... .0.. = RADI (Reduced Application Detection Information): False
+            .... ..0. = INAM (Inactive Measurement): False
+            .... ...0 = MBQE (Measurement Before QoS Enforcement): False
+    Create URR : [Grouped IE]: URR ID: Dynamic by CP 8
+        IE Type: Create URR (6)
+        IE Length: 45
+        URR ID : Dynamic by CP 8
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 1000 = URR ID: 8
+        Measurement Method : 
+            IE Type: Measurement Method (62)
+            IE Length: 1
+            0000 0... = Spare: 0
+            .... .0.. = EVENT (Event): False
+            .... ..1. = VOLUM (Volume): True
+            .... ...0 = DURAT (Duration): False
+        Reporting Triggers : 
+            IE Type: Reporting Triggers (37)
+            IE Length: 2
+            0... .... = LIUSA (Linked Usage Reporting): False
+            .0.. .... = DROTH (Dropped DL Traffic Threshold): False
+            ..0. .... = STOPT (Stop of Traffic): False
+            ...0 .... = START (Start of Traffic): False
+            .... 0... = QUHTI (Quota Holding Time): False
+            .... .0.. = TIMTH (Time Threshold): False
+            .... ..1. = VOLTH (Volume Threshold): True
+            .... ...0 = PERIO (Periodic Reporting): False
+            0... .... = QUVTI (Quota Validity Time): False
+            .0.. .... = IPMJL (IP Multicast Join/Leave): False
+            ..0. .... = EVEQU (Event Quota): False
+            ...0 .... = EVETH (Event Threshold): False
+            .... 0... = MACAR (MAC Addresses Reporting): False
+            .... .0.. = ENVCL (Envelope Closure): False
+            .... ..0. = TIMQU (Time Quota): False
+            .... ...0 = VOLQU (Volume Quota): False
+        Volume Threshold : 
+            IE Type: Volume Threshold (31)
+            IE Length: 17
+            0000 0... = Spare: 0
+            .... .1.. = DLVOL: True
+            .... ..1. = ULVOL: True
+            .... ...0 = TOVOL: False
+            Uplink Volume: 1000
+            Downlink Volume: 1000
+        Measurement Information : 
+            IE Type: Measurement Information (100)
+            IE Length: 1
+            0... .... = CIAM (Control of Inactive Measurement): False
+            .0.. .... = ASPOC (Applicable for Start Pause of Charging): False
+            ..0. .... = SSPOC (Send Start Pause of Charging): False
+            ...0 .... = MNOP (Measurement of Number of Packets): False
+            .... 0... = ISTM (Immediate Start Time Metering): False
+            .... .0.. = RADI (Reduced Application Detection Information): False
+            .... ..0. = INAM (Inactive Measurement): False
+            .... ...0 = MBQE (Measurement Before QoS Enforcement): False
+    Create QER : [Grouped IE]: QER ID: Dynamic by CP 2
+        IE Type: Create QER (7)
+        IE Length: 18
+        QER ID : Dynamic by CP 2
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = QER ID: 2
+        Gate Status : 
+            IE Type: Gate Status (25)
+            IE Length: 1
+            .... 00.. = UL Gate: OPEN (0)
+            .... ..00 = DL Gate: OPEN (0)
+        QFI : 
+            IE Type: QFI (124)
+            IE Length: 1
+            00.. .... = Spare: 0
+            ..00 0001 = QFI: 0x01
+    Create QER : [Grouped IE]: QER ID: Dynamic by CP 1
+        IE Type: Create QER (7)
+        IE Length: 32
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+        Gate Status : 
+            IE Type: Gate Status (25)
+            IE Length: 1
+            .... 00.. = UL Gate: OPEN (0)
+            .... ..00 = DL Gate: OPEN (0)
+        MBR : 
+            IE Type: MBR (26)
+            IE Length: 10
+            UL MBR: 1000000
+            DL MBR: 1000000
+        QFI : 
+            IE Type: QFI (124)
+            IE Length: 1
+            00.. .... = Spare: 0
+            ..00 0001 = QFI: 0x01
+    Create QER : [Grouped IE]: QER ID: Dynamic by CP 3
+        IE Type: Create QER (7)
+        IE Length: 32
+        QER ID : Dynamic by CP 3
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = QER ID: 3
+        Gate Status : 
+            IE Type: Gate Status (25)
+            IE Length: 1
+            .... 00.. = UL Gate: OPEN (0)
+            .... ..00 = DL Gate: OPEN (0)
+        MBR : 
+            IE Type: MBR (26)
+            IE Length: 10
+            UL MBR: 208000
+            DL MBR: 208000
+        QFI : 
+            IE Type: QFI (124)
+            IE Length: 1
+            00.. .... = Spare: 0
+            ..00 0010 = QFI: 0x02
+    PDN Type : IPv4
+        IE Type: PDN Type (113)
+        IE Length: 1
+        .... .001 = PDN Type: IPv4 (1)
+
+Frame 4520: 492 bytes on wire (3936 bits), 492 bytes captured (3936 bits)
+Ethernet II, Src: 82:3a:e3:90:dd:2d (82:3a:e3:90:dd:2d), Dst: de:f6:ff:09:a2:ff (de:f6:ff:09:a2:ff)
+Internet Protocol Version 4, Src: 10.100.200.8, Dst: 10.100.200.3
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+Packet Forwarding Control Protocol
+    Flags: 0x23, Message Priority (MP), SEID (S)
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..1. = Message Priority (MP): True
+        .... ...1 = SEID (S): True
+    Message Type: PFCP Session Modification Request (52)
+    Length: 446
+    SEID: 0x0000000000000001
+    Sequence Number: 9
+    .... .... .... .... 1100 .... = Message Priority: 12
+    .... 0000 = Spare: 0
+    F-SEID : SEID: 0x0000000000000001, IPv4 10.100.200.8
+        IE Type: F-SEID (57)
+        IE Length: 13
+        0... .... = Spare: 0
+        .0.. .... = Spare: 0
+        ..0. .... = Spare: 0
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Spare: 0
+        .... ..1. = V4 (IPv4): Present
+        .... ...0 = V6 (IPv6): Not Present
+        SEID: 0x0000000000000001
+        IPv4 address: 10.100.200.8
+    Update PDR : [Grouped IE]: PDR ID: 2
+        IE Type: Update PDR (9)
+        IE Length: 144
+        PDR ID : 2
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 2
+        Outer Header Removal : GTP-U/UDP/IPv4
+            IE Type: Outer Header Removal (95)
+            IE Length: 1
+            Outer Header Removal Description: GTP-U/UDP/IPv4 (0)
+        Precedence : 255
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 255
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 81
+            Source Interface : Core
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Source Interface: Core (1)
+            F-TEID : TEID: 0x00000001, IPv4 10.100.200.3
+                IE Type: F-TEID (21)
+                IE Length: 9
+                0000 .... = Spare: 0
+                .... 0... = CHID (CHOOSE_ID): False
+                .... .0.. = CH (CHOOSE): False
+                .... ..0. = V6 (IPv6): Not Present
+                .... ...1 = V4 (IPv4): Present
+                TEID: 0x00000001
+                IPv4 address: 10.100.200.3
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .1.. = S/D: Destination IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 38
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 34
+                Flow Description: permit out ip from any to assigned
+        FAR ID : Dynamic by CP 2
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = FAR ID: 2
+        URR ID : Dynamic by CP 5
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0101 = URR ID: 5
+        URR ID : Dynamic by CP 6
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0110 = URR ID: 6
+        QER ID : Dynamic by CP 2
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = QER ID: 2
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+    Update PDR : [Grouped IE]: PDR ID: 4
+        IE Type: Update PDR (9)
+        IE Length: 151
+        PDR ID : 4
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 4
+        Outer Header Removal : GTP-U/UDP/IPv4
+            IE Type: Outer Header Removal (95)
+            IE Length: 1
+            Outer Header Removal Description: GTP-U/UDP/IPv4 (0)
+        Precedence : 128
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 128
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 88
+            Source Interface : Core
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Source Interface: Core (1)
+            F-TEID : TEID: 0x00000001, IPv4 10.100.200.3
+                IE Type: F-TEID (21)
+                IE Length: 9
+                0000 .... = Spare: 0
+                .... 0... = CHID (CHOOSE_ID): False
+                .... .0.. = CH (CHOOSE): False
+                .... ..0. = V6 (IPv6): Not Present
+                .... ...1 = V4 (IPv4): Present
+                TEID: 0x00000001
+                IPv4 address: 10.100.200.3
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .1.. = S/D: Destination IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 45
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 41
+                Flow Description: permit out ip from 1.1.1.1/32 to assigned
+        FAR ID : Dynamic by CP 4
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = FAR ID: 4
+        URR ID : Dynamic by CP 5
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0101 = URR ID: 5
+        URR ID : Dynamic by CP 6
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0110 = URR ID: 6
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+        QER ID : Dynamic by CP 3
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = QER ID: 3
+    Update FAR : [Grouped IE]: FAR ID: Dynamic by CP 2
+        IE Type: Update FAR (10)
+        IE Length: 53
+        FAR ID : Dynamic by CP 2
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = FAR ID: 2
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Update Forwarding Parameters : [Grouped IE]
+            IE Type: Update Forwarding Parameters (11)
+            IE Length: 36
+            Destination Interface : Access
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Interface: Access (0)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            Outer Header Creation : 
+                IE Type: Outer Header Creation (84)
+                IE Length: 10
+                Outer Header Creation Description: N19 Indication  (256)
+                TEID: 0x00000002
+                IPv4 Address: 10.100.200.16
+            PFCPSMReq-Flags : 
+                IE Type: PFCPSMReq-Flags (49)
+                IE Length: 1
+                00.. .... = Spare: 0
+                ..0. .... = DETEID (Delete All DL N3mb and/or N19mb F-TEIDs): False
+                ...0 .... = RUMUC (Resume of Usage Measurement to Un-pause of Charging): False
+                .... 0... = SUMPC (Stop of Usage Measurement to Pause Charging): False
+                .... .0.. = QAURR (Query All URRs): False
+                .... ..0. = SNDEM (Send End Marker Packets): False
+                .... ...0 = DROBU (Drop Buffered Packets): False
+    Update FAR : [Grouped IE]: FAR ID: Dynamic by CP 4
+        IE Type: Update FAR (10)
+        IE Length: 53
+        FAR ID : Dynamic by CP 4
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0100 = FAR ID: 4
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Update Forwarding Parameters : [Grouped IE]
+            IE Type: Update Forwarding Parameters (11)
+            IE Length: 36
+            Destination Interface : Access
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Interface: Access (0)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            Outer Header Creation : 
+                IE Type: Outer Header Creation (84)
+                IE Length: 10
+                Outer Header Creation Description: N19 Indication  (256)
+                TEID: 0x00000002
+                IPv4 Address: 10.100.200.16
+            PFCPSMReq-Flags : 
+                IE Type: PFCPSMReq-Flags (49)
+                IE Length: 1
+                00.. .... = Spare: 0
+                ..0. .... = DETEID (Delete All DL N3mb and/or N19mb F-TEIDs): False
+                ...0 .... = RUMUC (Resume of Usage Measurement to Un-pause of Charging): False
+                .... 0... = SUMPC (Stop of Usage Measurement to Pause Charging): False
+                .... .0.. = QAURR (Query All URRs): False
+                .... ..0. = SNDEM (Send End Marker Packets): False
+                .... ...0 = DROBU (Drop Buffered Packets): False
+
+Frame 4524: 572 bytes on wire (4576 bits), 572 bytes captured (4576 bits)
+Ethernet II, Src: 82:3a:e3:90:dd:2d (82:3a:e3:90:dd:2d), Dst: de:f6:ff:09:a2:ff (de:f6:ff:09:a2:ff)
+Internet Protocol Version 4, Src: 10.100.200.8, Dst: 10.100.200.3
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+Packet Forwarding Control Protocol
+    Flags: 0x23, Message Priority (MP), SEID (S)
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..1. = Message Priority (MP): True
+        .... ...1 = SEID (S): True
+    Message Type: PFCP Session Modification Request (52)
+    Length: 526
+    SEID: 0x0000000000000001
+    Sequence Number: 10
+    .... .... .... .... 1100 .... = Message Priority: 12
+    .... 0000 = Spare: 0
+    F-SEID : SEID: 0x0000000000000001, IPv4 10.100.200.8
+        IE Type: F-SEID (57)
+        IE Length: 13
+        0... .... = Spare: 0
+        .0.. .... = Spare: 0
+        ..0. .... = Spare: 0
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Spare: 0
+        .... ..1. = V4 (IPv4): Present
+        .... ...0 = V6 (IPv6): Not Present
+        SEID: 0x0000000000000001
+        IPv4 address: 10.100.200.8
+    Create PDR : [Grouped IE]: PDR ID: 5
+        IE Type: Create PDR (1)
+        IE Length: 152
+        PDR ID : 5
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 5
+        Precedence : 30
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 30
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 89
+            Source Interface : Access
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Source Interface: Access (0)
+            F-TEID : TEID: 0x00000002, IPv4 10.100.200.3
+                IE Type: F-TEID (21)
+                IE Length: 9
+                0000 .... = Spare: 0
+                .... 0... = CHID (CHOOSE_ID): False
+                .... .0.. = CH (CHOOSE): False
+                .... ..0. = V6 (IPv6): Not Present
+                .... ...1 = V4 (IPv4): Present
+                TEID: 0x00000002
+                IPv4 address: 10.100.200.3
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .0.. = S/D: Source IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+            SDF Filter : 
+                IE Type: SDF Filter (23)
+                IE Length: 46
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 42
+                Flow Description: permit out ip from 8.8.4.4/32 to 10.60.0.1
+        Outer Header Removal : GTP-U/UDP/IPv4
+            IE Type: Outer Header Removal (95)
+            IE Length: 1
+            Outer Header Removal Description: GTP-U/UDP/IPv4 (0)
+        FAR ID : Dynamic by CP 5
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0101 = FAR ID: 5
+        URR ID : Dynamic by CP 1
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = URR ID: 1
+        URR ID : Dynamic by CP 2
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = URR ID: 2
+        URR ID : Dynamic by CP 7
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0111 = URR ID: 7
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+    Create PDR : [Grouped IE]: PDR ID: 6
+        IE Type: Create PDR (1)
+        IE Length: 84
+        PDR ID : 6
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 6
+        Precedence : 255
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 255
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 26
+            Source Interface : Core
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Source Interface: Core (1)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            UE IP Address : 
+                IE Type: UE IP Address (93)
+                IE Length: 5
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .1.. = S/D: Destination IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...0 = V6 (IPv6): Not Present
+                IPv4 address: 10.60.0.1
+        FAR ID : Dynamic by CP 6
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0110 = FAR ID: 6
+        URR ID : Dynamic by CP 1
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = URR ID: 1
+        URR ID : Dynamic by CP 2
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = URR ID: 2
+        URR ID : Dynamic by CP 7
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0111 = URR ID: 7
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 5
+        IE Type: Create FAR (3)
+        IE Length: 34
+        FAR ID : Dynamic by CP 5
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0101 = FAR ID: 5
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 17
+            Destination Interface : Core
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Interface: Core (1)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 6
+        IE Type: Create FAR (3)
+        IE Length: 48
+        FAR ID : Dynamic by CP 6
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0110 = FAR ID: 6
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 1
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 31
+            Destination Interface : Access
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Interface: Access (0)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 8
+                Network Instance: internet
+            Outer Header Creation : 
+                IE Type: Outer Header Creation (84)
+                IE Length: 10
+                Outer Header Creation Description: N19 Indication  (256)
+                TEID: 0x00000002
+                IPv4 Address: 10.100.200.16
+    Create URR : [Grouped IE]: URR ID: Dynamic by CP 1
+        IE Type: Create URR (6)
+        IE Length: 53
+        URR ID : Dynamic by CP 1
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = URR ID: 1
+        Measurement Method : 
+            IE Type: Measurement Method (62)
+            IE Length: 1
+            0000 0... = Spare: 0
+            .... .0.. = EVENT (Event): False
+            .... ..1. = VOLUM (Volume): True
+            .... ...0 = DURAT (Duration): False
+        Reporting Triggers : 
+            IE Type: Reporting Triggers (37)
+            IE Length: 2
+            0... .... = LIUSA (Linked Usage Reporting): False
+            .0.. .... = DROTH (Dropped DL Traffic Threshold): False
+            ..0. .... = STOPT (Stop of Traffic): False
+            ...0 .... = START (Start of Traffic): False
+            .... 0... = QUHTI (Quota Holding Time): False
+            .... .0.. = TIMTH (Time Threshold): False
+            .... ..1. = VOLTH (Volume Threshold): True
+            .... ...1 = PERIO (Periodic Reporting): True
+            0... .... = QUVTI (Quota Validity Time): False
+            .0.. .... = IPMJL (IP Multicast Join/Leave): False
+            ..0. .... = EVEQU (Event Quota): False
+            ...0 .... = EVETH (Event Threshold): False
+            .... 0... = MACAR (MAC Addresses Reporting): False
+            .... .0.. = ENVCL (Envelope Closure): False
+            .... ..0. = TIMQU (Time Quota): False
+            .... ...0 = VOLQU (Volume Quota): False
+        Measurement Period : 10
+            IE Type: Measurement Period (64)
+            IE Length: 4
+            Measurement Period: 10
+        Volume Threshold : 
+            IE Type: Volume Threshold (31)
+            IE Length: 17
+            0000 0... = Spare: 0
+            .... .1.. = DLVOL: True
+            .... ..1. = ULVOL: True
+            .... ...0 = TOVOL: False
+            Uplink Volume: 1000
+            Downlink Volume: 1000
+        Measurement Information : 
+            IE Type: Measurement Information (100)
+            IE Length: 1
+            0... .... = CIAM (Control of Inactive Measurement): False
+            .0.. .... = ASPOC (Applicable for Start Pause of Charging): False
+            ..0. .... = SSPOC (Send Start Pause of Charging): False
+            ...1 .... = MNOP (Measurement of Number of Packets): True
+            .... 0... = ISTM (Immediate Start Time Metering): False
+            .... .0.. = RADI (Reduced Application Detection Information): False
+            .... ..0. = INAM (Inactive Measurement): False
+            .... ...1 = MBQE (Measurement Before QoS Enforcement): True
+    Create URR : [Grouped IE]: URR ID: Dynamic by CP 2
+        IE Type: Create URR (6)
+        IE Length: 53
+        URR ID : Dynamic by CP 2
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = URR ID: 2
+        Measurement Method : 
+            IE Type: Measurement Method (62)
+            IE Length: 1
+            0000 0... = Spare: 0
+            .... .0.. = EVENT (Event): False
+            .... ..1. = VOLUM (Volume): True
+            .... ...0 = DURAT (Duration): False
+        Reporting Triggers : 
+            IE Type: Reporting Triggers (37)
+            IE Length: 2
+            0... .... = LIUSA (Linked Usage Reporting): False
+            .0.. .... = DROTH (Dropped DL Traffic Threshold): False
+            ..0. .... = STOPT (Stop of Traffic): False
+            ...0 .... = START (Start of Traffic): False
+            .... 0... = QUHTI (Quota Holding Time): False
+            .... .0.. = TIMTH (Time Threshold): False
+            .... ..1. = VOLTH (Volume Threshold): True
+            .... ...1 = PERIO (Periodic Reporting): True
+            0... .... = QUVTI (Quota Validity Time): False
+            .0.. .... = IPMJL (IP Multicast Join/Leave): False
+            ..0. .... = EVEQU (Event Quota): False
+            ...0 .... = EVETH (Event Threshold): False
+            .... 0... = MACAR (MAC Addresses Reporting): False
+            .... .0.. = ENVCL (Envelope Closure): False
+            .... ..0. = TIMQU (Time Quota): False
+            .... ...0 = VOLQU (Volume Quota): False
+        Measurement Period : 10
+            IE Type: Measurement Period (64)
+            IE Length: 4
+            Measurement Period: 10
+        Volume Threshold : 
+            IE Type: Volume Threshold (31)
+            IE Length: 17
+            0000 0... = Spare: 0
+            .... .1.. = DLVOL: True
+            .... ..1. = ULVOL: True
+            .... ...0 = TOVOL: False
+            Uplink Volume: 1000
+            Downlink Volume: 1000
+        Measurement Information : 
+            IE Type: Measurement Information (100)
+            IE Length: 1
+            0... .... = CIAM (Control of Inactive Measurement): False
+            .0.. .... = ASPOC (Applicable for Start Pause of Charging): False
+            ..0. .... = SSPOC (Send Start Pause of Charging): False
+            ...1 .... = MNOP (Measurement of Number of Packets): True
+            .... 0... = ISTM (Immediate Start Time Metering): False
+            .... .0.. = RADI (Reduced Application Detection Information): False
+            .... ..0. = INAM (Inactive Measurement): False
+            .... ...0 = MBQE (Measurement Before QoS Enforcement): False
+    Create URR : [Grouped IE]: URR ID: Dynamic by CP 7
+        IE Type: Create URR (6)
+        IE Length: 45
+        URR ID : Dynamic by CP 7
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0111 = URR ID: 7
+        Measurement Method : 
+            IE Type: Measurement Method (62)
+            IE Length: 1
+            0000 0... = Spare: 0
+            .... .0.. = EVENT (Event): False
+            .... ..1. = VOLUM (Volume): True
+            .... ...0 = DURAT (Duration): False
+        Reporting Triggers : 
+            IE Type: Reporting Triggers (37)
+            IE Length: 2
+            0... .... = LIUSA (Linked Usage Reporting): False
+            .0.. .... = DROTH (Dropped DL Traffic Threshold): False
+            ..0. .... = STOPT (Stop of Traffic): False
+            ...0 .... = START (Start of Traffic): False
+            .... 0... = QUHTI (Quota Holding Time): False
+            .... .0.. = TIMTH (Time Threshold): False
+            .... ..1. = VOLTH (Volume Threshold): True
+            .... ...0 = PERIO (Periodic Reporting): False
+            0... .... = QUVTI (Quota Validity Time): False
+            .0.. .... = IPMJL (IP Multicast Join/Leave): False
+            ..0. .... = EVEQU (Event Quota): False
+            ...0 .... = EVETH (Event Threshold): False
+            .... 0... = MACAR (MAC Addresses Reporting): False
+            .... .0.. = ENVCL (Envelope Closure): False
+            .... ..0. = TIMQU (Time Quota): False
+            .... ...0 = VOLQU (Volume Quota): False
+        Volume Threshold : 
+            IE Type: Volume Threshold (31)
+            IE Length: 17
+            0000 0... = Spare: 0
+            .... .1.. = DLVOL: True
+            .... ..1. = ULVOL: True
+            .... ...0 = TOVOL: False
+            Uplink Volume: 1000
+            Downlink Volume: 1000
+        Measurement Information : 
+            IE Type: Measurement Information (100)
+            IE Length: 1
+            0... .... = CIAM (Control of Inactive Measurement): False
+            .0.. .... = ASPOC (Applicable for Start Pause of Charging): False
+            ..0. .... = SSPOC (Send Start Pause of Charging): False
+            ...0 .... = MNOP (Measurement of Number of Packets): False
+            .... 0... = ISTM (Immediate Start Time Metering): False
+            .... .0.. = RADI (Reduced Application Detection Information): False
+            .... ..0. = INAM (Inactive Measurement): False
+            .... ...0 = MBQE (Measurement Before QoS Enforcement): False
+

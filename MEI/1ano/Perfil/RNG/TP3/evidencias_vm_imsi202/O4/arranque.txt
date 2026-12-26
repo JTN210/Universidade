@@ -1,0 +1,44 @@
+2026-12-11T15:32:03.420Z
+ Container mongodb Starting 
+ Container i-upf Starting 
+ Container psa-upf Starting 
+ Container mongodb Started 
+ Container nrf Starting 
+ Container i-upf Started 
+ Container psa-upf Started 
+ Container nrf Started 
+ Container pcf Starting 
+ Container udm Starting 
+ Container smf Starting 
+ Container udr Starting 
+ Container nef Starting 
+ Container webui Starting 
+ Container ausf Starting 
+ Container nssf Starting 
+ Container amf Starting 
+ Container pcf Started 
+ Container udm Started 
+ Container smf Started 
+ Container udr Started 
+ Container nef Started 
+ Container webui Started 
+ Container chf Starting 
+ Container chf Started 
+ Container ausf Started 
+ Container nssf Started 
+ Container amf Started 
+ Container ueransim Starting 
+ Container ueransim Started 
+== contentores
+amf=running ausf=running chf=running i-upf=running mongodb=running nef=running nrf=running nssf=running pcf=running psa-upf=running smf=running udm=running udr=running ueransim=running webui=running 
+== PFCP
+2026-11-27T19:53:16.943658449Z[36m [INFO][SMF][Main] [0mUPF(10.100.200.5) setup association
+2026-11-27T19:53:16.943711532Z[36m [INFO][SMF][Main] [0mUPF(10.100.200.4) setup association
+2026-12-11T15:32:06.188458683Z[36m [INFO][SMF][Main] [0mUPF(10.100.200.3) setup association
+2026-12-11T15:32:06.188459600Z[36m [INFO][SMF][Main] [0mUPF(10.100.200.4) setup association
+== IPs
+ueransim=10.100.200.16  amf=10.100.200.15  smf=10.100.200.8  i-upf=10.100.200.3  psa-upf=10.100.200.4  
+
+Lançar o UE:   date -u +%FT%T.%3NZ > /home/neiva/tp3-evidencias/O4/t_ue_start.txt; docker exec -d ueransim sh -c './nr-ue -c config/uecfg.yaml > /tmp/ue.log 2>&1'
+Ver o UE:      docker exec ueransim ip -4 -br addr show uesimtun0
+Parar captura: sudo pkill -INT -x tcpdump && sudo chown neiva: /home/neiva/tp3-evidencias/capturas/*.pcap

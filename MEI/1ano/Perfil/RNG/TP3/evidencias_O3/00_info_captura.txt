@@ -1,0 +1,2 @@
+Inicio captura O3 UTC: 2026-12-04T16:16:52+00:00
+Interface: br-free5gc | Filtro: udp port 2152 or icmp
