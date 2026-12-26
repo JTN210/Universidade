@@ -1,0 +1,974 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,booktabs,tabularx,array,enumitem,xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\compl}{\textcolor{gray}{(complemento)}}
+
+\newtcolorbox{teste}{colback=red!4,colframe=red!60!black,fonttitle=\bfseries,title=No teste,breakable}
+\newtcolorbox{ideia}{colback=blue!4,colframe=blue!50!black,fonttitle=\bfseries,title=Ideia-chave,breakable}
+\newtcolorbox{pergunta}[1]{colback=green!4,colframe=green!40!black,fonttitle=\bfseries,title={#1},breakable}
+
+\title{\textbf{Aplicações e Serviços de Computação em Nuvem}\\[2pt]\large Resumo para o teste}
+\author{Sistemas distribuídos \textperiodcentered{} Ansible \textperiodcentered{} Cloud \textperiodcentered{} VMs \textperiodcentered{} Containers e Kubernetes\\ Armazenamento \textperiodcentered{} Monitorização \textperiodcentered{} Benchmarking}
+\date{Baseado nos slides 1--9 (2026/27) e nos testes de 2021 (modelo), 2023, 2024 e 2026}
+
+\begin{document}
+\maketitle
+\setcounter{tocdepth}{1}\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Como é o teste}
+%=====================================================================
+\begin{itemize}
+  \item \textbf{4 perguntas de desenvolvimento}, 1h30, cerca de \textbf{20 minutos por pergunta}.
+  \item Quase nunca pedem só a definição. Pedem \textbf{vantagens e desvantagens}, \textbf{``concorda?''} ou \textbf{um cenário concreto}, quase sempre com \textbf{``justifique''}.
+\end{itemize}
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L L L}
+\toprule
+ & Modelo 2021 & Dez.\ 2023 & Dez.\ 2024 & Jan.\ 2026 \\
+\midrule
+P1 & Sharding e replicação & Partilha de recursos (multi-tenancy) & Ansible vs VMs vs containers & Bus em microsserviços \\
+P2 & Paravirtualização vs virtualização completa & Imagem vs container & Alta disponibilidade com Kubernetes & Virtualização: quando sim e quando não \\
+P3 & Ansible: inventory e module & Separar dados e metadados & Armazenamento: cloud vs peer-to-peer & Vault, Secrets e cifra do armazenamento \\
+P4 & Traces vs carga sintética & Métricas além de débito e latência & Monitor mal configurado & Benchmark Web e de BD \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{ideia}
+\begin{itemize}
+  \item A \textbf{P4 foi sempre} de benchmarking ou monitorização. São capítulos curtos: estuda-os bem.
+  \item \textbf{Virtualização} (VMs, containers, Kubernetes) saiu nos quatro testes.
+  \item As perguntas mais recentes \textbf{cruzam capítulos} e usam as aplicações das práticas (Swap, AirTrail).
+\end{itemize}
+\end{ideia}
+
+\textbf{Receita para responder}
+\begin{enumerate}
+  \item \textbf{Posição}: responde logo na primeira frase (``Concordo, porque\dots'').
+  \item \textbf{Conceito}: define numa linha cada termo da pergunta.
+  \item \textbf{Porquê}: explica o mecanismo (causa $\rightarrow$ consequência).
+  \item \textbf{Exemplo concreto}: uma aplicação web com base de dados serve para quase tudo.
+  \item \textbf{O outro lado}: a limitação ou o compromisso.
+\end{enumerate}
+
+O que está marcado com \compl{} não vem nos slides.
+
+%=====================================================================
+\section{Introdução: DevOps e Infrastructure as Code}
+%=====================================================================
+\begin{itemize}
+  \item \textbf{Desafios} das aplicações complexas: \textbf{instalação} (componentes e hardware heterogéneos), \textbf{gestão e configuração} (a configuração ótima muda com o tempo), \textbf{monitorização e benchmarking} (encontrar anomalias).
+  \item \textbf{Operações manuais} têm três problemas:
+  \begin{itemize}
+    \item não são \textbf{repetíveis} nem \textbf{reprodutíveis};
+    \item causam \textbf{configuration drift}: os servidores vão ficando diferentes, até haver \textbf{``snowflake servers''} em que ninguém se atreve a mexer;
+    \item a monitorização é \textbf{subjetiva}.
+  \end{itemize}
+  \item \textbf{Infrastructure as Code (IaC)}: provisionar hardware, instalar software e configurar \textbf{com scripts}, em vez de à mão.
+  \item \textbf{DevOps = desenvolvimento ágil + IaC}. Vantagens:
+  \begin{itemize}
+    \item tudo fica \textbf{documentado e versionado};
+    \item a instalação é \textbf{reprodutível e repetível};
+    \item os servidores são \textbf{descartáveis e consistentes};
+    \item permite mudanças \textbf{rápidas, frequentes e pequenas}.
+  \end{itemize}
+\end{itemize}
+
+%=====================================================================
+\section{Aplicações distribuídas}
+%=====================================================================
+\subsection{Porquê distribuir}
+\begin{itemize}
+  \item \textbf{Modularidade}: separar componentes.
+  \item \textbf{Desempenho e escalabilidade}: mais servidores a trabalhar.
+  \item \textbf{Disponibilidade e confiabilidade}: o hardware e o software falham.
+\end{itemize}
+Num sistema \textbf{monolítico} está tudo no mesmo servidor. Se a carga for demais:
+\begin{itemize}
+  \item \textbf{Scale up}: mais recursos no \textbf{mesmo} servidor.
+  \item \textbf{Scale out}: \textbf{mais} servidores.
+\end{itemize}
+Se o servidor falhar, a solução é \textbf{redundância}.
+
+\subsection{Os três padrões de distribuição}
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L L}
+\toprule
+ & O que é & Dá & Problema \\
+\midrule
+Replicação & \textbf{Várias cópias} dos mesmos dados ou função & \textbf{Tolerância a faltas} e scale-out das \textbf{leituras} & É preciso \textbf{sincronizar} as cópias nas escritas \\
+Particionamento (sharding) & Divisão \textbf{horizontal}: cada servidor trata uma parte (cliente A no 1, B no 2) & \textbf{Scale-out} de leituras \textbf{e escritas} & \textbf{Sozinho não dá redundância}: se um servidor falha, perde-se essa parte \\
+SOA / microsserviços & Divisão \textbf{vertical}: cada servidor faz uma função & \textbf{Scale-out e modularidade} & Consistência entre serviços, instalação e testes complexos \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{ideia}
+Os três \textbf{combinam-se}. O caso clássico: \textbf{sharding para escalar} e \textbf{replicar cada shard para tolerar faltas}.
+\end{ideia}
+
+\textbf{Microsserviços}
+\begin{itemize}
+  \item Cada serviço tem uma \textbf{função específica} e \textbf{escala de forma independente}.
+  \item Dificuldades: \textbf{até onde decompor}, \textbf{consistência} dos dados entre serviços, \textbf{instalação e testes complexos}.
+\end{itemize}
+
+\subsection{Arquiteturas}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L L l}
+\toprule
+ & Como funciona & Vantagem & Limitação & Exemplo \\
+\midrule
+Cliente-servidor & Função e dados no servidor. O cliente usa um \textbf{stub} & Simples & Com um só servidor não há escala nem tolerância a faltas & Web \\
+Proxy & Um intermediário esconde vários servidores & Replicação e sharding \textbf{transparentes} & O proxy pode ser \textbf{gargalo e ponto único de falha} & MongoDB \\
+Manager-worker & Manager: \textbf{metadados}. Workers: \textbf{dados} & Escala por separar funções & O manager pode ser \textbf{gargalo e ponto único de falha} & HDFS, Lustre \\
+Server group & \textbf{Todos} atendem pedidos e sincronizam-se & \textbf{Sem ponto único de falha} & A \textbf{coordenação} dificulta o scale-out & ZooKeeper \\
+Bus & Os participantes \textbf{publicam e consomem} mensagens & \textbf{Desacopla} produtores e consumidores, flexível & Mais um componente a gerir e mais latência \compl & Kafka \\
+Multi-tier & Cada servidor é cliente da camada seguinte & Cada camada instala-se e escala \textbf{à parte} & A disponibilidade depende de \textbf{todas} as camadas & Swap \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Stub vs proxy} (não confundir)
+\begin{itemize}
+  \item \textbf{Stub}: corre \textbf{no cliente} e esconde o \textbf{protocolo} (ex.: driver da base de dados).
+  \item \textbf{Proxy}: fica \textbf{entre} cliente e servidores e esconde \textbf{os servidores}.
+  \item Podem ser usados juntos.
+\end{itemize}
+
+\textbf{Estado em multi-tier}
+\begin{itemize}
+  \item Em cima (servidor web): \textbf{sem estado}. No meio (servidor aplicacional): estado \textbf{transitório ou em cache}. Em baixo (base de dados): estado \textbf{persistente}.
+  \item Para haver disponibilidade é preciso tratar de \textbf{todas} as camadas.
+  \item A \textbf{computação é mais fácil de replicar} do que o estado persistente: sem estado basta lançar mais cópias. Com estado é preciso manter as cópias \textbf{consistentes}.
+\end{itemize}
+
+\begin{teste}
+Se a pergunta falar de um ponto único de falha (proxy, manager), a solução dos slides é \textbf{replicar esse componente como server group}.
+\end{teste}
+
+%=====================================================================
+\section{Provisionamento e Ansible}
+%=====================================================================
+\begin{itemize}
+  \item \textbf{Provisioning}: fornecer recursos para uso (servidores, armazenamento, rede, VMs, utilizadores).
+  \item \textbf{Deployment}: instalar ou atualizar \textbf{uma aplicação ou serviço} num servidor.
+  \item São tarefas \textbf{repetitivas e demoradas}, em sistemas \textbf{heterogéneos}, que mudam com o tempo. Por isso \textbf{automatizam-se}.
+  \item \textbf{Gestão de configuração}: cada unidade de trabalho é uma \textbf{receita}. Com \textbf{Git} há histórico completo, e a receita serve de \textbf{documentação}.
+\end{itemize}
+
+\subsection{Ansible}
+\begin{itemize}
+  \item Usa \textbf{YAML}, é \textbf{agentless} (nada instalado nos alvos) e liga-se por \textbf{SSH}. Chef e Puppet usam normalmente um agente.
+  \item Corre num \textbf{Management Node}, que lê o \textbf{inventory} e executa o \textbf{playbook} nos hosts.
+  \item \textbf{Idempotência}: a tarefa só faz alterações se o alvo \textbf{for diferente do estado desejado}. Correr duas vezes dá o mesmo resultado. Um script shell não garante isto.
+\end{itemize}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}l L}
+\toprule
+Inventory & Lista dos \textbf{hosts}, organizados em \textbf{grupos} (ex.: \texttt{[webservers]}, \texttt{[database]}). Diz \textbf{onde} \\
+Module & \textbf{Unidade de trabalho reutilizável} (ex.: \texttt{apt}, \texttt{user}, \texttt{copy}). Diz \textbf{o quê} \\
+Task & \textbf{Module + argumentos} = uma ação \\
+Handler & Task especial que só corre quando é \textbf{notificada} (ex.: reiniciar o nginx se a configuração mudou) \\
+Template & Ficheiro de configuração \textbf{dinâmico} (Jinja2) \\
+Role & Componente \textbf{reutilizável} que junta variáveis, templates, tasks e handlers \\
+Playbook & Diz que \textbf{roles/tasks} se aplicam a que \textbf{hosts} \\
+Facts & Informação sobre o host (SO, IPs, CPUs), usada em tasks e templates \\
+Vault & Guarda \textbf{dados sensíveis cifrados}, em vez de texto simples nos playbooks \\
+Dynamic inventory & Descobre \textbf{automaticamente} os endereços de máquinas criadas na altura (ex.: na cloud) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Outros mecanismos: \textbf{conditionals} (\texttt{when}) e \textbf{loops} (\texttt{loop}). Há módulos para criar recursos no \textbf{GCP} (ex.: \texttt{gcp\_compute\_instance}, \texttt{gcp\_container\_cluster}).
+
+%=====================================================================
+\section{Computação em nuvem}
+%=====================================================================
+\subsection{IaaS, PaaS e SaaS}
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L L}
+\toprule
+ & IaaS & PaaS & SaaS \\
+\midrule
+Oferece & \textbf{Recursos virtualizados}: computação, armazenamento, rede & \textbf{Ambiente} para desenvolver e correr aplicações & \textbf{Software completo} como serviço \\
+O cliente gere & SO, bases de dados, segurança e aplicação & \textbf{Só a aplicação} & \textbf{Nada} da pilha, só usa \\
+Elasticidade & Pelo \textbf{utilizador} (à mão ou com ferramentas) & Pelo \textbf{fornecedor}, por instância da aplicação & \textbf{Automática} \\
+Controlo & Maior, mas não sobre o hardware nem o hypervisor & Limitado às ferramentas da plataforma & Mínimo \\
+Exemplos & Amazon EC2, S3, Google Compute Engine & Google App Engine & Gmail, SalesForce, DynamoDB \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Na IaaS os recursos são dados \textbf{a pedido (on demand)} e com \textbf{pagamento pelo uso (pay-per-use)}.
+
+\subsection{Vantagens e desvantagens}
+\textbf{Vantagens}
+\begin{itemize}
+  \item \textbf{Conveniência}: sem investimento inicial em hardware (IaaS), foco no desenvolvimento (PaaS), reutilizar componentes prontos (SaaS).
+  \item \textbf{Rapidez}: já está tudo instalado e configurado.
+  \item \textbf{Elasticidade}: aumentar \textbf{ou diminuir} recursos conforme a necessidade. Dá a ilusão de recursos infinitos.
+\end{itemize}
+\textbf{Desvantagens}
+\begin{itemize}
+  \item \textbf{Perda de controlo}: aumenta de IaaS para SaaS. Não dá para afinar a infraestrutura.
+  \item \textbf{Confiabilidade}: se o fornecedor falha, a aplicação falha, e a recuperação não depende de nós.
+  \item \textbf{Segurança}: a aplicação é, no máximo, \textbf{tão segura como o fornecedor}.
+  \item \textbf{Privacidade}: os dados estão com terceiros. Há leis (\textbf{RGPD}, HIPAA) que podem impedir isso, por exemplo em hospitais.
+\end{itemize}
+
+\subsection{OpenStack (exemplo de IaaS)}
+Software \textbf{open-source} para criar nuvens \textbf{públicas e privadas}.
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L l l}
+\toprule
+Serviço & Para quê & AWS & Google Cloud \\
+\midrule
+Nova & Computação (bare metal, VMs, containers) & EC2 & Compute Engine \\
+Cinder & Armazenamento em \textbf{blocos} (volumes para VMs) & EBS & Persistent disks \\
+Swift & Armazenamento de \textbf{objetos} (chave-valor: vídeos, imagens) & S3 & Cloud Storage \\
+Manila & \textbf{Sistema de ficheiros} partilhado (tipo NFS) & -- & -- \\
+Neutron & Rede (segue princípios SDN) & Networking & Cloud Virtual Network \\
+Telemetry & Monitorização; pode disparar ações & CloudWatch & Stackdriver \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Outros: \textbf{Keystone} (autenticação), \textbf{Glance} (imagens), \textbf{Placement} (recursos disponíveis).
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L L}
+\toprule
+ & Efémero (Nova) & Blocos (Cinder) & Objetos (Swift) \\
+\midrule
+Serve para & SO e espaço temporário & Disco persistente extra para a VM & Guardar dados, incluindo imagens de VMs \\
+Acesso & Sistema de ficheiros, na VM & Block device, na VM & \textbf{API REST}, de qualquer lado \\
+Dura até & \textbf{A VM terminar} & O utilizador apagar & O utilizador apagar \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+%=====================================================================
+\section{Virtualização I: máquinas virtuais}
+%=====================================================================
+\textbf{Virtualização}: criar um recurso \textbf{virtual, em software}, que é uma \textbf{abstração} sobre hardware ou software existente. Não são só VMs: há também redes virtuais, memória virtual e volumes lógicos.
+
+\subsection{Vantagens e desvantagens}
+\begin{center}
+\begin{tabularx}{\textwidth}{L L}
+\toprule
+\textbf{Vantagens} & \textbf{Desvantagens} \\
+\midrule
+\textbf{Heterogeneidade}: uma interface única sobre hardware diferente & \textbf{Desempenho}: há uma camada a mediar os pedidos ao hardware \\
+\textbf{Transparência}: usa-se como se fosse uma máquina física & \textbf{Sobrecarga (over provisioning)}: demasiadas VMs saturam o servidor \\
+\textbf{Isolamento}: de \textbf{segurança}, de \textbf{desempenho} e de \textbf{falhas} & \textbf{Segurança}: se o isolamento falhar, ou o administrador for malicioso, todas ficam em risco \\
+\textbf{Consolidação e gestão}: menos custos, melhor uso do hardware, fácil criar, destruir e migrar & \textbf{Confiabilidade}: se o servidor físico falha, \textbf{falham todas} as VMs dele \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Como funciona uma VM}
+\begin{itemize}
+  \item Permite correr \textbf{vários sistemas operativos} no mesmo servidor. Cada VM tem o seu \textbf{SO convidado (guest)}.
+  \item O \textbf{hypervisor} (ou VMM) controla o acesso das VMs ao hardware. Ex.: Xen, KVM, VMware, VirtualBox.
+  \item \textbf{CPU}: partilhado por \textbf{time slicing}. Atribuir vCPUs a mais (overcommit) piora o desempenho.
+  \item \textbf{RAM e disco}: cada VM recebe uma parte. O disco pode ser alocado \textbf{à medida do uso (thin provisioning)}.
+  \item \textbf{Rede}: \textbf{host-only} (só fala com o host), \textbf{NAT} (sai com a identidade do host), \textbf{bridge} (tem IP próprio na rede física).
+\end{itemize}
+
+\subsection{Modos: completa vs paravirtualização}
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L}
+\toprule
+ & Virtualização completa & Paravirtualização \\
+\midrule
+SO convidado & \textbf{Não é modificado} & \textbf{É modificado} (hooks) \\
+Como funciona & O hypervisor \textbf{traduz} as instruções & O SO convidado \textbf{evita a tradução} das instruções caras \\
+Vantagem & Mais SOs suportados, \textbf{migração e portabilidade} fáceis & \textbf{Melhor desempenho} de CPU e I/O \\
+Desvantagem & Pode ter \textbf{pior desempenho} de CPU e I/O & Pior \textbf{manutenção e portabilidade} \\
+Exemplo & VirtualBox & Xen \\
+\bottomrule
+\end{tabularx}
+\end{center}
+A \textbf{virtualização assistida por hardware} (Intel VT-x, AMD-V) reduz a penalização da virtualização completa.
+
+\subsection{Tipos de hypervisor}
+\begin{itemize}
+  \item \textbf{Tipo 1 (bare metal)}: diretamente no hardware, como um pequeno SO \textbf{otimizado} para virtualizar. \textbf{Melhor desempenho}, mas costuma exigir suporte do hardware. Ex.: VMware ESX.
+  \item \textbf{Tipo 2 (hosted)}: por cima de um \textbf{SO genérico}. \textbf{Pior desempenho}. Ex.: VirtualBox, KVM, Xen.
+\end{itemize}
+Atenção: muita bibliografia classifica o Xen como tipo 1 \compl. No teste usa VMware ESX para o tipo 1 e VirtualBox para o tipo 2, que não levantam dúvidas.
+
+%=====================================================================
+\section{Virtualização II: containers e Kubernetes}
+%=====================================================================
+\subsection{Containers}
+\begin{itemize}
+  \item Ambiente virtual \textbf{leve} que agrupa e \textbf{isola processos e recursos}.
+  \item \textbf{Partilha o kernel do host}: não tem SO convidado nem hypervisor.
+  \item Úteis para correr \textbf{versões diferentes} do mesmo software, para \textbf{portabilidade} e para \textbf{empacotar} a aplicação com as dependências.
+\end{itemize}
+\textbf{Blocos do kernel Linux}
+\begin{itemize}
+  \item \textbf{Namespaces}: \textbf{isolamento} (o que o container \textbf{vê}).
+  \item \textbf{Control groups (cgroups)}: \textbf{limites de recursos} (o que o container \textbf{gasta}).
+  \item \textbf{SELinux}: \textbf{segurança} e controlo de acesso.
+\end{itemize}
+\textbf{Tipos}: \textbf{de SO} (LXC, vários processos, parece um SO leve) e \textbf{de aplicação} (Docker, uma aplicação por container).
+
+\subsection{Containers vs VMs}
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L}
+\toprule
+ & Containers & VMs \\
+\midrule
+SO & \textbf{Partilham o kernel} do host & \textbf{SO completo} por VM \\
+Peso & \textbf{Leves}, arrancam e migram depressa & Mais pesadas \\
+Desempenho & \textbf{Melhor} uso de recursos & Penalização do hypervisor \\
+Isolamento & \textbf{Mais fraco} & \textbf{Mais forte} \\
+SOs diferentes & Pouca flexibilidade & \textbf{Sim} (Linux, Windows, BSD) \\
+Usar quando & Há aplicações e bibliotecas heterogéneas & É preciso um SO completo ou isolamento forte \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Docker}
+\begin{itemize}
+  \item \textbf{Client}: envia comandos. \textbf{Daemon}: gere imagens, containers, volumes e redes. \textbf{Registry}: repositório de imagens.
+  \item \textbf{Imagem}: ficheiro \textbf{imutável} com código, bibliotecas e tudo o que a aplicação precisa.
+  \item \textbf{Container}: \textbf{instância em execução} de uma imagem.
+  \item O sistema de ficheiros do container é \textbf{efémero}: perde-se quando o container é removido. Para persistir:
+  \begin{itemize}
+    \item \textbf{Bind mount}: uma diretoria qualquer do host.
+    \item \textbf{Volume}: diretoria \textbf{gerida pelo Docker}, só para containers.
+  \end{itemize}
+  \item \textbf{Rede}: \textbf{host} (partilha rede e portas do host) ou \textbf{bridge} (o container é visto como outro nó).
+\end{itemize}
+
+\subsection{Kubernetes}
+Plataforma de \textbf{orquestração}: automatiza a \textbf{instalação, escala e gestão} de containers. Dá \textbf{escalonamento}, \textbf{self-healing}, \textbf{balanceamento de carga}, descoberta de serviços e gestão de armazenamento.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}l L}
+\toprule
+\multicolumn{2}{l}{\textbf{Control Plane} (gere o cluster)} \\
+API server & Expõe a API: tudo passa por aqui \\
+etcd & Base chave-valor com a \textbf{configuração e o estado} do cluster \\
+Scheduler & Escolhe \textbf{em que nó} corre cada Pod \\
+Controller manager & Corre os controladores (ex.: de replicação) \\
+\midrule
+\multicolumn{2}{l}{\textbf{Nós} (correm os Pods)} \\
+Kubelet & Garante que os containers dos Pods estão a correr \\
+Kube-proxy & Trata das \textbf{ligações de rede} aos Pods \\
+Container runtime & Corre os containers (ex.: Docker) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Fluxo}: YAML com o estado desejado $\rightarrow$ o Control Plane valida e guarda no \textbf{etcd} $\rightarrow$ o \textbf{Scheduler} escolhe o nó $\rightarrow$ o \textbf{Kubelet} corre os Pods $\rightarrow$ o \textbf{Controller Manager} mantém tudo sincronizado.
+
+\textbf{Ferramentas}: \texttt{kubeadm} cria e destrói o cluster, \texttt{kubectl} usa o cluster.
+
+\textbf{Objetos}
+\begin{itemize}
+  \item \textbf{Pod}: \textbf{unidade mais pequena}. Um ou mais containers que partilham rede e armazenamento.
+  \item \textbf{ReplicaSet}: garante \textbf{N réplicas} a correr. \textbf{Deployment}: define o \textbf{estado desejado} e gere os ReplicaSets.
+  \item \textbf{Service}: ponto de acesso a um \textbf{grupo de Pods}.
+  \begin{itemize}
+    \item \textbf{ClusterIP}: só \textbf{dentro} do cluster (ex.: base de dados).
+    \item \textbf{NodePort}: porta fixa no IP de cada nó.
+    \item \textbf{LoadBalancer}: acesso \textbf{externo} com balanceador (ex.: site).
+  \end{itemize}
+  \item \textbf{Armazenamento}: \textbf{PV} (o armazenamento que existe), \textbf{PVC} (o \textbf{pedido} de um utilizador para um Pod), \textbf{Storage Class} (os \textbf{tipos} oferecidos, permite criar PVs dinamicamente).
+  \item \textbf{ConfigMap}: configuração \textbf{não confidencial}. \textbf{Secret}: dados \textbf{confidenciais} (passwords, tokens, chaves).
+  \item \textbf{Rede}: cada Pod tem um \textbf{IP único no cluster}, através de uma \textbf{network overlay} (Flannel, Calico).
+\end{itemize}
+
+\begin{teste}
+O Kubernetes replica \textbf{Pods}, mas \textbf{não sincroniza os dados} de uma base de dados. Esta é a chave da pergunta de alta disponibilidade.
+\end{teste}
+
+%=====================================================================
+\section{Armazenamento}
+%=====================================================================
+\subsection{Tipos de carga}
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L L}
+\toprule
+ & Arquivo & Backup & Primário \\
+\midrule
+Para quê & Dados \textbf{raramente} acedidos & Cópias de dados \textbf{ainda em uso} & BDs, análise de dados, IA, VMs \\
+Prioridade & \textbf{Débito} & \textbf{Débito} & Débito \textbf{e/ou latência} \\
+Acesso & Sequencial, só acrescenta & Sobretudo sequencial & Sequencial \textbf{e aleatório} \\
+Atualizações & Não & Esporádicas & \textbf{Frequentes} \\
+Exemplo & Amazon Glacier & Amazon S3 & Amazon EBS \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Meios e interfaces}
+\begin{itemize}
+  \item \textbf{Fita}: barata e fiável, para arquivo. \textbf{HDD}: barato, com acesso aleatório. \textbf{SSD}: mais caro e rápido, sobretudo no acesso aleatório. \textbf{Memória persistente}: perto da RAM, cara. \textbf{RAM}: a mais rápida, mas \textbf{volátil} (cache).
+  \item \textbf{Block device}: \textbf{blocos}, o mais próximo do disco (iSCSI, EBS).
+  \item \textbf{File system}: \textbf{ficheiros e diretorias} (Ext4, NFS, HDFS).
+  \item \textbf{Object storage}: \textbf{objetos} chave-valor (S3, Swift). O \textbf{Ceph} oferece as três interfaces.
+\end{itemize}
+
+\subsection{Do local ao peer-to-peer}
+\begin{itemize}
+  \item \textbf{Local}: o SO medeia o acesso ao disco. O \textbf{VFS} dá uma interface comum aos sistemas de ficheiros e a \textbf{page cache} guarda conteúdo em memória.
+  \item \textbf{Remoto} (NFS, iSCSI): cliente-servidor, os pedidos vão pela rede.
+\end{itemize}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L}
+\toprule
+ & Distribuído (centro de dados) & Peer-to-peer \\
+\midrule
+Escala & Dezenas a centenas de nós & \textbf{Milhares a milhões} de nós \\
+Churn & \textbf{Estável}: poucas falhas, a ritmo constante & \textbf{Elevado}: nós entram e saem sempre \\
+Papéis & \textbf{Especializados}: nós de dados e nós de metadados & \textbf{Todos iguais}: dados e metadados em todos \\
+Acesso & Pergunta aos metadados, depois vai aos dados & Fala com \textbf{qualquer} nó \\
+Consistência & Mais fácil & \textbf{Difícil} de manter \\
+Exemplos & HDFS, Ceph, Lustre & Napster, Gnutella, DataFlasks \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Churn}: nós a entrar e a sair do sistema.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={draw,rounded corners,align=center,minimum height=9mm,font=\small}]
+  \node (c) at (0,0) {Cliente};
+  \node (m) at (8,1.1) {Nós de \textbf{metadados}\\(localização, permissões)};
+  \node (d) at (8,-1.1) {Nós de \textbf{dados}\\(conteúdo replicado/sharded)};
+  \draw[->] (c) -- node[draw=none,above,sloped,font=\footnotesize]{1. onde está o ficheiro A?} (m);
+  \draw[->] (c) -- node[draw=none,below,sloped,font=\footnotesize]{2. lê/escreve direto} (d);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Funcionalidades}
+\textbf{Disponibilidade}
+\begin{itemize}
+  \item \textbf{RAID}: vários discos \textbf{num só servidor}. Não protege da falha do servidor.
+  \item \textbf{Replicação}: cópias em \textbf{vários servidores}.
+  \item \textbf{Erasure codes}: $k$ blocos de dados + $m$ de paridade, espalhados por servidores.
+\end{itemize}
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & \textbf{Falhas toleradas} & \textbf{Espaço} & \textbf{Custo} \\
+\midrule
+Replicação com 3 cópias & 2 & $3\times$ & Muito espaço \\
+Reed-Solomon ($k=6$, $m=3$) & 3 & $1{,}5\times$ & Mais CPU \compl \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Desempenho}
+\begin{itemize}
+  \item \textbf{Localidade}: levar a \textbf{computação para perto dos dados} (HBase com HDFS).
+  \item \textbf{Caching}: ter os dados \textbf{perto do cliente} ou em meio mais rápido (page cache, Alluxio).
+\end{itemize}
+\textbf{Espaço}
+\begin{itemize}
+  \item \textbf{Compressão}: remove redundância \textbf{dentro e entre ficheiros}. Técnica \textbf{estática} (dados que já não mudam).
+  \item \textbf{Deduplicação}: elimina \textbf{cópias repetidas} de ficheiros ou blocos. Técnica \textbf{dinâmica}.
+\end{itemize}
+\textbf{Segurança}
+\begin{itemize}
+  \item \textbf{Cifra em repouso (at rest)}: cifra antes de guardar no disco.
+  \item \textbf{Cifra em trânsito (in transit)}: cifra no cliente, antes de enviar pela rede.
+  \item \textbf{Controlo de acesso}: impede acessos não autorizados.
+\end{itemize}
+
+\subsection{Software-Defined Storage (SDS)}
+\begin{itemize}
+  \item \textbf{Problema}: o caminho de I/O é longo, cada componente tem funcionalidades \textbf{fixas}, e a melhor combinação \textbf{depende da aplicação}.
+  \item \textbf{Solução}: separar o \textbf{plano de dados} do \textbf{plano de controlo}.
+  \item \textbf{Plano de dados}: organizado em \textbf{stages} programáveis e extensíveis (cache, compressão, cifra).
+  \item \textbf{Plano de controlo}: \textbf{visão global}, é o ``cérebro''. Configura os stages para cumprir \textbf{políticas} (QoS, transformações), definidas por \textbf{aplicações de controlo}.
+  \item É \textbf{logicamente centralizado}, mas \textbf{fisicamente distribuído} para escalar e estar disponível.
+\end{itemize}
+
+%=====================================================================
+\section{Monitorização}
+%=====================================================================
+\subsection{Conceitos}
+\begin{itemize}
+  \item \textbf{Monitor}: observa a atividade de um sistema.
+  \item \textbf{Evento}: mudança de estado. \textbf{Trace}: registo de eventos, com \textbf{timestamp} e detalhes.
+  \item \textbf{Domínio}: \textbf{que atividades} se observam (CPU, I/O, pedidos à BD).
+  \item \textbf{Detalhe}: \textbf{input rate} (quantos eventos por unidade de tempo) e \textbf{resolução} (granularidade: ms, $\mu$s, ns).
+  \item \textbf{Overhead}: o monitor \textbf{também gasta CPU, RAM e I/O}. Pode \textbf{interferir} com o sistema e \textbf{alterar as próprias medições}.
+\end{itemize}
+
+\subsection{Classificação e compromissos}
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L}
+\toprule
+Pergunta & Opção A & Opção B \\
+\midrule
+O que dispara? & \textbf{Event-driven}: todos os eventos. Mais \textbf{exato}, mais overhead & \textbf{Sampling}: só alguns (a cada 100 eventos ou 10\,ms). Menos overhead, menos exato \\
+Quando chega? & \textbf{On-line}: logo. \textbf{Tempo real} & \textbf{Batch}: em grupos. Melhor \textbf{desempenho} \\
+Como é feito? & \textbf{Hardware}: mais exato e melhor resolução & \textbf{Software}: mais barato, flexível e extensível \\
+Onde corre? & \textbf{Centralizado}: um nó & \textbf{Distribuído}: vários nós \\
+O que observa? & \textbf{Um nó} & \textbf{Vários nós} do cluster \\
+\bottomrule
+\end{tabularx}
+\end{center}
+As duas últimas linhas são \textbf{independentes}: um monitor centralizado pode observar um cluster inteiro.
+
+\subsection{As quatro camadas}
+\begin{enumerate}
+  \item \textbf{Observação}: capta eventos.
+  \begin{itemize}
+    \item \textbf{Passiva (spying)}: só observa, sem mexer no sistema (network sniffer).
+    \item \textbf{Instrumentação}: altera código, SO ou hardware (strace, eBPF, contadores de hardware).
+    \item \textbf{Probing}: interage com o sistema (ping).
+  \end{itemize}
+  \item \textbf{Recolha}: junta e \textbf{normaliza} (unidades, tempos entre nós).
+  \begin{itemize}
+    \item \textbf{Push}: a observação envia. \textbf{Pull}: a recolha vai buscar.
+  \end{itemize}
+  \item \textbf{Análise}: \textbf{guarda, indexa e consulta} os dados.
+  \item \textbf{Apresentação}: \textbf{dashboards, relatórios e alarmes}.
+\end{enumerate}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}l l L}
+\toprule
+Elastic Stack & Camada & Função \\
+\midrule
+Beats & Observação e recolha & Agentes leves (Metricbeat, Filebeat, Heartbeat, Auditbeat) \\
+Logstash & Recolha & Recolhe, filtra e transforma \\
+Elasticsearch & Análise & Indexa, pesquisa e analisa (JSON, distribuído) \\
+Kibana & Apresentação & Visualização e dashboards \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Monitorização com atuação}
+\begin{itemize}
+  \item \textbf{Política}: diz o que fazer (``se o CPU passar o limite, migrar VMs'').
+  \item \textbf{Orquestrador}: \textbf{decide} a melhor estratégia (que VM e para onde).
+  \item \textbf{Atuador}: \textbf{executa} (migra a VM).
+\end{itemize}
+
+%=====================================================================
+\section{Benchmarking}
+%=====================================================================
+\subsection{Ecossistema}
+\begin{itemize}
+  \item \textbf{Workload}: conjunto de pedidos enviados ao \textbf{System Under Test (SUT)}.
+  \item \textbf{Ambiente}: onde corre o SUT. Tem de ser \textbf{realista} e \textbf{bem documentado} (hardware, SO, versões) para outros poderem \textbf{reproduzir}.
+  \item \textbf{Métricas}: o que se mede (desempenho, eficiência, fiabilidade).
+\end{itemize}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L}
+\toprule
+ & Traces & Carga sintética \\
+\midrule
+O que é & Pedidos registados num \textbf{sistema real} & Pedidos \textbf{gerados} \\
+Vantagem & \textbf{Realismo} & \textbf{Flexível}: muda-se tipo, tamanho, paralelismo e distribuição (uniforme, zipf, Poisson) \\
+Desvantagem & Difícil de \textbf{obter} e de \textbf{escalar} sem perder realismo & Pode \textbf{não representar} o uso real \compl \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Tempo de resposta e débito}
+\begin{itemize}
+  \item \textbf{Tempo de resposta (RT, latência)}: tempo entre o pedido e a resposta. \textbf{Sobe} com a carga.
+  \item \textbf{Débito (throughput)}: operações por unidade de tempo. \textbf{Sobe até à capacidade nominal}, e com saturação \textbf{desce}.
+  \item \textbf{RT = 1/débito é falso} em geral. Só vale se o sistema estiver 100\% ocupado com \textbf{exatamente um} pedido de cada vez.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\small]
+  \draw[->] (0,0) -- (5.2,0) node[below left,yshift=-1mm]{carga};
+  \draw[->] (0,0) -- (0,3.4) node[above]{débito};
+  \draw[very thick,red!60!black] (0,0) -- (1.5,1.9) .. controls (2.1,2.5) and (3,2.6) .. (3.9,2.6) .. controls (4.4,2.6) and (4.6,2.2) .. (4.8,1.6);
+  \draw[dotted,thick] (0,2.65) -- (5.2,2.65) node[above left]{capacidade nominal};
+  \draw[dotted,thick] (1.6,0) -- (1.6,2.65);
+  \node[right] at (1.6,.4) {joelho (knee)};
+  \begin{scope}[xshift=8cm]
+    \draw[->] (0,0) -- (5.2,0) node[below left,yshift=-1mm]{débito};
+    \draw[->] (0,0) -- (0,3.4) node[above]{tempo de resposta};
+    \draw[very thick,red!60!black] (0,.3) -- (1.6,.35) .. controls (3.2,.5) and (4.2,1.2) .. (4.2,1.9) .. controls (4.2,2.4) and (3.7,2.8) .. (3.1,3.1);
+    \draw[dotted,thick] (4.3,0) -- (4.3,3.2);
+    \node[above] at (.9,.35) {idle};
+    \node[left] at (3.5,1.25) {perto da capacidade};
+    \node[left] at (3.2,2.9) {sobrecarga};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item \textbf{Idle}: resposta imediata. \textbf{Perto da capacidade}: pequena espera, sobem os dois. \textbf{Sobrecarga}: RT sobe e débito \textbf{desce}.
+  \item \textbf{Compromisso}: as otimizações trocam um pelo outro. Ex.: \textbf{batching} melhora o débito e piora o RT.
+\end{itemize}
+
+\subsection{Outras métricas}
+\begin{itemize}
+  \item \textbf{Utilização} de recursos: CPU, RAM, rede, disco, energia.
+  \item \textbf{Eficiência}: débito a dividir pela utilização ou pela energia.
+  \item \textbf{Fiabilidade}: número de erros e falhas.
+  \item \textbf{Disponibilidade}: uptime e downtime.
+\end{itemize}
+
+\subsection{Analisar resultados}
+\begin{itemize}
+  \item \textbf{Repetir} as experiências para detetar \textbf{outliers}.
+  \item \textbf{Ao longo do tempo}: mostra o \textbf{warmup} (cache, JIT) e a \textbf{degradação} (leaks). A média e o desvio padrão, sozinhos, \textbf{enganam}.
+  \item \textbf{Histograma}: moda e simetria.
+  \item \textbf{ECDF}: mediana e percentis. Bom para \textbf{SLAs} (``80\% dos pedidos abaixo de 150\,ms'') e para comparar distribuições.
+  \item \textbf{Cauda longa}: poucos pedidos muito lentos (pausa do GC). \textbf{Bimodal}: dois grupos (um ``if'' no código).
+  \item \textbf{Resumir}: média, moda, mediana ou percentis altos, com \textbf{intervalos de confiança}. \textbf{COV} = desvio padrão / média.
+  \item \textbf{Ferramentas}: JMeter, Gatling, The Grinder (carga); Excel, R (análise).
+\end{itemize}
+
+\subsection{Erros comuns}
+\begin{enumerate}
+  \item \textbf{Sem objetivos}, ou objetivos enviesados.
+  \item \textbf{Abordagem não sistemática}: não é reprodutível.
+  \item \textbf{Cargas e métricas pouco representativas}.
+  \item \textbf{Análise errada}: ignorar o warmup, resumir sem ver a distribuição.
+\end{enumerate}
+
+%=====================================================================
+\newpage
+\section{Testes anteriores resolvidos}
+%=====================================================================
+Não há correção oficial. São propostas de resposta feitas a partir dos slides. Há outras respostas certas, desde que bem justificadas.
+
+\subsection{Teste de janeiro de 2026}
+\begin{pergunta}{P1. Bus em microsserviços: (a) quando é útil, (b) quando não faz sentido}
+\textbf{(a) Útil}
+\begin{itemize}
+  \item O bus \textbf{encaminha mensagens}: uns serviços \textbf{publicam}, outros \textbf{consomem} (ex.: Kafka).
+  \item \textbf{Desacopla} produtores e consumidores: não precisam de se conhecer.
+  \item \textbf{Flexível}: acrescenta-se um serviço novo \textbf{sem mudar} os que já existem.
+  \item Cada serviço \textbf{escala de forma independente}. Sem bus, cada serviço teria ligações diretas a muitos outros.
+  \item \textbf{Exemplo}: numa loja, o serviço de encomendas publica ``encomenda criada''. Faturação, stock e e-mail consomem a mesma mensagem.
+\end{itemize}
+\textbf{(b) Não faz sentido}
+\begin{itemize}
+  \item Quando \textbf{poucos serviços} trocam pedidos \textbf{síncronos}: quem pede \textbf{precisa logo da resposta}.
+  \item \textbf{Exemplo}: o serviço de login valida a password noutro serviço. Aqui \textbf{cliente-servidor} é mais simples.
+  \item O bus acrescentaria \textbf{latência}, \textbf{mais um componente} para gerir e um possível \textbf{gargalo ou ponto de falha} se não for replicado.
+\end{itemize}
+\end{pergunta}
+
+\begin{pergunta}{P2. Virtualização em centros de dados: (a) razão essencial, (b) cenário desvantajoso}
+\textbf{(a) Essencial: consolidação com isolamento}
+\begin{itemize}
+  \item Um servidor físico corre \textbf{várias VMs} de clientes diferentes: \textbf{melhor uso do hardware} e \textbf{menos custos}.
+  \item O \textbf{isolamento} (segurança, desempenho, falhas) permite que partilhem a máquina.
+  \item A gestão é mais fácil: VMs \textbf{criam-se, destroem-se e migram-se} depressa.
+  \item \textbf{Exemplo}: uma loja online recebe mais VMs num pico e liberta-as depois.
+\end{itemize}
+\textbf{(b) Desvantajosa: computação de alto desempenho}
+\begin{itemize}
+  \item \textbf{Exemplo}: treino de modelos de IA ou simulações científicas.
+  \item O hypervisor \textbf{medeia o acesso} ao hardware, o que \textbf{penaliza} CPU e I/O.
+  \item Estas aplicações usam o servidor \textbf{inteiro}, por isso a consolidação traz pouco.
+  \item Precisam de \textbf{acesso direto} e de afinar o hardware (GPUs, discos rápidos).
+  \item \textbf{Alternativa}: servidores \textbf{bare metal}, ou \textbf{containers}, que são mais leves.
+\end{itemize}
+\end{pergunta}
+
+\begin{pergunta}{P3. Ansible Vault, Kubernetes Secrets e cifra do armazenamento}
+Os três \textbf{complementam-se}: protegem a informação em \textbf{fases diferentes}.
+\begin{itemize}
+  \item \textbf{Ansible Vault: na instalação.}
+  \begin{itemize}
+    \item Cifra os \textbf{ficheiros com variáveis sensíveis}, em vez de texto simples nos playbooks.
+    \item Protege: password da BD, credenciais da Google Cloud. Permite pôr as receitas no \textbf{Git} sem as expor.
+  \end{itemize}
+  \item \textbf{Kubernetes Secrets: na execução.}
+  \begin{itemize}
+    \item Entregam dados confidenciais \textbf{aos Pods}, sem os escrever na imagem nem num ConfigMap.
+    \item Protegem: a password com que a aplicação se liga à BD, tokens e chaves.
+  \end{itemize}
+  \item \textbf{Armazenamento cifrado: dados guardados.}
+  \begin{itemize}
+    \item \textbf{Cifra em repouso} do volume da BD.
+    \item Protege: \textbf{dados dos utilizadores} (contas, viagens no AirTrail, produtos na Swap), mesmo que alguém roube o disco.
+  \end{itemize}
+\end{itemize}
+\textbf{Ligação}: o Ansible decifra a password do Vault e cria o Secret. O Pod usa o Secret para aceder à BD. A BD grava num volume cifrado.
+
+\textbf{Limites} \compl: por omissão, os Secrets são só codificados em \textbf{base64} e ficam sem cifra no etcd, por isso é preciso \textbf{controlar o acesso}. Nenhum dos três protege os dados na rede: para isso é preciso \textbf{cifra em trânsito}.
+\end{pergunta}
+
+\begin{pergunta}{P4. AirTrail no Kubernetes: (a) um benchmark ou ambos, (b) clientes dentro ou fora}
+\textbf{(a) Combinar ambos}
+\begin{itemize}
+  \item O \textbf{benchmark Web} mede o sistema \textbf{completo}, como o utilizador o vê. Mas não diz \textbf{onde está o gargalo}.
+  \item O \textbf{benchmark de BD} mede \textbf{só a base de dados}. Mas não mostra a experiência do utilizador.
+  \item \textbf{Juntos}: se o RT Web sobe e a BD sozinha aguenta muito mais carga, o problema está \textbf{no servidor aplicacional}.
+\end{itemize}
+\textbf{(b) Depende do benchmark}
+\begin{itemize}
+  \item \textbf{Web: fora do cluster.} Os utilizadores reais vêm de fora: inclui a \textbf{rede} e o \textbf{LoadBalancer}. O ambiente é mais \textbf{realista}.
+  \item \textbf{BD: dentro do cluster.} O cliente real da BD é a aplicação, que está dentro. A BD deve estar em \textbf{ClusterIP}, sem acesso externo, e a latência da Internet \textbf{distorceria} os resultados.
+  \item \textbf{Cuidado}: pôr o cliente num \textbf{nó diferente} do SUT, senão \textbf{compete pelos recursos} e altera as medições.
+\end{itemize}
+\end{pergunta}
+
+\subsection{Teste de dezembro de 2024}
+\begin{pergunta}{P1. Ansible, VMs e containers têm propósitos distintos. Concorda?}
+\textbf{Concordo.} Todos simplificam a gestão, mas resolvem problemas diferentes, e \textbf{complementam-se}.
+\begin{itemize}
+  \item \textbf{Ansible: automatizar} provisionamento, instalação e configuração.
+  \begin{itemize}
+    \item Não cria isolamento. É \textbf{idempotente} e reprodutível.
+    \item \textbf{Cenário}: configurar 100 servidores web de forma igual com um playbook.
+  \end{itemize}
+  \item \textbf{VMs: virtualizar um servidor inteiro}, com SO próprio.
+  \begin{itemize}
+    \item \textbf{Isolamento forte} e SOs diferentes.
+    \item \textbf{Cenário}: um fornecedor IaaS aloja Linux e Windows de clientes diferentes na mesma máquina.
+  \end{itemize}
+  \item \textbf{Containers: empacotar e isolar aplicações}, partilhando o kernel.
+  \begin{itemize}
+    \item \textbf{Leves} e rápidos.
+    \item \textbf{Cenário}: microsserviços com versões diferentes da mesma biblioteca no mesmo servidor.
+  \end{itemize}
+  \item \textbf{Juntos}: o Ansible cria VMs na cloud, instala o Docker e lança lá os containers.
+\end{itemize}
+\end{pergunta}
+
+\begin{pergunta}{P2. Alta disponibilidade de aplicação web + BD com Kubernetes. Chega?}
+\textbf{Ajuda muito, mas não chega por si só}, por causa dos \textbf{dados}.
+
+\textbf{O que ajuda}
+\begin{itemize}
+  \item \textbf{Deployment / ReplicaSet}: mantém \textbf{N réplicas}. Se um Pod cai, cria outro (\textbf{self-healing}).
+  \item \textbf{Scheduler}: coloca os Pods em \textbf{nós diferentes} e volta a colocá-los se um nó falhar.
+  \item \textbf{Service}: endereço \textbf{estável} que distribui os pedidos pelas réplicas vivas.
+  \item \textbf{PV / PVC}: os dados \textbf{sobrevivem} à morte do Pod.
+\end{itemize}
+\textbf{O que falta}
+\begin{itemize}
+  \item \textbf{Aplicação web}: se for \textbf{sem estado}, os mecanismos chegam.
+  \item \textbf{Base de dados}: tem \textbf{estado persistente}. Várias réplicas do Pod \textbf{não ficam sincronizadas} pelo Kubernetes. Com um só Pod, há \textbf{paragem} enquanto reinicia.
+  \item É preciso \textbf{replicação da própria BD} (primário e réplicas, com failover).
+  \item O \textbf{armazenamento} também tem de ser \textbf{replicado}: um PV num só disco é ponto único de falha.
+  \item O \textbf{Control Plane} e os \textbf{nós} também têm de ser redundantes.
+\end{itemize}
+\end{pergunta}
+
+\begin{pergunta}{P3. Armazenamento em cloud vs peer-to-peer: dois desafios e o impacto na arquitetura}
+\textbf{Desafio 1: churn (nós a entrar e a sair)}
+\begin{itemize}
+  \item \textbf{Cloud}: churn \textbf{baixo e estável}. Dá para ter \textbf{papéis fixos}: \textbf{manager-worker}, com nós de metadados e nós de dados.
+  \item \textbf{P2P}: churn \textbf{elevado}. Não se pode depender de nós especiais: \textbf{todos são iguais}, e dados e metadados são \textbf{replicados por muitos nós}.
+\end{itemize}
+\textbf{Desafio 2: escala e consistência}
+\begin{itemize}
+  \item \textbf{Cloud}: dezenas a centenas de nós. Os metadados em poucos servidores tornam a \textbf{consistência mais fácil}. O desafio é que \textbf{não sejam gargalo}: são replicados e os dados vão \textbf{diretos} aos nós de dados.
+  \item \textbf{P2P}: milhares a milhões de nós. Coordenar todos é \textbf{inviável}, por isso é \textbf{difícil} dar a mesma visão a todos os clientes. A arquitetura aceita \textbf{consistência mais fraca} \compl.
+\end{itemize}
+\end{pergunta}
+
+\begin{pergunta}{P4. Má configuração da observação prejudica o sistema observado. Concorda?}
+\textbf{Concordo.} O monitor \textbf{consome os mesmos recursos} (CPU, RAM, I/O) que o sistema. Se observar demais, \textbf{abranda-o} e \textbf{falseia as medições}.
+
+\textbf{Exemplos de más configurações}
+\begin{itemize}
+  \item \textbf{Event-driven com muitos eventos}: registar \textbf{todas} as operações de I/O de uma BD. Solução: \textbf{sampling}.
+  \item \textbf{Resolução exagerada}: recolher CPU a cada 1\,ms quando 10\,s chegavam.
+  \item \textbf{Domínio demasiado largo}: observar tudo em vez do necessário.
+  \item \textbf{On-line em vez de batch}: enviar cada evento logo gasta rede. Agrupar reduz o custo.
+  \item \textbf{Instrumentação pesada}: \texttt{strace} em produção abranda cada chamada ao sistema. A observação \textbf{passiva} interfere menos.
+\end{itemize}
+\textbf{O outro lado}: observar de menos também é mau, porque se \textbf{perdem eventos}. É um compromisso entre \textbf{exatidão e desempenho}.
+\end{pergunta}
+
+\subsection{Teste de dezembro de 2023}
+\begin{pergunta}{P1. Partilha de recursos (multi-tenancy): um aspeto positivo e um negativo}
+\begin{itemize}
+  \item \textbf{Positivo: consolidação e menos custos.}
+  \begin{itemize}
+    \item Muitos servidores estão \textbf{subutilizados}. Partilhar aproveita melhor o hardware.
+    \item O fornecedor precisa de menos máquinas, e o cliente \textbf{paga só o que usa}.
+  \end{itemize}
+  \item \textbf{Negativo: interferência no desempenho.}
+  \begin{itemize}
+    \item As aplicações \textbf{competem} pelos mesmos recursos. Com \textbf{over provisioning}, o servidor \textbf{satura}.
+    \item \textbf{Exemplo}: uma VM com muito I/O de disco torna lenta a base de dados da VM vizinha.
+  \end{itemize}
+\end{itemize}
+\textbf{Outros negativos válidos}: \textbf{segurança} (se o isolamento falhar, um cliente acede a dados de outro) e \textbf{falhas} (o servidor cai e afeta todos).
+\end{pergunta}
+
+\begin{pergunta}{P2. Docker: diferença entre imagem e container}
+\begin{itemize}
+  \item \textbf{Imagem}: ficheiro \textbf{imutável} com código, bibliotecas e dependências. É um \textbf{modelo}, não corre. Guarda-se num \textbf{registry}.
+  \item \textbf{Container}: \textbf{instância em execução} de uma imagem. Tem processos, rede e um sistema de ficheiros próprio e \textbf{efémero}.
+  \item De \textbf{uma imagem} criam-se \textbf{muitos containers}, isolados entre si.
+  \item O que o container escreve \textbf{não altera a imagem} e \textbf{perde-se} quando é removido, a não ser que use um \textbf{volume}.
+  \item \textbf{Analogia}: imagem = \textbf{classe}, container = \textbf{objeto}.
+  \item \textbf{Exemplo}: da imagem do MySQL lançam-se dois containers, cada um com os seus dados.
+\end{itemize}
+\end{pergunta}
+
+\begin{pergunta}{P3. Vantagem de separar a gestão de dados e de metadados}
+\textbf{Vantagem principal: escalar e otimizar cada parte de forma independente.}
+\begin{itemize}
+  \item As cargas são \textbf{diferentes}: metadados são \textbf{muitos pedidos pequenos} (latência); dados são \textbf{grandes transferências} (débito).
+  \item Cada um usa o \textbf{hardware adequado}: SSD/RAM para metadados, muitos discos para dados.
+  \item O cliente pergunta \textbf{onde está} o ficheiro e depois fala \textbf{diretamente} com os nós de dados. O servidor de metadados \textbf{não é gargalo} da transferência, e lê-se de vários nós \textbf{em paralelo}.
+  \item Se faltar espaço, juntam-se \textbf{só nós de dados}.
+  \item \textbf{Exemplo}: HDFS e Lustre (\textbf{manager-worker}).
+\end{itemize}
+\textbf{Cuidado}: um só servidor de metadados é \textbf{ponto único de falha}. Deve ser \textbf{replicado}.
+\end{pergunta}
+
+\begin{pergunta}{P4. Duas métricas além de débito e latência}
+\begin{itemize}
+  \item \textbf{Utilização de recursos} (CPU, RAM, disco, rede).
+  \begin{itemize}
+    \item Mostra \textbf{onde está o gargalo}: se o débito estagna com o CPU a 100\%, falta CPU.
+    \item Permite calcular a \textbf{eficiência}: com o mesmo débito, é melhor o sistema que gasta menos.
+  \end{itemize}
+  \item \textbf{Fiabilidade} (número de erros).
+  \begin{itemize}
+    \item Um débito alto \textbf{não vale nada} se muitas respostas forem erros.
+    \item \textbf{Exemplo}: sob sobrecarga, o servidor rejeita pedidos muito depressa. A latência parece ótima, mas o serviço não funciona.
+  \end{itemize}
+\end{itemize}
+\textbf{Outra opção}: \textbf{disponibilidade} (uptime), importante para serviços sempre ligados.
+\end{pergunta}
+
+\subsection{Teste modelo de 2021}
+\begin{pergunta}{P1. Sharding e replicação: desempenho e tolerância a faltas}
+\begin{itemize}
+  \item \textbf{Sharding}: divide os dados por servidores.
+  \begin{itemize}
+    \item \textbf{Desempenho}: cada servidor trata só uma parte, e leituras \textbf{e escritas} correm em paralelo.
+    \item \textbf{Faltas}: só se perde uma parte, mas \textbf{não há cópia} dela.
+  \end{itemize}
+  \item \textbf{Replicação}: várias cópias dos mesmos dados.
+  \begin{itemize}
+    \item \textbf{Faltas}: se um servidor falha, \textbf{outro responde}.
+    \item \textbf{Desempenho}: distribui as \textbf{leituras}. As \textbf{escritas} ficam mais caras, porque é preciso \textbf{sincronizar}.
+  \end{itemize}
+  \item \textbf{Combinar}: dividir em shards e \textbf{replicar cada shard} dá escala \textbf{e} tolerância a faltas.
+\end{itemize}
+\end{pergunta}
+
+\begin{pergunta}{P2. Paravirtualização vs virtualização completa}
+\begin{itemize}
+  \item \textbf{Completa}: SO convidado \textbf{sem alterações}.
+  \begin{itemize}
+    \item[$+$] Suporta mais SOs (incluindo os de código fechado \compl) e facilita a \textbf{migração}.
+    \item[$-$] O hypervisor \textbf{traduz} as instruções: pior CPU e I/O. O \textbf{suporte em hardware} (VT-x, AMD-V) atenua isto.
+  \end{itemize}
+  \item \textbf{Paravirtualização}: SO convidado \textbf{modificado} para evitar a tradução das instruções caras.
+  \begin{itemize}
+    \item[$+$] \textbf{Melhor desempenho} de CPU e I/O.
+    \item[$-$] Exige imagens modificadas: pior \textbf{manutenção e portabilidade}.
+  \end{itemize}
+  \item \textbf{Escolha}: completa para \textbf{compatibilidade}, paravirtualização para \textbf{desempenho}.
+\end{itemize}
+\end{pergunta}
+
+\begin{pergunta}{P3. Ansible: inventory e module}
+\begin{itemize}
+  \item \textbf{Inventory: onde.} Lista os \textbf{hosts} geridos, organizados em \textbf{grupos}. Permite aplicar receitas diferentes a cada grupo e \textbf{reutilizar} o playbook noutras máquinas.
+  \item \textbf{Module: o quê.} \textbf{Unidade de trabalho reutilizável}, que faz uma ação (instalar um pacote, criar um utilizador). Com argumentos forma uma \textbf{task}. Só altera o que for preciso (\textbf{idempotência}).
+  \item \textbf{Exemplo}: o playbook aplica o módulo \texttt{apt}, que instala o nginx, ao grupo \texttt{webservers} do inventory.
+\end{itemize}
+\end{pergunta}
+
+\begin{pergunta}{P4. Traces vs carga sintética}
+\begin{itemize}
+  \item \textbf{Traces}
+  \begin{itemize}
+    \item[$+$] \textbf{Realistas}: vêm de um sistema em produção.
+    \item[$-$] \textbf{Difíceis de obter} (ex.: dados privados \compl) e \textbf{de escalar}: como passar de 100 para milhões de pedidos sem perder realismo?
+  \end{itemize}
+  \item \textbf{Sintética}
+  \begin{itemize}
+    \item[$+$] \textbf{Flexível}: controla-se tipo, tamanho, paralelismo e distribuição. Fácil de escalar e repetir.
+    \item[$-$] Pode \textbf{não representar} o uso real e levar a conclusões erradas.
+  \end{itemize}
+  \item \textbf{Melhor}: usar um trace para \textbf{validar com realismo} e carga sintética para \textbf{explorar limites}.
+\end{itemize}
+\end{pergunta}
+
+%=====================================================================
+\section{Perguntas para treinar}
+%=====================================================================
+Temas que ainda não saíram nestes quatro testes. É um palpite, não uma previsão.
+\begin{enumerate}
+  \item \textbf{IaaS, PaaS ou SaaS} para uma startup? \emph{Pistas: controlo vs conveniência, quem gere a elasticidade, equipa pequena.}
+  \item \textbf{Replicação vs erasure codes.} \emph{Pistas: 3$\times$ vs 1,5$\times$, 2 vs 3 falhas, custo de CPU, dados quentes vs arquivo.}
+  \item Porque é que a \textbf{média} não chega para avaliar a latência? \emph{Pistas: warmup, cauda longa, bimodal, percentis, ECDF.}
+  \item \textbf{Débito alto implica latência baixa?} \emph{Pistas: as três fases, saturação, batching.}
+  \item Que problema resolve o \textbf{Software-Defined Storage}? \emph{Pistas: pilha longa e fixa, plano de dados vs controlo, políticas.}
+  \item \textbf{Idempotência}: porque é melhor o Ansible do que um script shell? \emph{Pistas: estado desejado, configuration drift, reprodutível.}
+  \item Um hospital deve pôr os dados clínicos na \textbf{cloud pública}? \emph{Pistas: RGPD, privacidade, cifra, nuvem privada com OpenStack.}
+  \item Desenhe um sistema que \textbf{escale automaticamente} uma aplicação. \emph{Pistas: quatro camadas, política, orquestrador, atuador.}
+\end{enumerate}
+
+%=====================================================================
+\newpage
+\section{Cábula final}
+%=====================================================================
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{4.4cm} L}
+\toprule
+Replicação & Cópias $\rightarrow$ tolerância a faltas + leituras. Custo: sincronizar \\
+Sharding & Partes $\rightarrow$ escala leituras e escritas. Sem redundância \\
+Stub / proxy & Esconde o protocolo / esconde os servidores \\
+Server group & Sem ponto único de falha, mas a coordenação trava a escala \\
+Bus & Desacopla. Mau para pedido-resposta imediato \\
+Ansible & YAML, SSH, sem agente, idempotente. Inventory = onde, module = o quê \\
+IaaS / PaaS / SaaS & Recursos / plataforma / software. Cada vez menos controlo e menos trabalho \\
+Contras da cloud & Controlo, confiabilidade, segurança, privacidade \\
+Virtualização $+$ & Heterogeneidade, transparência, isolamento, consolidação \\
+Virtualização $-$ & Desempenho, over provisioning, segurança, falha do host \\
+Completa / para & SO intacto e portável / SO modificado e rápido \\
+Tipo 1 / tipo 2 & No hardware / sobre um SO genérico \\
+VM / container & SO próprio e isolamento forte / kernel partilhado e leve \\
+Namespaces / cgroups & Isolam / limitam recursos \\
+Imagem / container & Imutável / instância em execução \\
+Kubernetes & Deployment $\rightarrow$ ReplicaSet $\rightarrow$ Pods. Service expõe. PVC pede, PV fornece \\
+K8s e BD & Replica Pods, não sincroniza os dados \\
+ConfigMap / Secret & Não confidencial / confidencial \\
+Vault / Secret / cifra & Na instalação / na execução / nos dados guardados \\
+Cloud / P2P & Churn estável e papéis fixos / churn alto e nós iguais \\
+Réplicas / erasure & 3$\times$, 2 falhas / 1,5$\times$, 3 falhas ($k=6$, $m=3$) \\
+Compressão / dedup & Estática / dinâmica \\
+SDS & Plano de dados (stages) / plano de controlo (visão global) \\
+Event-driven / sampling & Exatidão / menos overhead \\
+On-line / batch & Tempo real / desempenho \\
+Camadas do monitor & Observação, recolha, análise, apresentação \\
+Elastic & Beats, Logstash, Elasticsearch, Kibana \\
+Traces / sintética & Realista, difícil de escalar / flexível, menos realista \\
+Fases & Idle, perto da capacidade, sobrecarga (RT sobe, débito desce) \\
+Outras métricas & Utilização, eficiência, fiabilidade, disponibilidade \\
+Análise & Ver no tempo, ver a ECDF, só depois resumir \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\end{document}
