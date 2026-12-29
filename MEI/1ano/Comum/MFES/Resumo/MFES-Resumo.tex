@@ -1,0 +1,713 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage[varqu]{zi4}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,enumitem,xcolor,listings}
+\usepackage[most]{tcolorbox}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newtcolorbox{teste}{colback=red!4,colframe=red!60!black,fonttitle=\bfseries,title=No teste,breakable}
+\newtcolorbox{ideia}{colback=blue!4,colframe=blue!50!black,fonttitle=\bfseries,title=Ideia-chave,breakable}
+\newtcolorbox{pergunta}[1]{colback=green!4,colframe=green!40!black,fonttitle=\bfseries,title={#1},breakable}
+\lstdefinelanguage{fm}{morekeywords={all,some,no,lone,one,set,in,not,and,or,implies,iff,else,always,eventually,after,until,releases,historically,once,before,since,triggered,var,sig,extends,abstract,pred,fun,fact,check,run,expect,for,open,disj,exactly,but,
+ val,let,rec,function,ghost,mutable,type,module,use,clone,with,match,end,if,then,begin,while,do,done,invariant,variant,requires,ensures,writes,by,old,forall,exists,absurd,result,predicate,assert},sensitive=true}
+\lstset{language=fm,basicstyle=\ttfamily\small,keywordstyle=\bfseries,columns=fullflexible,keepspaces=true,
+ aboveskip=4pt,belowskip=4pt,breaklines=true,breakindent=14pt,upquote=true,showstringspaces=false,
+ morecomment=[l]{//},morecomment=[s]{(*}{*)},commentstyle=\color{black!55}\itshape,xleftmargin=6pt}
+\title{\textbf{Métodos Formais em Engenharia de Software}\\[2pt]\large Resumo para o teste}
+\author{Lógica e SAT \textperiodcentered{} Alloy estrutural \textperiodcentered{} Alloy comportamental \textperiodcentered{} Why3}
+\date{Baseado nos slides de 2026/27 e nos testes de 2021/22 a 2025/26}
+\begin{document}
+% carregar as fontes antes de ativar o atalho de codigo
+\sbox0{x\textbf{x}\emph{x}\texttt{x\textbf{x}\itshape x}{\small\ttfamily x\bfseries x}$\bigwedge\mathcal{A}\neg\models$}
+\maketitle
+\setcounter{tocdepth}{1}
+{\makeatletter\renewcommand*\l@section{\@dottedtocline{1}{0em}{2em}}\makeatother\tableofcontents}
+\lstMakeShortInline[breaklines=true]`
+
+%=====================================================================
+\section{Como é o teste}
+%=====================================================================
+Os testes de 2024/25 e 2025/26 têm exatamente a mesma estrutura e cotação:
+
+\begin{tabular}{@{}lP{4.8cm}P{8.3cm}@{}}
+\toprule
+\textbf{Pontos} & \textbf{Pergunta} & \textbf{O que pedem}\\ \midrule
+4 & 1. SAT & a) codificar regras em lógica proposicional; b) explicar como usar o SAT solver para avaliar frases\\
+4 & 2. Alloy estrutural & especificar 4 requisitos sobre um modelo dado\\
+4 & 3. Alloy comportamental & a) especificar uma ação; b) especificar 2 princípios operacionais\\
+3 & 4. Why3: especificação & a) invariantes de tipo; b) contrato de uma ação\\
+5 & 5. Why3: implementação & a) invariantes de refinamento; b) e c) código com listas ou dicionários\\
+\bottomrule
+\end{tabular}
+
+\begin{itemize}
+  \item As perguntas 2 a 5 usam quase sempre \textbf{o mesmo sistema}: carrinho de compras (23/24), reuniões (24/25), tarefas (25/26). Perceber bem o modelo da pergunta 2 poupa tempo no resto.
+  \item Até 2023/24 havia ainda uma pergunta de \textbf{SMT} (2 a 2,5 pontos). Em 2021/22 havia \textbf{Frama-C}, que já não faz parte do programa.
+\end{itemize}
+
+\begin{ideia}
+O fio da cadeira: \textbf{descrever} o sistema em lógica, \textbf{validar} com exemplos (Alloy `run`), \textbf{verificar} propriedades num âmbito limitado (Alloy `check`) e, por fim, \textbf{provar} que uma implementação cumpre a especificação (Why3).
+\end{ideia}
+
+%=====================================================================
+\section{Lógica proposicional e SAT}
+%=====================================================================
+\subsection{Conceitos}
+\begin{itemize}
+  \item \textbf{Atribuição} $\mathcal A$: dá verdadeiro/falso a cada variável. $\mathcal A\models\varphi$ significa que $\varphi$ é verdadeira nessa atribuição.
+  \item \textbf{Válida} (tautologia): verdadeira em \textbf{todas}. \textbf{Satisfazível}: em \textbf{alguma}. \textbf{Insatisfazível} (contradição): em \textbf{nenhuma}. \textbf{Refutável}: falsa em alguma.
+  \item \textbf{Consequência} $\Gamma\models\varphi$: sempre que tudo em $\Gamma$ é verdade, $\varphi$ também é.
+  \item \textbf{SAT}: \guillemotleft$\varphi$ é satisfazível?\guillemotright{} É \textbf{decidível} e \textbf{NP-completo}.
+\end{itemize}
+
+\begin{ideia}
+$\varphi$ é válida \textbf{sse} $\neg\varphi$ é insatisfazível. Logo $\Gamma\models\varphi$ \textbf{sse} $\Gamma\cup\{\neg\varphi\}$ é \textbf{UNSAT}. É este o teorema que justifica todas as respostas da alínea b).
+\end{ideia}
+
+\textbf{Equivalências úteis:} $A\to B\equiv\neg A\vee B$; \ $\neg(A\to B)\equiv A\wedge\neg B$; \ $\neg(A\wedge B)\equiv\neg A\vee\neg B$; \ $\neg(A\vee B)\equiv\neg A\wedge\neg B$; \ $A\leftrightarrow B\equiv(A\to B)\wedge(B\to A)$; \ $A\vee(B\wedge C)\equiv(A\vee B)\wedge(A\vee C)$.
+
+\subsection{Problemas de alocação}
+Quase todas as perguntas são \textbf{pôr itens em contentores}: pessoas em projetos, cores em posições. Usa-se uma variável por par: $x_{p,m}$ é verdadeira sse $p$ está em $m$.
+
+\begin{tabular}{@{}P{6.4cm}P{10.2cm}@{}}
+\toprule
+\textbf{Frase} & \textbf{Fórmula}\\ \midrule
+cada $p$ em pelo menos um $m$ & $\bigwedge_{p}\bigvee_{m} x_{p,m}$\\
+cada $p$ em no máximo um $m$ & $\bigwedge_{p}\bigwedge_{m<m'}\neg(x_{p,m}\wedge x_{p,m'})$\\
+cada $p$ em exatamente um $m$ & a conjunção das duas anteriores\\
+$m$ tem pelo menos dois & $\bigvee_{p<q}(x_{p,m}\wedge x_{q,m})$\\
+$m$ tem no máximo dois & $\bigwedge_{p<q<r}\neg(x_{p,m}\wedge x_{q,m}\wedge x_{r,m})$\\
+$a$ só pode trabalhar em A ou B & $\neg x_{a,C}$ \ (negar os restantes)\\
+$a$ e $b$ nunca juntos & $\bigwedge_m\neg(x_{a,m}\wedge x_{b,m})$\\
+quem está em A também está em B & $\bigwedge_p(x_{p,A}\to x_{p,B})$\\
+alguém só em B (exclusividade) & $\bigvee_p(x_{p,B}\wedge\neg x_{p,A}\wedge\neg x_{p,C})$\\
+A ou B, mas não ambos & $(A\vee B)\wedge\neg(A\wedge B)$\\
+A precisa de B; A só se B & $A\to B$\\
+A, exceto se B & $\neg B\to A$\\
+\bottomrule
+\end{tabular}
+
+\begin{itemize}
+  \item \textbf{Três pessoas que se dão mal}: são precisos \textbf{todos os pares}. $\neg(a\wedge b\wedge c)$ só proíbe estarem os três ao mesmo tempo, o que é mais fraco.
+  \item \textbf{Regras implícitas}: \guillemotleft tem de estar um único cubo\guillemotright{} são duas regras (pelo menos um \textbf{e} no máximo um).
+\end{itemize}
+
+\subsection{Feature models}
+Descrevem as variantes de uma linha de produtos. Uma variável por \emph{feature}:
+\begin{itemize}
+  \item raiz: $r$; \ \textbf{obrigatória}: $f_1\leftrightarrow f$; \ \textbf{opcional}: $f_1\to f$; \ \textbf{or}: $(f_1\vee\dots\vee f_n)\leftrightarrow f$; \ \textbf{xor}: o mesmo e $\neg(f_i\wedge f_j)$ para todos os pares.
+  \item \textbf{requires}: $f_1\to f_2$; \ \textbf{excludes}: $\neg(f_1\wedge f_2)$.
+  \item Modelo \textbf{não vazio}: $\varphi$ é SAT. \ $f$ \textbf{dead} (nenhum produto a tem): $\varphi\wedge f$ é UNSAT. \ $f$ \textbf{core} (todos a têm): $\varphi\wedge\neg f$ é UNSAT.
+  \item \textbf{Contar produtos}: obter uma atribuição, juntar a sua negação, repetir até UNSAT.
+\end{itemize}
+
+\subsection{Como funciona um SAT solver}
+\begin{itemize}
+  \item \textbf{CNF}: conjunção de \textbf{cláusulas}; cláusula = disjunção de \textbf{literais}; literal = variável ou a sua negação.
+  \item \textbf{Passar a CNF}: eliminar $\leftrightarrow$ e $\to$; empurrar $\neg$ para dentro (De Morgan); distribuir $\vee$ sobre $\wedge$.
+  \item \textbf{DPLL}: procura com \emph{backtracking}.
+    \begin{enumerate}
+      \item \textbf{Propagação unitária}: cláusula com um só literal obriga-o a ser verdadeiro. Apagam-se as cláusulas que o contêm e tira-se o seu complemento das outras.
+      \item Sem nada a deduzir, \textbf{adivinha-se} um valor.
+      \item \textbf{Cláusula vazia} = conflito: volta-se ao último palpite e tenta-se o oposto. \textbf{Fórmula vazia} = SAT. Sem palpites por explorar = UNSAT.
+    \end{enumerate}
+  \item \textbf{CDCL}: melhora o DPLL. A cada conflito \textbf{aprende uma cláusula} nova e pode recuar vários níveis de uma vez.
+  \item \textbf{DIMACS}: formato de entrada. `p cnf 3 2` declara 3 variáveis e 2 cláusulas; cada linha acaba em `0`; `1 -3 0` é $A\vee\neg C$.
+\end{itemize}
+
+\subsection{SMT}
+\begin{itemize}
+  \item \textbf{SMT} = SAT + \textbf{teorias} (inteiros, reais, arrays). Trabalha com lógica de primeira ordem; em geral é indecidível, por isso pode responder \textbf{unknown}.
+  \item \textbf{Codificar um programa}: cada atribuição cria uma \textbf{nova versão} da variável. Num `if`, cada ramo é uma implicação e no fim junta-se o valor certo com $c\,?\,a:b$.
+  \item \textbf{Verificar}: juntar a \textbf{negação} da propriedade. UNSAT = propriedade garantida; SAT = contraexemplo.
+\end{itemize}
+
+\begin{teste}
+\textbf{Alínea a)} Começar por dizer o que significa cada variável. Depois, uma fórmula numerada por regra.
+
+\textbf{Alínea b)} Primeiro perceber o tipo de frase:
+\begin{itemize}
+  \item \textbf{\guillemotleft É possível $\varphi$\guillemotright}: juntar $\varphi$ às regras. \textbf{SAT} = frase verdadeira.
+  \item \textbf{\guillemotleft É sempre\guillemotright, \guillemotleft só pode\guillemotright, \guillemotleft nunca\guillemotright}: juntar a \textbf{negação} da frase. \textbf{UNSAT} = frase verdadeira.
+\end{itemize}
+Escrever sempre o porquê: \guillemotleft $\Gamma\models\varphi$ sse $\Gamma\cup\{\neg\varphi\}$ é UNSAT\guillemotright.
+\end{teste}
+
+%=====================================================================
+\section{Lógica de primeira ordem}
+%=====================================================================
+\begin{itemize}
+  \item Fala de \textbf{objetos} e \textbf{relações}. Predicado unário = conjunto (`Student`); binário = relação (`friend`).
+  \item \textbf{Estrutura} $\mathcal M=(D,I)$: um domínio $D$ e uma interpretação $I$ para cada predicado.
+  \item \textbf{Quantificar sobre um conjunto}: $\forall x:A.\,\varphi$ é $\forall x.\,A(x)\to\varphi$; \ $\exists x:A.\,\varphi$ é $\exists x.\,A(x)\wedge\varphi$. Trocar o $\to$ com o $\wedge$ é erro clássico.
+  \item \textbf{Negar}: $\neg\forall x.\varphi\equiv\exists x.\neg\varphi$ \ e \ $\neg\exists x.\varphi\equiv\forall x.\neg\varphi$.
+  \item \textbf{Ordem}: $\forall x\exists y$ (cada um tem o seu) é diferente de $\exists y\forall x$ (o mesmo para todos).
+  \item \textbf{Satisfazibilidade é indecidível}. Duas saídas: \textbf{limitar o domínio} (Alloy, com SAT) ou usar \textbf{teorias decidíveis} (SMT).
+\end{itemize}
+
+\textbf{Modelar um domínio}: cada entidade é um predicado unário; \guillemotleft é um\guillemotright{} é um subconjunto; entidades sem essa relação são disjuntas; cada associação é um predicado binário com tipos e multiplicidades:
+\begin{itemize}
+  \item \textbf{pelo menos um}: $\forall x:A.\,\exists y.\,r(x,y)$
+  \item \textbf{no máximo um}: $\forall x,y,z.\,r(x,y)\wedge r(x,z)\to y=z$
+\end{itemize}
+
+%=====================================================================
+\section{Alloy estrutural}
+%=====================================================================
+\subsection{Declarar o modelo}
+\begin{lstlisting}
+abstract sig Object {}                 // sem atomos proprios, so das extensoes
+sig Dir extends Object { contains : set Entry }
+sig File extends Object {}
+one sig Root in Dir {}                 // subconjunto com exatamente 1 atomo
+sig Entry { refersTo : one Object,  has : one Name }
+sig Name {}
+\end{lstlisting}
+\begin{itemize}
+  \item \textbf{extends}: extensões da mesma `sig` são \textbf{disjuntas}. \textbf{in}: subconjunto, pode sobrepor-se a outros.
+  \item \textbf{Multiplicidades}: `one` (1, por omissão), `lone` (0 ou 1), `some` (1 ou mais), `set` (qualquer número). Só restringem o \textbf{lado direito}; o esquerdo precisa de um `fact`.
+  \item \textbf{Tudo são relações}: uma `sig` é um conjunto, um campo é um conjunto de pares, uma variável é um conjunto com um elemento. Por isso não há diferença entre \guillemotleft pertence\guillemotright{} e \guillemotleft está contido\guillemotright: é sempre `in`.
+\end{itemize}
+
+\subsection{Operadores}
+\begin{tabular}{@{}P{3.2cm}P{13.4cm}@{}}
+\toprule
+\textbf{Operador} & \textbf{Significado} (com `r : A -> B`)\\ \midrule
+`+  &  -` & união, interseção, diferença\\
+`a.r` & os B ligados a `a` (andar para a frente)\\
+`r.b` & os A ligados a `b` (andar para trás)\\
+`a->b` & o par; `S->T` é o produto cartesiano\\
+`~r` & relação inversa\\
+`^r` \ e \ `*r` & fecho transitivo: 1 ou mais passos; \ 0 ou mais passos\\
+`S <: r` \ e \ `r :> T` & restringir a origem; \ restringir o destino\\
+`r ++ a->b` & substituir o valor de `a`\\
+`iden`, `none`, `univ` & identidade, vazio, universo\\
+`some no lone one e` & quantos elementos tem `e`\\
+\bottomrule
+\end{tabular}
+
+\textbf{Exemplo.} Com `friend = {(Ana,Rui),(Rui,Eva)}`: `Ana.friend = {Rui}`, `friend.Eva = {Rui}`, `Ana.^friend = {Rui,Eva}`.
+
+\subsection{Três estilos para o mesmo requisito}
+\guillemotleft Pessoas diferentes têm estilos diferentes\guillemotright:
+\begin{lstlisting}
+all x,y : Person, z : Style | x->z in style and y->z in style implies x = y   // ponto a ponto
+all z : Style | lone style.z                                                  // navegacional
+style.~style in iden                                                          // sem variaveis
+\end{lstlisting}
+O estilo \textbf{navegacional} costuma ser o melhor compromisso: curto e fácil de ler.
+
+\subsection{Da frase ao Alloy}
+\begin{tabular}{@{}P{6.2cm}P{10.4cm}@{}}
+\toprule
+\textbf{Frase} & \textbf{Alloy}\\ \midrule
+todo o A tem algum B & `all a : A | some a.r`\\
+cada B está em no máximo um A & `all b : B | lone r.b`\\
+os S têm B & `all a : S | some a.r`\\
+\textbf{só} os S têm B & `all a : A | some a.r implies a in S`\\
+só os D podem \textbf{não} ter B & `A - r.B in D`\\
+os S \textbf{são os que} não têm B & `S = A - r.B`\\
+não há ciclos & `no ^r & iden`\\
+tudo é alcançável a partir da raiz & `Object in Root.*(contains.refersTo)`\\
+direta ou indiretamente & usar `^r` em vez de `r`\\
+duas coisas diferentes & `all disj x,y : A | ...`\\
+\bottomrule
+\end{tabular}
+
+\begin{itemize}
+  \item \textbf{\guillemotleft Os S têm\guillemotright{} e \guillemotleft só os S têm\guillemotright{} são direções opostas}: $S\subseteq r.B$ e $r.B\subseteq S$. \guillemotleft São exatamente\guillemotright{} é a igualdade.
+  \item \textbf{Conjunto vazio}: `t.deadline in X` é verdade quando `t` não tem prazo. Se é preciso haver prazo, juntar `some t.deadline`.
+\end{itemize}
+
+\subsection{Ordem e datas}
+Com `open util/ordering[Date]` as datas ficam ordenadas: `first`, `last`, `d.next`, `d.prev`, `lt[a,b]`.
+\begin{itemize}
+  \item \textbf{Dias antes} de `d`: `^next.d` (o mesmo que `d.^prev`). \ \textbf{Dias depois}: `d.^next`.
+  \item Prazo já passou: `some t.deadline & ^next.Today`. \ `next.Today` sozinho é \textbf{apenas ontem}.
+\end{itemize}
+
+\subsection{Relações ternárias, funções e módulos}
+\begin{itemize}
+  \item `contents : Name -> lone Object` dentro de `Dir` é uma relação \textbf{ternária}: `d.contents` são pares (nome, objeto) e `d.contents.o` os nomes de `o` em `d`.
+  \item \textbf{Compreensão}: `{ x : Dir, y : Object | some x.contents.y }` constrói uma relação.
+  \item `pred` = restrição reutilizável; `fun` = expressão reutilizável. \textbf{Não podem ser recursivos.}
+\end{itemize}
+
+\subsection{Analisar}
+\begin{itemize}
+  \item `run { F }` procura um \textbf{exemplo}; `check { F }` procura um \textbf{contraexemplo}.
+  \item \textbf{Scope}: máximo de átomos por `sig` de topo (3 por omissão): `for 4 but exactly 2 Dir`.
+  \item `check` sem contraexemplo só garante a propriedade \textbf{até ao scope}. \textbf{Hipótese do scope pequeno}: a maioria dos erros aparece com poucos átomos.
+  \item \textbf{Método}: antes de escrever cada requisito, fazer cenários positivos (`expect 1`) e negativos (\texttt{\textbf{expect}~0}).
+\end{itemize}
+
+\begin{teste}
+\begin{enumerate}
+  \item Ver de onde a frase fala (\guillemotleft todas as tarefas\ldots\guillemotright): isso é o quantificador.
+  \item Navegar com `.` até ao conjunto que interessa.
+  \item Dizer quantos tem (`some`, `lone`, `no`) ou onde está contido (`in`, `=`).
+\end{enumerate}
+Exemplo (24/25): \guillemotleft o Xteams não deixa participar em duas reuniões\guillemotright. Fala de utilizadores; as reuniões de `u` são `participants.u`; as do Xteams são `app.Xteams`; no máximo uma: `all u : User | lone participants.u & app.Xteams`.
+\end{teste}
+
+%=====================================================================
+\section{Alloy comportamental}
+%=====================================================================
+\subsection{Conceitos de software}
+Uma aplicação é feita de \textbf{conceitos} independentes (Trash, Label, Notification). Cada um tem:
+\begin{itemize}
+  \item \textbf{Propósito}: para que serve.
+  \item \textbf{Estado e ações}: um sistema de transição.
+  \item \textbf{Princípio operacional}: propriedades que mostram que as ações cumprem o propósito.
+\end{itemize}
+Uma \textbf{app} compõe conceitos com \textbf{reações}: \guillemotleft quando acontece a ação X e se verifica a condição C, então acontece Y (ou é erro)\guillemotright.
+
+\subsection{Sistemas de transição}
+\begin{itemize}
+  \item \textbf{Estado}: valores de tudo o que é `var`. \textbf{Transição}: passagem de um estado ao seguinte. \textbf{Traço}: sequência infinita de estados a partir de um inicial.
+  \item Em Alloy descrevem-se os \textbf{traços válidos}: estado inicial e, em cada passo (`always`), uma das ações.
+\end{itemize}
+\begin{lstlisting}
+sig Item {}
+var sig Accessible, Trashed in Item {}
+
+pred delete [i : Item] {
+  i in Accessible                      // guarda: quando pode acontecer
+  Accessible' = Accessible - i         // efeito
+  Trashed' = Trashed + i }
+pred create [i : Item] {
+  i not in Accessible + Trashed        // guarda
+  Accessible' = Accessible + i         // efeito
+  Trashed' = Trashed }                 // frame: o que nao muda
+pred restore [i : Item] {
+  i in Trashed
+  Accessible' = Accessible + i
+  Trashed' = Trashed - i }
+pred empty { some Trashed  and  no Trashed'  and  Accessible' = Accessible }
+pred stutter { Accessible' = Accessible  and  Trashed' = Trashed }
+
+fact Behavior {
+  no Accessible and no Trashed                                    // estado inicial
+  always { (some i : Item | create[i] or delete[i] or restore[i]) or empty or stutter } }
+\end{lstlisting}
+
+\begin{ideia}
+\textbf{Ação = guarda + efeito + frame.} Se uma variável `var` não aparecer com `'`, o Alloy pode dar-lhe \textbf{qualquer} valor no estado seguinte. É a falha mais comum.
+\end{ideia}
+
+\begin{itemize}
+  \item \textbf{Stuttering}: passo em que nada muda. Representa o resto do mundo a mexer-se, permite \textbf{compor} conceitos e deixa os traços ser infinitos mesmo quando o sistema para.
+  \item \textbf{Efeitos sobre pares}: `r + u->i` junta; `r - u->i` tira; `r - u->Item` tira tudo de `u`; `r ++ u->i` substitui; `r + (subs :> e)` junta `e` a todos os que o subscrevem.
+\end{itemize}
+
+\subsection{Lógica temporal}
+\begin{tabular}{@{}P{3.2cm}P{6cm}P{7cm}@{}}
+\toprule
+\textbf{Futuro} & \textbf{Significado} & \textbf{Passado equivalente}\\ \midrule
+`always p` & p em todos os estados daqui em diante & `historically p`: sempre foi\\
+`eventually p` & p em algum, agora ou depois & `once p`: agora ou já foi\\
+`after p` & p no estado seguinte & `before p`: no estado anterior\\
+`p until q` & q \textbf{vai} acontecer, e até lá p & `p since q`: q já aconteceu, e p desde aí\\
+`q releases p` & p mantém-se até q acontecer (inclusive); q pode nunca acontecer & `q triggered p`\\
+\bottomrule
+\end{tabular}
+
+\begin{itemize}
+  \item Sem operador temporal, a fórmula só fala do \textbf{estado inicial}. Por isso quase tudo começa por `always`.
+  \item `a ; b` é o mesmo que `a and after b`.
+  \item `always`, `eventually` e `once` \textbf{incluem o instante atual}.
+  \item \textbf{until ou releases?} `until` obriga a que a segunda coisa aconteça. \guillemotleft Não pode X antes de Y\guillemotright{} não promete que Y aconteça, logo é `Y releases not X`.
+\end{itemize}
+
+\subsection{Princípios operacionais}
+\begin{tabular}{@{}P{6cm}P{10.6cm}@{}}
+\toprule
+\textbf{Frase} & \textbf{Fórmula} (depois de `all x : X |`)\\ \midrule
+b só acontece se antes houve a & `always (b[x] implies once a[x])`\\
+depois de a nunca mais b & `always (a[x] implies after always not b[x])`\\
+a só pode acontecer uma vez & `always (a[x] implies after always not a[x])`\\
+depois de a não há b até c & `always (a[x] implies after (c[x] releases not b[x]))`\\
+depois de a, F mantém-se enquanto não c & `always (a[x] implies after (c[x] releases F))`\\
+depois de a, F para sempre & `always (a[x] implies after always F)`\\
+b exige a desde o último c & `always (b[x] implies before (not c[x] since a[x]))`\\
+\bottomrule
+\end{tabular}
+
+\textbf{Porquê o} `after`\textbf{?} No instante em que `a` acontece, `not a` é falso. Em \guillemotleft só pode acontecer uma vez\guillemotright{} é obrigatório começar a contar no estado seguinte.
+
+\subsection{Verificar}
+\begin{itemize}
+  \item \textbf{Model checking}: verificação automática de uma propriedade temporal. \textbf{Limitado} (por omissão, até 10 transições) ou \textbf{completo} (`1.. steps`, precisa de nuXmv ou NuSMV).
+  \item \textbf{Safety}: nada de mau acontece (`always`). O contraexemplo é um prefixo finito.
+  \item \textbf{Liveness}: algo de bom acaba por acontecer (`eventually`). Precisa de \textbf{fairness}, senão o sistema fica em stuttering para sempre.
+\end{itemize}
+
+\begin{teste}
+\textbf{Ação}: 1) guarda (sem plicas); 2) uma linha por cada `var` do modelo, mude ou não. Contar no fim: tantas linhas com `'` quantas as `var`.
+
+\textbf{Princípio}: 1) `all` sobre os parâmetros; 2) `always`; 3) escolher a frase da tabela. Se a ação tem um parâmetro que a frase não menciona, fechar com `some u : User | ...`.
+\end{teste}
+
+%=====================================================================
+\section{Why3: provar programas}
+%=====================================================================
+\subsection{A ferramenta}
+\begin{itemize}
+  \item \textbf{WhyML}: linguagem de programação (família ML) e linguagem lógica para a especificação.
+  \item O Why3 gera \textbf{condições de verificação} (VCs) a partir do programa e do contrato, e envia-as a solvers. \textbf{Todas válidas = programa correto} em relação à especificação.
+  \item O solver recebe os axiomas e a \textbf{negação} do objetivo: \textbf{unsat} = provado; \textbf{sat} = há contraexemplo; \textbf{unknown} = não conseguiu decidir.
+  \item `goal` prova-se e esquece-se; `lemma` prova-se e fica disponível para as provas seguintes.
+\end{itemize}
+
+\begin{tabular}{@{}P{3cm}P{6.5cm}P{6.5cm}@{}}
+\toprule
+ & \textbf{Alloy} & \textbf{Why3}\\ \midrule
+Método & explora estados até um limite & prova dedutiva\\
+Garantia & até ao scope & para todos os casos\\
+Nível & especificação abstrata & algoritmos e código\\
+Esforço & automático & pode exigir invariantes e `assert`\\
+\bottomrule
+\end{tabular}
+
+\subsection{Contratos de funções}
+\begin{lstlisting}
+let rec function insert (i:int) (l:list int) : list int
+  requires { sorted l }                       (* pre-condicao *)
+  ensures  { sorted result }                  (* pos-condicao: result = valor devolvido *)
+  ensures  { permut result (Cons i l) }       (* mesmos elementos, mais o i *)
+= match l with
+  | Nil -> Cons i Nil
+  | Cons h t -> if i <= h then Cons i l else Cons h (insert i t)
+  end
+\end{lstlisting}
+\begin{itemize}
+  \item Só \textbf{sorted result} não chega: devolver sempre `Nil` também cumpria. Falta dizer que os \textbf{elementos} são os mesmos.
+  \item Em funções \textbf{recursivas} o próprio contrato faz de invariante. Em \textbf{ciclos} é preciso escrever `invariant`.
+  \item `variant` prova que \textbf{termina}: algo que diminui. É automático se a recursão é sobre a cauda da lista; no quicksort é preciso `variant { length l }`.
+  \item `num_occ x l` conta as ocorrências de `x`: serve para descrever apagar, repetir, etc.
+\end{itemize}
+
+%=====================================================================
+\section{Why3: especificar conceitos}
+%=====================================================================
+\begin{ideia}
+\textbf{Correto por construção}: especificação Alloy $\to$ especificação abstrata em WhyML $\to$ implementação verificada $\to$ código OCaml extraído.
+\end{ideia}
+
+\subsection{Do Alloy para WhyML}
+\begin{tabular}{@{}P{6cm}P{10.6cm}@{}}
+\toprule
+\textbf{Alloy} & \textbf{WhyML}\\ \midrule
+`sig Item {}` & `type item`\\
+`var sig S in Item` & `mutable s : fset item`\\
+`var r : set B` (dentro de A) & `mutable r : fset (a, b)`\\
+`x in S`; \ `b in x.r` & `mem x s`; \ `mem (x,b) r`\\
+`S + x`; \ `S - x`; \ `S + T` & `add x s`; \ `remove x s`; \ `union s t`\\
+`no S`; \ `S in T`; \ `no S & T` & `is_empty s`; \ `subset s t`; \ `disjoint s t`\\
+`some x.r` & `exists b :b_. mem (x,b) r`\\
+`S` e `S'` & `old state.s` \ e \ `state.s`\\
+guarda; efeito; frame & `requires`; \ `ensures`; \ `writes`\\
+\bottomrule
+\end{tabular}
+
+\needspace{9\baselineskip}
+\subsection{Estado e invariantes de tipo}
+\begin{lstlisting}
+type stateT = abstract { ghost mutable accessible : fset item ;
+                         ghost mutable trashed    : fset item }
+  invariant { disjoint accessible trashed }
+  by { accessible = empty ; trashed = empty }
+\end{lstlisting}
+\begin{itemize}
+  \item \textbf{Invariante de tipo}: verdade para todos os valores do tipo, antes e depois de cada função.
+  \item \textbf{by}: um exemplo que cumpre o invariante, para mostrar que o tipo não é vazio.
+  \item \textbf{ghost}: existe só para a prova, não é executado. \textbf{abstract}: os campos não são visíveis fora da especificação.
+  \item `lone` traduz-se por \textbf{unicidade}: dois pares com a mesma origem têm o mesmo destino.
+\end{itemize}
+\begin{lstlisting}
+invariant { forall t :task, d1 d2 :date.
+            mem (t,d1) deadline /\ mem (t,d2) deadline -> d1 = d2 }     (* lone Date *)
+\end{lstlisting}
+
+\subsection{Contrato de uma ação}
+\begin{lstlisting}
+val delete (i:item) (state:stateT) : ()
+  writes   { state.accessible, state.trashed }
+  requires { mem i state.accessible }
+  ensures  { state.accessible = remove i (old state.accessible) }
+  ensures  { state.trashed = add i (old state.trashed) }
+\end{lstlisting}
+\begin{itemize}
+  \item \textbf{writes} é a frame condition: o que não está lá não muda.
+  \item Se o efeito mexe em \textbf{um} par, usar `add` ou `remove`. Se mexe em \textbf{vários}, dizer com `<->` que pares ficam:
+\end{itemize}
+\begin{lstlisting}
+(* read[u]: notifications' = notifications - u->Event *)
+ensures { forall x :user, y :event. mem (x,y) state.notifications <->
+          mem (x,y) (old state.notifications) /\ x <> u }
+(* occur[e]: notifications' = notifications + (subscriptions :> e) *)
+ensures { forall u :user, x :event. mem (u,x) state.notifications <->
+          mem (u,x) (old state.notifications) \/
+          (x = e /\ mem (u,x) (old state.subscriptions)) }
+\end{lstlisting}
+O `<->` diz duas coisas: \textbf{não aparece mais nada} (`->`) e \textbf{o que devia ficar fica mesmo} (`<-`). Só com `->`, um estado vazio também cumpria o contrato.
+
+%=====================================================================
+\section{Why3: implementar conceitos}
+%=====================================================================
+\subsection{Refinamento de dados}
+O estado passa a ter campos \textbf{concretos} (listas, dicionários, arrays), que são os que correm, e mantém os \textbf{abstratos} como `ghost`.
+\begin{lstlisting}
+type stateT = { mutable accessible_ : list item ;
+                mutable trashed_    : list item ;
+                ghost mutable accessible : fset item ;
+                ghost mutable trashed    : fset item }
+  (* refinamento *)    invariant { accessible = elements accessible_ /\
+                                   trashed = elements trashed_ }
+  (* abstrato *)       invariant { disjoint accessible trashed }
+  (* implementacao *)  invariant { forall i :item. num_occ i accessible_ <= 1 /\
+                                                   num_occ i trashed_ <= 1 }
+  by { accessible_ = Nil ; trashed_ = Nil ; accessible = empty ; trashed = empty }
+\end{lstlisting}
+\begin{itemize}
+  \item \textbf{Refinamento}: liga concreto e abstrato. É o mais importante e o que pedem na 5a).
+  \item \textbf{Abstrato}: repetição dos invariantes da especificação.
+  \item \textbf{Implementação}: próprios da estrutura escolhida, como listas sem repetidos.
+\end{itemize}
+
+\textbf{Com dicionários} (`clone fmap.MapApp as M with type key = meeting`):
+\begin{lstlisting}
+(* um valor por chave: host_ : M.t user *)
+invariant { forall m :meeting, u :user. mem (m,u) host <-> M.mem m host_ /\ host_ m = u }
+(* lista por chave: participants_ : M.t (list user) *)
+invariant { forall m :meeting, u :user. mem (m,u) participants <->
+            M.mem m participants_ /\ Mem.mem u (participants_ m) }
+\end{lstlisting}
+Há três `mem`: `Fset.mem` (conjunto), `Mem.mem` (elemento de lista) e `M.mem` (a chave existe). Sem prefixo, vale o do último módulo importado.
+
+\subsection{Implementar uma ação}
+\begin{lstlisting}
+let delete (i:item) (state:stateT)
+  requires { Mem.mem i state.accessible_ }
+  ensures  { state.accessible_ = deleteOne i (old state.accessible_) }
+  ensures  { state.trashed_ = Cons i (old state.trashed_) }
+= state.accessible_ <- deleteOne i state.accessible_ ;      (* concreto *)
+  state.trashed_    <- Cons i state.trashed_ ;
+  state.accessible  <- remove i state.accessible ;          (* ghost *)
+  state.trashed     <- add i state.trashed
+\end{lstlisting}
+
+\begin{ideia}
+Sempre que se muda um campo concreto, muda-se também o \textbf{ghost} correspondente. Sem isso o invariante de refinamento deixa de ser verdade e a prova falha.
+\end{ideia}
+
+\textbf{VCs geradas:}
+\begin{itemize}
+  \item \textbf{Preservação dos invariantes de tipo}: verificada a partir do \textbf{código}.
+  \item \textbf{Refinamento} (por se escrever `module Impl : Spec`): verificado a partir dos \textbf{contratos}. A pré-condição abstrata implica a concreta; a pós-condição concreta implica a abstrata.
+\end{itemize}
+
+\subsection{Listas e dicionários}
+\begin{tabular}{@{}P{2.4cm}P{6.6cm}P{7cm}@{}}
+\toprule
+ & \textbf{Lista de pares} & \textbf{Dicionário}\\ \midrule
+juntar & `Cons (a,b) state.r_` & `M.add a b state.r_` (substitui)\\
+tirar & `deleteOne (a,b) state.r_` & `M.remove a state.r_`\\
+ler & função recursiva & `M.find a state.r_`, só se a chave existe\\
+\bottomrule
+\end{tabular}
+
+\begin{itemize}
+  \item Num \textbf{dicionário de listas}, antes de juntar é preciso garantir que a chave existe: se não existe, `M.add m Nil`.
+  \item \textbf{Substituir} um valor numa lista de pares obriga a tirar o antigo; no dicionário basta `M.add`. No ghost é preciso tirar sempre o par antigo.
+  \item \textbf{Mudar vários elementos}: função recursiva sobre a lista, com contrato e `variant`.
+\end{itemize}
+
+\subsection{Implementação com arrays}
+\begin{itemize}
+  \item Um array tem \textbf{tamanho fixo}, mas o conceito não tem limite. A especificação passa a ter `fullA` e `fullT`, e as ações exigem `not state.fullA`.
+  \item O estado guarda o array e o \textbf{número de elementos ocupados}. Refinamento: os elementos até `sizea` são o conjunto, e `fullA` equivale a `sizea = accessible_.length`.
+  \item Apagar obriga a deslocar elementos, com um ciclo e os seus invariantes.
+\end{itemize}
+
+\begin{teste}
+\textbf{4a)} Traduzir para `forall` com `mem`. \textbf{4b)} `writes`, um `requires` por guarda, um `ensures` por variável que muda.
+
+\textbf{5a)} Um invariante de refinamento por campo; acrescentar `num_occ ... <= 1` se pedirem listas sem repetidos.
+
+\textbf{5b) e 5c)} Primeiro as linhas concretas, depois as ghost. Se faltar uma função auxiliar, declarar `val function` com um bom contrato, como na resolução de 2025/26.
+\end{teste}
+
+%=====================================================================
+\section{Teste de 2022/23 resolvido}
+%=====================================================================
+Resolução \textbf{não oficial}: o site só tem o enunciado.
+
+\begin{pergunta}{1. SAT: empilhar 3 cubos}
+\textbf{Variáveis}: $x_{p,c}$ é verdadeira sse na posição $p$ está um cubo da cor $c$, com $p\in\{1,2,3\}$ (1 é a de baixo) e $c\in\{A,V,B\}$.
+\begin{enumerate}
+  \item \textbf{Um único cubo por posição}: $\bigwedge_p(x_{p,A}\vee x_{p,V}\vee x_{p,B})$ \ e \ $\bigwedge_p\neg(x_{p,A}\wedge x_{p,V})\wedge\neg(x_{p,A}\wedge x_{p,B})\wedge\neg(x_{p,V}\wedge x_{p,B})$
+  \item \textbf{Cores diferentes, exceto se o de baixo for branco}: $\neg x_{1,B}\to\bigwedge_c\neg(x_{1,c}\wedge x_{2,c})\wedge\neg(x_{1,c}\wedge x_{3,c})\wedge\neg(x_{2,c}\wedge x_{3,c})$
+  \item \textbf{Topo nunca branco}: $\neg x_{3,B}$
+\end{enumerate}
+Há 8 pilhas possíveis.
+\end{pergunta}
+
+\begin{pergunta}{2. SMT: troca de valores}
+\textbf{1.} \ $x_1=x_0+y_0$, \quad $y_1=x_1-y_0$, \quad $x_2=x_1-y_1$
+
+\textbf{2.} Propriedade: $x_2=y_0\wedge y_1=x_0$. Juntam-se às fórmulas de 1. a \textbf{negação} $\neg(x_2=y_0\wedge y_1=x_0)$. Se o solver responder \textbf{UNSAT}, não há valores iniciais em que a troca falhe, logo o programa está correto. É o que acontece: $y_1=x_0$ e $x_2=(x_0+y_0)-x_0=y_0$.
+\end{pergunta}
+
+\begin{pergunta}{3. Alloy estrutural: conferências}
+\begin{lstlisting}
+all c : Conference | some attends.c                                        // a)
+all c : Conference | c.organizers in attends.c                             // b)
+all p : Person, d : Date | lone (p.attends & date.d).location              // c)
+no x,y : Conference | x.location = y.location and y.date = x.date.next     // d)
+\end{lstlisting}
+\end{pergunta}
+
+\begin{pergunta}{4. Alloy comportamental: notificações}
+\begin{lstlisting}
+pred read [u : User] {
+  some u.notifications
+  notifications' = notifications - u->Event
+  subscriptions' = subscriptions }
+pred occur [e : Event] {
+  notifications' = notifications + (subscriptions :> e)
+  subscriptions' = subscriptions }
+// b1) a segunda ocorrencia seguida nao gera notificacoes
+all e : Event | always ((occur[e] ; occur[e]) implies
+  after (notifications' = notifications))
+// b2) so volta a ler depois de ocorrer um evento que subscreva
+all u : User | always (read[u] implies
+  after ((some e : u.subscriptions | occur[e]) releases not read[u]))
+\end{lstlisting}
+\end{pergunta}
+
+\begin{pergunta}{5. Why3}
+\textbf{a)} `remove` apaga só a \textbf{primeira} ocorrência:
+\begin{lstlisting}
+ensures { num_occ x l > 0 -> num_occ x result = num_occ x l - 1 }
+ensures { num_occ x l = 0 -> num_occ x result = 0 }
+ensures { forall y :int. y <> x -> num_occ y result = num_occ y l }
+\end{lstlisting}
+\textbf{b)} Um invariante por facto do enunciado, na mesma ordem:
+\begin{lstlisting}
+invariant { forall u :user, e :event. Notif.mem u notif /\ mem e (notif u) ->
+            Subs.mem e subscribes /\ mem u (subscribes e) }
+invariant { forall u :user, e :event.
+            Subs.mem e subscribes -> num_occ u (subscribes e) <= 1 }
+invariant { forall u :user, e :event.
+            Subs.mem e subscribes /\ mem u (subscribes e) -> Notif.mem u notif }
+by { subscribes = Subs.create () ; notif = Notif.create () }
+\end{lstlisting}
+\end{pergunta}
+
+%=====================================================================
+\section{Teste de 2021/22 resolvido (exceto Frama-C)}
+%=====================================================================
+Também é uma resolução \textbf{não oficial}. A pergunta 4 (Frama-C) fica de fora por já não ser matéria.
+
+\begin{pergunta}{1. SAT: personalizar um computador}
+\textbf{a)} Uma variável por componente, verdadeira sse foi escolhido: $MB_i$, $CPU_i$, $PG_i$, $RAM_i$, $MON_i$, com $i\in\{1,2\}$.
+\begin{itemize}
+  \item \textbf{Exatamente um} de cada: $(MB_1\vee MB_2)\wedge\neg(MB_1\wedge MB_2)$, e igual para $CPU$, $PG$ e $RAM$.
+  \item \textbf{No máximo um} monitor: $\neg(MON_1\wedge MON_2)$
+  \item $MB_1\wedge PG_1\to RAM_1$ \qquad $PG_1\wedge\neg RAM_2\to CPU_1$
+  \item $CPU_2\to MB_2$ \qquad $MON_1\to PG_1\wedge RAM_2$
+\end{itemize}
+\textbf{b)} Numeração: $MB_1,MB_2=1,2$; $CPU=3,4$; $PG=5,6$; $RAM=7,8$; $MON=9,10$.
+\begin{lstlisting}
+p cnf 10 14
+1 2 0
+-1 -2 0
+3 4 0
+-3 -4 0
+5 6 0
+-5 -6 0
+7 8 0
+-7 -8 0
+-9 -10 0
+-1 -5 7 0
+-5 8 3 0
+-4 2 0
+-9 5 0
+-9 8 0
+\end{lstlisting}
+O solver deve responder \textbf{SAT}, porque as regras são consistentes.
+
+\textbf{c1)} \guillemotleft MON1 só com MB1\guillemotright{} é $MON_1\to MB_1$. Junta-se a negação, $MON_1\wedge\neg MB_1$ (linhas `9 0` e `-1 0`). A frase confirma-se se for UNSAT. Aqui dá \textbf{SAT}, logo a frase é \textbf{falsa}: o MON1 obriga a PG1 e RAM2, e com MB1 a PG1 exigiria RAM1. O MON1 só funciona, afinal, com a MB2.
+
+\textbf{c2)} \guillemotleft Um cliente pode\guillemotright{} é possibilidade: juntam-se $MB_2$, $CPU_1$, $PG_2$ e $RAM_1$ (linhas `2 0`, `3 0`, `6 0`, `7 0`). Dá \textbf{SAT}, logo é possível.
+\end{pergunta}
+
+\begin{pergunta}{2. Alloy estrutural: universidade}
+\begin{lstlisting}
+all u : UC | some plano.u                                       // a)
+all c : Curso | c.inscritos in c.plano.inscritos                // b)
+all c : Curso | c.plano.precedencias in c.plano                 // c)
+all u : UC | no u.inscritos & u.^precedencias.inscritos         // d)
+\end{lstlisting}
+`inscritos` existe em `UC` e em `Curso`: o Alloy percebe qual é pelo tipo do que está à esquerda.
+\end{pergunta}
+
+\begin{pergunta}{3. Alloy comportamental: caminho Hamiltoniano}
+\textbf{a)} Visita todos os nós e, quando sai de um, nunca mais volta:
+\begin{lstlisting}
+run hamiltoniano { all n : Node {
+  eventually Actual = n
+  always ((Actual = n and Actual' != n) implies after always Actual != n) } }
+\end{lstlisting}
+\textbf{b)} Guardar os nós visitados. Só se avança para nós novos e só se pode parar quando todos foram visitados:
+\begin{lstlisting}
+var sig Visitado in Node {}
+pred stutter { Visitado = Node
+  Actual' = Actual
+  Visitado' = Visitado }
+pred avanca { some n : Actual.adj - Visitado {
+  Actual' = n
+  Visitado' = Visitado + n } }
+fact caminho { Visitado = Actual
+  always (stutter or avanca) }
+\end{lstlisting}
+\end{pergunta}
+
+%=====================================================================
+\section{Gralhas nas resoluções oficiais}
+%=====================================================================
+Para não estudar por linhas erradas:
+
+\begin{tabular}{@{}P{2.4cm}P{6.4cm}P{7.1cm}@{}}
+\toprule
+\textbf{Onde} & \textbf{O que está} & \textbf{O que devia estar}\\ \midrule
+25/26, 2d) & `some Today & ^next.Today` & `some t.deadline & ^next.Today`\\
+25/26, 3a) & `e.deadline = next.Today` & `some e.deadline & ^next.Today`, senão só apanha ontem\\
+25/26, 3b2) & `deadline[e,d]` & `newdeadline[e,d]`, que é o nome da ação\\
+25/26, 5b) & `add (l,t) state.tasks_` & `add (l,t) state.tasks`, o conjunto e não a lista\\
+23/24, 1a) regra 6 & $(E\wedge F)\to(A\vee\dots\vee F)$ & $(E\wedge F)\to(A\vee B\vee C\vee D\vee G)$; com $F$ à direita é sempre verdade\\
+24/25, 1b) & índices $m$ no último termo & deviam ser $D$ (reunião de design)\\
+\bottomrule
+\end{tabular}
+
+%=====================================================================
+\section{Lista final antes de entregar}
+%=====================================================================
+\begin{itemize}
+  \item \textbf{SAT}: disse o que significa cada variável? Na b), juntei a frase (possível) ou a negação (sempre)?
+  \item \textbf{Alloy estrutural}: \guillemotleft só\guillemotright{} e \guillemotleft todos\guillemotright{} estão na direção certa? Há conjuntos que podem estar vazios?
+  \item \textbf{Alloy comportamental}: todas as `var` têm `'`? As propriedades têm `always`? Falta algum `after`?
+  \item \textbf{Why3, contrato}: usei `old` no estado anterior? O `writes` tem só o que muda?
+  \item \textbf{Why3, código}: atualizei os campos concretos \textbf{e} os ghost? No dicionário, a chave existe?
+\end{itemize}
+\lstDeleteShortInline`
+\end{document}
