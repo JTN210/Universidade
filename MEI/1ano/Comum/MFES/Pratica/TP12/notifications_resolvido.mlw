@@ -1,0 +1,284 @@
+
+
+
+module Notifications_Spec 
+
+  use set.Fset
+  
+(*
+sig Event {}
+sig User {
+	var subscriptions : set Event,
+	var notifications : set Event
+}
+*) 
+
+  type user
+  type event 
+
+  type stateT = abstract { ghost mutable subscriptions : fset (user,event) ;
+       	       	    	   ghost mutable notifications : fset (user,event) }
+		  
+      invariant { subset notifications subscriptions }
+
+      by { subscriptions = empty ; notifications = empty }
+
+
+
+
+(*
+pred subscribe [u : User, e : Event] {
+	e not in u.subscriptions
+  subscriptions' = subscriptions + u->e
+	notifications' = notifications
+}
+*)
+  val subscribe (u:user) (e:event) (state : stateT) : ()
+    writes   { state.subscriptions }
+    requires { not mem (u,e) state.subscriptions }
+    ensures  { state.subscriptions = add (u,e) (old state).subscriptions } 
+    ensures  { state.notifications = old state.notifications }
+
+
+
+(*
+pred unsubscribe [u : User, e : Event] {
+	e in u.subscriptions
+	subscriptions' = subscriptions - u->e
+	notifications' = notifications - u->e
+}
+*)
+  val unsubscribe (u:user) (e:event) (state : stateT) : ()
+    writes   { state.subscriptions, state.notifications }
+    requires { mem (u,e) state.subscriptions }
+    ensures  { state.subscriptions = remove (u,e) (old state).subscriptions } 
+    ensures  { state.notifications = remove (u,e) (old state.notifications) }
+
+
+
+(*
+pred read [u : User] {
+	some u.notifications
+	notifications' = notifications - u->Event
+	subscriptions' = subscriptions
+}
+*)
+
+
+  val read (u:user) (state : stateT) : ()
+    writes   { state.notifications }
+    requires { exists e :event. mem (u,e) state.notifications }
+    ensures  { state.subscriptions = old state.subscriptions }
+    ensures  { forall x :user, y :event.
+               Fset.mem (x,y) state.notifications <->
+               Fset.mem (x,y) (old state.notifications) /\ x<>u }
+    (* ensures  { forall e :event . not mem (u,e) state.notifications }  *)
+    (* ensures  { forall x :user. x <> u ->  *)
+    (*     (forall e :event. mem (x,e) state.notifications <-> *)
+    (* 	                    mem (x,e) (old state.notifications)) } *)
+    
+
+
+
+(*
+pred occur [e : Event] {
+	notifications' = notifications + subscriptions :> e
+	subscriptions' = subscriptions
+}
+*)
+
+  val occur (e:event) (state : stateT) : ()
+      writes  { state.notifications }
+      ensures { state.subscriptions = old state.subscriptions }
+      ensures { forall u :user, x:event .
+                Fset.mem (u,x) state.notifications <->
+	              Fset.mem (u,x) (old state).notifications \/
+		            x = e /\ Fset.mem (u,x) (old state).subscriptions }
+      (* ensures { forall u:user . mem (u,e) state.notifications <-> *)
+      (*           mem (u,e) (old state).subscriptions \/ mem (u,e) (old state).notifications }  *)
+      (* ensures { forall x:event . x <> e -> *)
+      (* 	          (forall u:user. mem (u,x) state.notifications <-> *)
+      (* 	             mem (u,x) (old state).notifications) } *)
+		     
+
+end
+
+
+
+
+
+module Notifications_List : Notifications_Spec
+
+  use int.Int
+  use set.Fset
+  use list.List
+  use list.Mem
+  use list.Elements
+  use list.NumOcc
+
+  type user 
+  type event 
+
+  (* auxiliary list program functions
+   *)
+  val function deleteU (x:user) (l:list user) : list user
+    requires { forall y :user. num_occ y l <= 1 }
+    ensures  { num_occ x result = 0 }
+    ensures  { forall y :user. y<>x -> num_occ y result = num_occ y l }
+
+  val function deleteE (x:event) (l:list event) : list event
+    ensures  { num_occ x result = 0 }
+    ensures  { forall y :event. y<>x -> num_occ y result = num_occ y l }
+
+
+
+  (* type of maps from events to lists of users *)
+  clone fmap.MapApp as EventMap with type key = event 
+  type eventMapUsers = EventMap.t (list user)
+
+  (* type of maps from users to lists of events *)
+  clone fmap.MapApp as UserMap with type key = user
+  type userMapEvents = UserMap.t (list event)
+
+
+
+  type stateT = { mutable subscriptions_ : eventMapUsers ;
+       	      	  mutable notifications_ : userMapEvents ;
+		  ghost mutable subscriptions : fset (user,event) ;
+       	       	  ghost mutable notifications : fset (user,event) }
+
+    (* Specification-level invariants
+     *)
+    invariant { subset notifications subscriptions }
+
+    (* Refinement correspondence. 
+       These allow for dictionary entries with empty lists 
+       -- no need for such entries to be removed 
+     *)
+    invariant { forall u :user, e :event. Fset.mem (u,e) subscriptions <->
+                  EventMap.mem e subscriptions_ /\ mem u (subscriptions_ e) }
+    invariant { forall u :user, e :event. Fset.mem (u,e) notifications <->
+                  UserMap.mem u notifications_ /\ mem e (notifications_ u) }
+
+    (* Implementation invariants
+       Subscription lists contain no repetitions
+     *) 
+    invariant { forall u :user, e :event.
+                  EventMap.mem e subscriptions_ -> num_occ u (subscriptions_ e) <= 1 }   
+
+    (* But we allow multiple occurrences of notifications
+     *)
+    (* invariant { forall u :user, e :event. UserMap.mem u notifications_ -> *)
+    (*               num_occ e (notifications_ u) <= 1 } *)
+
+    (* If u subscribes to an event, their notifs list must exist in the notifs map *)
+    invariant { forall u :user, e :event.
+                  EventMap.mem e subscriptions_ /\ num_occ u (subscriptions_ e) > 0 -> 
+		              UserMap.mem u notifications_ }   
+ 
+    by { subscriptions_ = EventMap.create() ;
+       	 notifications_ = UserMap.create() ;
+	 subscriptions = empty ;
+	 notifications = empty }
+
+
+
+
+  let subscribe (u:user) (e:event) (state : stateT) : ()
+    requires { not Fset.mem (u,e) state.subscriptions }
+    ensures  { state.subscriptions = add (u,e) (old state).subscriptions } 
+    (* ensures  { state.notifications = old state.notifications } *)
+  =
+    if not (EventMap.mem e state.subscriptions_)
+      then state.subscriptions_ <- EventMap.add e Nil state.subscriptions_ ; 
+    let updsubs = Cons u (EventMap.find e state.subscriptions_) in 
+      state.subscriptions_ <- EventMap.add e updsubs state.subscriptions_ ; 
+    if not (UserMap.mem u state.notifications_)
+      then state.notifications_ <- UserMap.add u Nil state.notifications_ 
+    ;
+    state.subscriptions <- add (u,e) state.subscriptions
+
+
+
+  let unsubscribe (u:user) (e:event) (state : stateT) : ()
+    requires { Fset.mem (u,e) state.subscriptions }
+    ensures  { state.subscriptions = remove (u,e) (old state).subscriptions } 
+    ensures  { state.notifications = remove (u,e) (old state.notifications) }
+  =   
+    let updsubs = deleteU u (EventMap.find e state.subscriptions_) in
+      state.subscriptions_ <- EventMap.add e updsubs state.subscriptions_ ;
+    if UserMap.mem u state.notifications_ then
+      begin
+        let updnotifs = deleteE e (UserMap.find u state.notifications_) in 
+        state.notifications_ <- UserMap.add u updnotifs state.notifications_
+      end ; 
+    state.subscriptions <- remove (u,e) state.subscriptions
+    ;
+    state.notifications <- remove (u,e) state.notifications
+
+
+
+  (* helper specification function
+   *)
+  val function excludePairsUser (u:user) (s:fset (user,event)) : fset (user,event)
+    ensures { forall x :user, y :event. Fset.mem (x,y) result <-> Fset.mem (x,y) s /\ x<>u }
+
+  let read (u:user) (state : stateT) : ()
+    requires { exists e :event. Fset.mem (u,e) state.notifications }
+    (* ensures  { state.subscriptions = old state.subscriptions } *)
+    ensures  { forall x :user, y :event.
+                 Fset.mem (x,y) state.notifications <->
+                 Fset.mem (x,y) (old state.notifications) /\ x<>u }
+  =   
+    state.notifications_ <- UserMap.add u Nil state.notifications_
+    ; 
+    state.notifications <- excludePairsUser u state.notifications 
+    
+
+
+
+  
+  (* Notify list of users of an event: function with effects 
+   *)
+  let rec notify_users (l:list user) (e:event) (state : stateT) : ()
+    requires { forall u :user. mem u l -> Fset.mem (u,e) state.subscriptions } 
+    ensures  { state.subscriptions = (old state).subscriptions }
+    ensures  { forall u: user, e' :event.
+                 Fset.mem (u,e') state.notifications <->
+    		         ((mem u l /\ e'=e) \/ Fset.mem (u,e') (old state).notifications) }
+
+    variant  { l }
+  =
+  match l with
+  | Nil -> ()
+  | Cons u us -> notify_users us e state ;
+                 let unotifs = UserMap.find u state.notifications_ in
+    		         let updnotifs = Cons e unotifs in
+		             state.notifications_ <- UserMap.add u updnotifs state.notifications_ ; 
+		             state.notifications <- add (u,e) state.notifications 
+  end
+
+
+  (* The ghost code that was present in the abstract spec cannot
+     be in this function's body, since the actual state changes 
+     are performed by the callee and the concrete and abstract 
+     states are tied together by the invariant. 
+   *)
+  let occur (e:event) (state : stateT) : ()
+      writes  { state.notifications, state.notifications_ }
+      ensures { state.subscriptions = old state.subscriptions }
+      ensures { forall u :user, x:event .
+                  Fset.mem (u,x) state.notifications <->
+	                Fset.mem (u,x) (old state).notifications \/
+		              x = e /\ Fset.mem (u,x) (old state).subscriptions }
+  = 
+    if EventMap.mem e state.subscriptions_
+    then let users = EventMap.find e state.subscriptions_ 
+         in notify_users users e state
+
+
+
+end
+
+
+

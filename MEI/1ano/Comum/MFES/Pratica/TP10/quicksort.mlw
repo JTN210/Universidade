@@ -1,0 +1,39 @@
+module QuickSort
+
+  use int.Int
+  use list.ListRich
+  use list.SortedInt
+
+
+  (* Complete the contracts in the partition and quicksort functions. 
+     This is easy for quicksort: the standard contract of any sorting algorithm.
+     But in order to prove quicskort correct w.r.t. it, you will need to equip
+     partition with and adequate contract (and prove it correct, too). 
+   *) 
+
+
+  let rec function partition (x:int) (l:list int) : (l1:list int, l2:list int)
+    ensures  { true }
+  =
+  match l with
+  | Nil -> (Nil, Nil)
+  | Cons y ys -> let (ll,lr) = partition x ys in
+    	      	 if y<=x then (Cons y ll,lr) else (ll,Cons y lr)
+  end
+
+
+
+
+  let rec function quicksort (l :list int) : list int
+    ensures { true }
+    variant { length l }
+  =
+  match l with
+  | Nil -> Nil
+  | Cons x t -> let (l1,l2) = partition x t in
+    	     	let l1' = quicksort l1 in
+    	     	let l2' = quicksort l2 in
+                l1'++(Cons x l2')
+  end
+
+end

@@ -1,0 +1,193 @@
+
+
+
+
+module Reservation_spec
+
+    use int.Int
+    use set.Fset
+(*
+sig Resource {}
+var sig Available in Resource {}
+
+sig User {
+	var reservations : set Resource
+}
+*)
+
+    type resource 
+    type user
+
+    (* This spec requires the ability to refer to the set
+       of all elements of a type. We include this as a 
+       state variable (immutable!) 
+     *)
+    type stateT = abstract { resources : fset resource ;
+      	      	             mutable available : fset resource ;
+      	      	             mutable reservations : fset (user,resource) }
+
+    (* Typing constraints about resources
+     *)		     
+    invariant  { forall r :resource. mem r available -> mem r resources }
+
+    invariant  { forall r :resource.
+            (exists u :user. mem (u,r) reservations) -> mem r resources }
+
+    (* Abstract Invariants: 
+       - reserved resources are not available
+       - resources are never reserved by more than one user
+     *)
+
+
+
+
+(*
+pred reserve[u : User, r : Resource] {
+	r in Available
+	Available' = Available - r
+	reservations' = reservations + u->r
+}
+*)
+
+    val reserve (u:user) (r:resource) (state:stateT) : ()
+
+
+(*
+pred cancel[u : User, r : Resource] {
+	r in u.state.reservations
+	Available' = Available + r
+	reservations' = reservations - u->r	
+}
+*)
+
+    val cancel (u:user) (r:resource) (state:stateT) : ()
+
+
+(*
+pred use[u : User, r : Resource] {
+	r in u.reservations
+	Available' = Available
+	reservations' = reservations - u->r	
+}
+*)
+
+    val uses (u:user) (r:resource) (state:stateT) : ()
+
+
+(*
+pred cleanup {
+	some Resource - Available - User.reservations
+	Available' = Resource - User.reservations
+	reservations' = reservations
+} 
+*)
+
+
+    val cleanup (state:stateT) : ()
+
+
+end
+
+
+
+
+
+
+
+module Reservation_impl : Reservation_spec 
+
+  use int.Int
+  use set.Fset
+  use list.List
+  use list.Mem
+  use list.Length
+  use list.Elements
+  use list.NumOcc
+  use list.Append
+
+  type resource 
+  type user
+
+
+  (* list program functions
+   *)
+
+  val function deleteOne (x:resource) (l:list resource) : list resource
+    requires { forall y :resource. num_occ y l <= 1 }
+    ensures  { num_occ x result = 0 }
+    ensures  { forall y :resource. y<>x -> num_occ y result = num_occ y l }
+    ensures  { elements result == remove x (elements l) }
+
+
+
+  clone fmap.MapApp with type key = resource
+  type mapRU = MapApp.t user
+
+  predicate mapAsPairs (s:fset (user,resource)) (m:mapRU) =
+            forall r :resource, u :user.
+              Fset.mem (u,r) s <-> mem r m  /\ m r = u
+
+
+
+
+  type stateT = { ghost resources : fset resource ;
+      	      	  mutable available_ : list resource ;
+       	      	  mutable used_ : list resource ;
+       	      	  mutable reservations_ : mapRU ;
+		  mutable ghost available : fset resource ;
+       	      	  mutable ghost reservations : fset (user,resource) }
+
+
+      (* Typing constraints about resources
+       *)		     
+      invariant  { forall r :resource. Fset.mem r available -> Fset.mem r resources }
+
+      invariant  { forall r :resource.
+                     (exists u :user. Fset.mem (u,r) reservations) -> Fset.mem r resources }
+
+
+      (* Abstract invariants
+       *)
+
+
+      (* Refinement: linking abstract and concrete states 
+       *)
+
+
+      (* implementation-level properties
+       *)
+
+
+
+
+
+
+   let reserve (u:user) (r:resource) (state:stateT) : ()
+    = 	()
+
+
+
+
+    let cancel (u:user) (r:resource) (state:stateT) : ()
+    = ()
+
+
+
+
+    let uses (u:user) (r:resource) (state:stateT) : ()
+    = ()
+
+
+
+
+    let cleanup (state:stateT) : ()
+    = ()
+
+
+
+end
+
+
+
+
+

@@ -1,0 +1,173 @@
+module Label_Spec
+
+(*
+sig Item {
+    var labels : set Label
+}
+sig Label {}
+*)
+
+  use set.Fset	
+
+  type item
+  type labl 
+
+
+  type stateT = abstract { mutable labels : fset (item, labl) }
+
+
+(*
+pred affix [i : Item, l : Label] {
+	l not in i.labels
+	labels' = labels + i->l
+}
+*)
+  val affix (i:item) (l:labl) (state:stateT) : ()
+    
+
+(*
+pred detach [i : Item, l : Label] {
+	l in i.labels
+	labels' = labels - i->l
+}
+*)
+  val detach (i:item) (l:labl) (state:stateT) : ()
+
+
+(*
+pred clear [i : Item] {
+	some i.labels
+	labels' = labels - i->Label
+}
+*)
+  val clear (i:item) (state:stateT) : ()
+ 
+
+end
+
+
+
+module Label_list : Label_Spec
+
+  use int.Int
+  use list.List
+  use list.Mem
+  use list.Elements
+  use list.NumOcc
+  use set.Fset	
+
+  type item 
+  type labl 
+
+  val function eqi (i1 i2 :item) : bool
+    ensures { result <-> i1=i2 }
+
+
+  type stateT = { mutable labels_ : list (item, labl) ; 
+       	      	  mutable ghost labels : fset (item, labl) }
+
+    (* Refinement correspondence *)
+    
+    
+    (* Implementation invariant:
+       no repeated pairs
+     *)
+    
+
+    by { labels_ = Nil; labels = empty }
+
+
+
+
+  let affix (i:item) (l:labl) (state:stateT) 
+  = ()
+    
+
+(* helper function
+   *)
+  val function deleteOne (x: (item, labl)) (l:list (item, labl)) : list (item, labl)
+    requires { num_occ x l <= 1 }
+    ensures  { num_occ x result = 0 }
+    ensures  { forall p :(item, labl). p<>x -> num_occ p result = num_occ p l }
+
+
+
+  let detach (i:item) (l:labl) (state:stateT) 
+  = ()
+  
+
+
+
+  let clear (i:item) (state:stateT) 
+  = ()
+  
+end
+
+
+
+module Label_map : Label_Spec
+
+  use int.Int
+  use list.List
+  use list.Mem
+  use list.NumOcc
+
+  type item 
+  type labl 
+
+  val function eqi (i1 i2 :item) : bool
+    ensures { result <-> i1=i2 }
+
+  clone fmap.MapApp with type key = item
+
+  use set.Fset	
+
+
+  
+  type stateT = { mutable labels_ : MapApp.t (list labl) ; 
+       	      	  mutable ghost labels : fset (item, labl) }
+
+
+    (* Refinement correspondence *)
+
+    
+
+    (* Implementation invariant (lists contain no repeated elements) 
+     *)
+    
+
+    by { labels_ = create() ; labels = empty }
+
+
+
+  let affix (i:item) (l:labl) (state:stateT) 
+  = ()
+
+
+  (* helper function
+   *)
+  val function deleteOne (x:labl) (l:list labl) : list labl 
+    requires { num_occ x l <= 1 }
+    ensures  { num_occ x result = 0 }
+    ensures  { forall y :labl. y<>x -> num_occ y result = num_occ y l }
+  
+
+  let detach (i:item) (l:labl) (state:stateT)
+  = ()
+
+
+
+
+
+  let clear (i:item) (state:stateT)
+  = ()
+
+
+end
+
+
+
+
+
+
+

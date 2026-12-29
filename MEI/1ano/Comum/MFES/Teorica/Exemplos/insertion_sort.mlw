@@ -1,0 +1,57 @@
+
+
+
+
+module FirstExample
+    use list.List
+    use list.Mem
+    use list.HdTlNoOpt
+    use list.SortedInt
+    use int.Int
+        
+    lemma lm1 : forall l :list 'a, x y: 'a. 
+        mem x l -> mem x (Cons y l)
+
+    goal g1 : forall x :int, l :list int. 
+        x <= hd l /\ sorted l -> sorted (Cons x l)
+        
+end
+
+
+
+module InsertionSortProgram
+
+  use  int.Int
+  use  list.List
+  use  list.Permut
+  use  list.SortedInt 
+  use  list.Length
+  use  list.Mem
+
+
+  let rec function insert (i: int) (l: list int) : list int
+    requires { sorted l } 
+    ensures  { sorted result } 
+    ensures  { permut result (Cons i l) } 
+    =
+    match l with
+    | Nil -> Cons i Nil
+    | Cons h t -> 
+        if i <= h then Cons i l 
+                  else let t' =  insert i t in 
+                       assert { forall x :int. mem x t' -> h<=x } ; 
+                       Cons h t'
+  end
+
+
+  let rec function iSort (l: list int) : list int
+    ensures { sorted result } 
+    ensures { permut result l } 
+    =
+    match l with 
+    | Nil -> Nil
+    | Cons h t -> insert h (iSort t ) 
+  
+  end
+
+end

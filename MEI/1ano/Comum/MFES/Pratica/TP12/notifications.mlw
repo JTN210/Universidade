@@ -1,0 +1,155 @@
+
+
+
+module Notifications_Spec 
+
+  use set.Fset
+  
+(*
+sig Event {}
+sig User {
+	var subscriptions : set Event,
+	var notifications : set Event
+}
+*) 
+
+  type user
+  type event 
+
+  type stateT = abstract { ghost mutable subscriptions : fset (user,event) ;
+       	       	    	     ghost mutable notifications : fset (user,event) }
+		  
+      invariant { true }
+
+      by { subscriptions = empty ; notifications = empty }
+
+
+
+(*
+pred subscribe [u : User, e : Event] {
+	e not in u.subscriptions
+    subscriptions' = subscriptions + u->e
+	notifications' = notifications
+}
+*)
+  val subscribe (u:user) (e:event) (state : stateT) : ()
+
+
+
+(*
+pred unsubscribe [u : User, e : Event] {
+	e in u.subscriptions
+	subscriptions' = subscriptions - u->e
+	notifications' = notifications - u->e
+}
+*)
+  val unsubscribe (u:user) (e:event) (state : stateT) : ()
+
+
+
+(*
+pred read [u : User] {
+	some u.notifications
+	notifications' = notifications - u->Event
+	subscriptions' = subscriptions
+}
+*)
+
+
+  val read (u:user) (state : stateT) : ()
+    
+
+
+
+(*
+pred occur [e : Event] {
+	notifications' = notifications + subscriptions :> e
+	subscriptions' = subscriptions
+}
+*)
+
+  val occur (e:event) (state : stateT) : ()
+		     
+
+end
+
+
+
+
+
+module Notifications_List : Notifications_Spec
+
+  use int.Int
+  use set.Fset
+  use list.List
+  use list.Mem
+  use list.Elements
+  use list.NumOcc
+
+  type user 
+  type event 
+
+  (* type of maps from events to lists of users *)
+  clone fmap.MapApp as EventMap with type key = event 
+  type eventMapUsers = EventMap.t (list user)
+
+  (* type of maps from users to lists of events *)
+  clone fmap.MapApp as UserMap with type key = user
+  type userMapEvents = UserMap.t (list event)
+
+
+
+  type stateT = { mutable subscriptions_ : eventMapUsers ;
+       	      	  mutable notifications_ : userMapEvents ;
+		              ghost mutable subscriptions : fset (user,event) ;
+       	       	  ghost mutable notifications : fset (user,event) }
+
+    (* Specification-level invariants
+     *)
+    invariant { true }
+
+    (* Refinement correspondence *)
+    invariant { true }
+
+    (* Implementation invariants
+       Subscription lists contain no repetitions
+     *) 
+    invariant { true }   
+
+    (* But we allow multiple occurrences of notifications
+     *)
+
+    (* If u subscribes to an event, their notifs list must exist in the notifs map *)
+    invariant { true }   
+ 
+    by { subscriptions_ = EventMap.create() ;
+       	 notifications_ = UserMap.create() ;
+	       subscriptions = empty ;
+	       notifications = empty }
+
+
+
+
+
+  let subscribe (u:user) (e:event) (state : stateT) : ()
+  = ()
+
+
+
+  let unsubscribe (u:user) (e:event) (state : stateT) : ()
+  = ()
+
+
+  let read (u:user) (state : stateT) : ()
+  = ()
+
+
+  let occur (e:event) (state : stateT) : ()
+  = ()
+
+
+end
+
+
+
+

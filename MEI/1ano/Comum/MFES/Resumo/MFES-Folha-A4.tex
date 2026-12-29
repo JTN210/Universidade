@@ -1,0 +1,347 @@
+% Folha de consulta A4 (frente e verso). Compilar: pdflatex MFES-Folha-A4.tex
+\documentclass[a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage[scaled=0.92]{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usepackage[varqu]{zi4}
+\usepackage[top=6mm,bottom=6mm,left=6.5mm,right=6.5mm]{geometry}
+\usepackage{amsmath,amssymb,multicol,array,xcolor,listings,enumitem,microtype}
+\pagestyle{empty}\setlength{\parindent}{0pt}\setlength{\parskip}{0.6pt}
+\setlength{\columnsep}{3.5mm}\setlength{\columnseprule}{0.2pt}
+\setlength{\tabcolsep}{1.5pt}\renewcommand{\arraystretch}{0.94}
+\newcommand{\tam}{\fontsize{7.45}{8.62}\selectfont}
+\definecolor{az}{RGB}{15,60,125}\definecolor{ve}{RGB}{170,25,25}
+\newcommand{\T}[1]{\par\vspace{1.6pt}\noindent\colorbox{az}{\parbox{\dimexpr\linewidth-2\fboxsep}{\color{white}\bfseries\fontsize{8.3}{9}\selectfont #1}}\par\vspace{0.8pt}}
+\newcommand{\s}[1]{\par\vspace{1pt}{\color{az}\bfseries #1}\ }
+\newcommand{\q}[1]{\guillemotleft#1\guillemotright}
+\newcommand{\av}[1]{{\color{ve}\bfseries #1}}
+\setlength{\fboxsep}{1.4pt}
+\setlist[itemize]{leftmargin=6pt,itemsep=0pt,topsep=0pt,parsep=0pt,partopsep=0pt,label=\textbullet,labelsep=2pt}
+\lstdefinelanguage{fm}{morekeywords={all,some,no,lone,one,set,in,not,and,or,implies,iff,else,always,eventually,after,until,releases,historically,once,before,since,triggered,var,sig,extends,abstract,pred,fun,fact,check,run,expect,for,open,disj,exactly,but,
+ val,let,rec,function,ghost,mutable,type,module,use,clone,with,match,end,if,then,begin,while,do,done,invariant,variant,requires,ensures,writes,by,old,forall,exists,absurd,result,predicate,assert},sensitive=true}
+\lstset{language=fm,basicstyle=\ttfamily\tam,keywordstyle=\bfseries,columns=fullflexible,keepspaces=true,
+ aboveskip=0.8pt,belowskip=0.8pt,lineskip=-0.15pt,breaklines=true,breakindent=10pt,upquote=true,showstringspaces=false,
+ morecomment=[l]{//},morecomment=[s]{(*}{*)},commentstyle=\color{black!60}\itshape,xleftmargin=2pt}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{document}\tam
+% carregar as fontes antes de ativar o atalho de codigo
+\sbox0{x\textbf{x}\emph{x}\texttt{x\textbf{x}\itshape x}$\bigwedge\mathcal{A}\neg\models$}
+\lstMakeShortInline[breaklines=true]`
+\begin{multicols*}{2}
+%================================================================ FRENTE
+\T{1. SAT (4 pts) --- a) codificar regras \ \ b) usar o SAT solver}
+\s{Abrir assim:} \q{Seja $x_{p,m}$ uma variável proposicional, verdadeira \textbf{sse} $p$ está em $m$; $P$ = conjunto das pessoas, $M$ = conjunto dos projetos.} Usar $\bigwedge$/$\bigvee$ em vez de escrever tudo.
+
+\begin{tabular}{@{}P{0.40\linewidth}P{0.58\linewidth}@{}}
+cada $p$ em \textbf{pelo menos um} $m$ & $\bigwedge_{p}\bigvee_{m} x_{p,m}$\quad (cada $m$ tem alguém: $\bigwedge_m\bigvee_p x_{p,m}$)\\
+cada $p$ em \textbf{no máximo um} $m$ & $\bigwedge_{p}\bigwedge_{m<m'}\neg(x_{p,m}\wedge x_{p,m'})$\quad (\textbf{exatamente um} = os dois)\\
+$m$ tem \textbf{pelo menos dois} & $\bigvee_{p<q}(x_{p,m}\wedge x_{q,m})$\\
+$m$ tem \textbf{no máximo dois} & $\bigwedge_{p<q<r}\neg(x_{p,m}\wedge x_{q,m}\wedge x_{r,m})$\\
+$a$ não pode / só pode em A ou B & $\neg x_{a,C}$\quad (negar todos os outros projetos)\\
+$a,b,c$ dão-se mal (nunca juntos) & $\bigwedge_m (\neg x_{a,m}\vee\neg x_{b,m})\wedge(\neg x_{a,m}\vee\neg x_{c,m})\wedge(\neg x_{b,m}\vee\neg x_{c,m})$\\
+quem está em A está / não está em B & $\bigwedge_p (x_{p,A}\to x_{p,B})$ \ / \ $\bigwedge_p (x_{p,A}\to \neg x_{p,B})$\\
+alguém em B e C ao mesmo tempo & $\bigvee_p (x_{p,B}\wedge x_{p,C})$\\
+alguém em \textbf{exclusivo} em B & $\bigvee_p (x_{p,B}\wedge\neg x_{p,A}\wedge\neg x_{p,C})$\\
+equipas mistas (H e M), todas não vazias & $\bigwedge_m (\bigvee_{h\in H} x_{h,m})\wedge(\bigvee_{f\in F} x_{f,m})$\\
+A ou B, mas não ambos & $(A\vee B)\wedge\neg(A\wedge B)$\\
+ambos ou nenhum & $A\leftrightarrow B$\\
+A \textbf{precisa de} B / A \textbf{só se} B & $A\to B$\qquad (\q{A \textbf{se} B} é $B\to A$)\\
+A, \textbf{exceto se} B & $\neg B\to A$\qquad (A precisa de C exceto com B: $A\wedge\neg B\to C$)\\
+A e B não podem estar sozinhos & $(A\wedge B)\to(C\vee D\vee\dots)$ \ (só os \emph{outros})\\
+\end{tabular}
+
+\s{b) Resposta-modelo.} Seja $\Gamma$ o conjunto das regras de a). \av{Decidir primeiro: \q{é possível} ou \q{é sempre}?}
+\begin{itemize}
+\item \textbf{\q{É possível $\varphi$}}: junta-se $\varphi$. $\Gamma\cup\{\varphi\}$ \textbf{SAT} $\Rightarrow$ frase verdadeira (a atribuição é um exemplo); UNSAT $\Rightarrow$ falsa.
+\item \textbf{\q{$\varphi$ é sempre verdade} / \q{só pode} / \q{nunca}}: quer-se $\Gamma\models\varphi$, e $\Gamma\models\varphi$ \textbf{sse} $\Gamma\cup\{\neg\varphi\}$ é \textbf{UNSAT}. Junta-se a \textbf{negação}: UNSAT $\Rightarrow$ verdadeira; SAT $\Rightarrow$ falsa (o modelo é contraexemplo).
+\item \textbf{\q{Nunca/não é possível $\psi$}}: aqui $\varphi=\neg\psi$, logo junta-se $\psi$ e espera-se UNSAT. \ \textbf{Regras consistentes?} $\Gamma$ é SAT.
+\item \q{Exatamente 2} com \q{$\geq$2} já em $\Gamma$: basta testar \q{$\leq$2}. \ \textbf{Contar soluções}: juntar $\neg\mathcal A$ de cada solução até UNSAT.
+\end{itemize}
+\s{Equivalências:} $A{\to}B\equiv\neg A\vee B$; \ $\neg(A{\to}B)\equiv A\wedge\neg B$; \ $\neg(A\wedge B)\equiv\neg A\vee\neg B$; \ $\neg(A\vee B)\equiv\neg A\wedge\neg B$; \ $A\vee(B\wedge C)\equiv(A\vee B)\wedge(A\vee C)$. \ Válida sse $\neg\varphi$ insatisfazível.
+\s{CNF/DIMACS:} conjunção de cláusulas (disjunções de literais). `p cnf <vars> <clausulas>`, uma cláusula por linha terminada em `0`, negação com `-`: $(A\vee\neg C)$ = `1 -3 0`. \textbf{DPLL}: propagação unitária $\to$ adivinhar $\to$ conflito (cláusula vazia) $\to$ backtrack. \textbf{CDCL}: + aprende cláusulas. SAT é NP-completo.
+\s{Feature model:} raiz $r$; obrigatória $f_1\leftrightarrow f$; opcional $f_1\to f$; or $(f_1\vee..\vee f_n)\leftrightarrow f$; xor = or + $\neg(f_i\wedge f_j)$; requires $f_1\to f_2$; excludes $\neg(f_1\wedge f_2)$. Não vazio: $\varphi$ SAT; $f$ \emph{dead}: $\varphi\wedge f$ UNSAT; $f$ \emph{core}: $\varphi\wedge\neg f$ UNSAT.
+\s{SMT (programas):} nova versão da variável em cada atribuição. `x=y+z; if(x<z) y=2*y;` $\Rightarrow$ $x_1=y_0+z_0$; \ $x_1<z_0\to y_1=2y_0$; \ $y_2=(x_1<z_0\,?\,y_1:y_0)$. Provar $\varphi$ (ex.: $y_0>0\to y_2=y_0$): juntar $\neg\varphi$ e obter UNSAT.
+
+\T{2. ALLOY ESTRUTURAL (4 pts) --- especificar 4 requisitos}
+\s{Navegar} com `r : A -> B` (campo `r` dentro de `sig A`): `a.r` = os B de `a`; \ `r.b` = os A que apontam para `b`; \ `S.r` = B atingidos por S; \ `r.T` = A ligados a algum T; \ `~r` inversa; \ `^r` fecho (1+ passos); \ `*r` = `^r + iden` (0+); \ `S <: r` / `r :> T` restringe domínio/contradomínio; \ `r ++ a->b` substitui o valor de `a`. Conjuntos: `+ & - in = != not in`; produto `->`.
+\s{Precedência} (mais forte $\to$ mais fraca): `~ ^ *`, `.`, `<: :>`, `->`, `&`, `++`, `+ -`, `some/no/lone/one`, `in =`, `not`, `and`, `implies`, `or`. \av{Na dúvida, parênteses.}
+\s{Declaração:} `f : one B` (exatamente 1, é o default), `lone` (0..1), `some` (1+), `set` (0+). `extends` = disjuntas; `in` = subconjunto; `abstract` = só as extensões.
+
+\begin{tabular}{@{}P{0.365\linewidth}P{0.625\linewidth}@{}}
+todo o A tem algum B & `all a : A | some a.r` \ ou \ `A in r.B`\\
+todo o B está em algum A & `all b : B | some r.b` \ ou \ `B in A.r`\\
+cada B em \textbf{no máximo um} A & `all b : B | lone r.b` \ ou \ `r in A lone -> B`\\
+cada B em \textbf{exatamente um} A & `all b : B | one r.b`\\
+os S têm B & `all a : S | some a.r` \ ou \ `S in r.B`\\
+\textbf{só} os S têm B & `all a : A | some a.r implies a in S` \ ou \ `r.B in S`\\
+\textbf{só} os D podem \textbf{não} ter B & `A - r.B in D`\\
+os S são \textbf{exatamente} os que não têm\,.. & `S = A - r.B` \ (igualdade = \q{são os que})\\
+quem tem q também tem r & `q in r` \ (organizers/attends: `organizers in ~attends`)\\
+valores todos diferentes & `all b : B | lone r.b` \ ou \ `r.~r in iden`\\
+no Xteams, no máx. 1 reunião por user & `all u : User | lone participants.u & app.Xteams`\\
+o host de uma não participa noutra & `all disj a,b : active & app.Zoomy | a.host not in b.participants`\\
+nomes diferentes dentro de cada dir & `all d : Dir, n : Name | lone d.contains & has.n`\\
+2 no mesmo dia só se no mesmo local & `all p : Person, d : Date | lone (p.attends & date.d).location`\\
+não há 2 no mesmo local em dias seguidos & `no x,y : Conference | x.location = y.location and y.date = x.date.next`\\
+direta ou indiretamente / sem ciclos & `a.^r` \ / \ `no ^r & iden` \ (`all a : A | a not in a.^r`)\\
+tudo alcançável da raiz & `Object in Root.*(contains.refersTo)`\\
+itens do mesmo pacote (com sub-pacotes) & `all u : User, i : u.cart, b : ^content.i | b.^content & Item in u.cart`\\
+inscritos no curso $\Rightarrow$ em alguma UC dele & `all c : Curso | c.inscritos in c.plano.inscritos`\\
+não inscrito em precedentes (indiretas) & `all u : UC | no u.inscritos & u.^precedencias.inscritos`\\
+\end{tabular}
+\s{Ordem} `open util/ordering[Date]`: `first last d.next d.prev lt[a,b] lte gt gte`. \textbf{Antes de} `d`: `^next.d` (= `d.^prev`); \textbf{depois}: `d.^next`. Prazo já passou: `Overdue = deadline.(^next.Today)` ou `all t : Task | t in Overdue iff some t.deadline & ^next.Today`.
+\s{Cuidados:} \av{conjunto vazio está \texttt{in} em tudo}: `t.deadline in X` é verdade sem prazo; juntar `some`. \q{Outro/dois} $\to$ `disj`. `all x:S | P implies Q`, mas `some x:S | P and Q`.
+
+\T{3. ALLOY COMPORTAMENTAL (4 pts) --- a) ação \ b) princípios operacionais}
+\s{a) Ação = guarda + efeito + frame.} \av{Todas as \texttt{var} têm de aparecer com \texttt{'}} (o que não muda: `r' = r`).
+\begin{lstlisting}
+pred order [u : User] {
+  some u.cart                        // GUARDA: sem plicas
+  u.cart in stock
+  cart' = cart - u->Item             // EFEITO: tira tudo de u
+  pending' = pending + u->u.cart
+  stock' = stock - u.cart
+  delivered' = delivered             // FRAME: o que fica igual
+}
+\end{lstlisting}
+\begin{tabular}{@{}P{0.31\linewidth}P{0.68\linewidth}@{}}
+pôr / tirar um par & `r' = r + u->i` \ / \ `r' = r - u->i`\\
+tirar tudo de `u` / tudo do item `i` & `r' = r - u->Item` \ / \ `r' = r - User->i`\\
+substituir valor (campo `lone`) & `deadline' = deadline ++ t->d`\\
+mover `i` de quem o tinha & `pending' = pending - pending.i->i` ; `delivered' = delivered + pending.i->i`\\
+notificar subscritores de `e` & `notifications' = notifications + (subscriptions :> e)`\\
+esvaziar / conjunto & `no S'` \ ; \ `S' = S + x` \ ; \ `S' = S - x`\\
+guardas típicas & `x in S`, `x not in S + T`, `some u.r`, `no r.i`, `i in u.r`\\
+prazo passou (guarda) & `some t.deadline & ^next.Today` \ (`= next.Today` seria só ontem)\\
+\end{tabular}
+\begin{lstlisting}
+pred overdue [t : Task] { t not in Overdue + Done
+  some t.deadline & ^next.Today
+  Overdue' = Overdue + t
+  Done' = Done and Priority' = Priority
+  deadline' = deadline and tasks' = tasks }
+pred end [m : Meeting] { m in active
+  participants' = participants - m->User
+  active' = active - m
+  host' = host }
+\end{lstlisting}
+\begin{lstlisting}
+fact { no r and no S            // inicial; stutter = tudo igual
+  always { (some u : User, i : Item | add[u,i] or remove[u,i])
+           or (some u : User | order[u]) or stutter } }
+\end{lstlisting}
+\s{Operadores.} Futuro: `always p`; `eventually p`; `after p` (próximo estado); `p until q` (q \textbf{tem} de acontecer, p até lá); `q releases p` (p vale até q acontecer, \textbf{inclusive}; q pode nunca acontecer); `a ; b` = `a and after b`. \ Passado: `historically p`; `once p` (agora ou antes); `before p` (estado anterior); `p since q` (houve q, e p desde aí).
+\s{b) Frase $\to$ fórmula.} \av{Começar sempre por} `all x : X | always (...)`. Ação com outro parâmetro: `(some u : User | act[u,x])`.
+
+\begin{tabular}{@{}P{0.36\linewidth}P{0.63\linewidth}@{}}
+b só acontece se \textbf{antes} houve a & `always (b[x] implies once a[x])`\\
+depois de a \textbf{nunca mais} b & `always (a[x] implies after always not b[x])`\\
+a só pode acontecer \textbf{uma vez} & `always (a[x] implies after always not a[x])`\\
+depois de a, não há b \textbf{antes de / até} c & `always (a[x] implies after (c[x] releases not b[x]))`\\
+depois de a, F mantém-se \textbf{enquanto não} c & `always (a[x] implies after (c[x] releases F))`\\
+depois de a, F é \textbf{sempre} verdade & `always (a[x] implies after always F)`\\
+logo a seguir a a \textbf{pode-se} fazer b & `always (a[x] implies after guarda_de_b[x])`\\
+a seguido de b resulta em F & `always ((a[x] ; b[x]) implies after after F)`\\
+b exige a \textbf{desde o último} c & `always (b[x] implies before (not c[x] since a[x]))`\\
+nunca b sem a (alternativa a \texttt{once}) & `a[x] releases not b[x]` \ (sem `always`)\\
+invariante / acaba por acontecer & `always no S & T` \ / \ `eventually F`\\
+\end{tabular}
+\s{Resolvidos dos testes:}
+\begin{lstlisting}
+// 25/26 depois de concluida nunca fica em atraso
+all t : Task | always (done[t] implies always not overdue[t])
+// 24/25 so pode ser agendada uma vez
+all m : Meeting | always ((some u : User | schedule[m,u]) implies
+                          after always (no u : User | schedule[m,u]))
+// 24/25 depois de acabar ninguem entra antes de recomecar
+all m : Meeting | always (end[m] implies
+                   after (start[m] releases (no u : User | join[m,u])))
+// 23/24 depois de entregue pertence sempre ao mesmo utilizador
+all i : Item | always (deliver[i] implies
+                       after some u : User | always i in u.delivered)
+// 22/23 2a ocorrencia seguida nao gera notificacoes novas
+all e : Event | always ((occur[e] ; occur[e]) implies
+                        after (notifications' = notifications))
+// 22/23 so volta a ler depois de ocorrer evento que subscreve
+all u : User | always (read[u] implies
+  after ((some e : u.subscriptions | occur[e]) releases not read[u]))
+\end{lstlisting}
+\s{Cuidados:} `once` inclui o \textbf{próprio} instante e `always` também: quando a e b são a \textbf{mesma} ação é obrigatório o `after`. \q{b só depois de a} é `b implies once a` e \textbf{não} `a implies eventually b`. Em `releases` quem \q{liberta} fica à \textbf{esquerda}.
+\s{Comandos:} `run {F} for 3 but 5 Item expect 1` procura exemplo; `check {F} for 4` procura contraexemplo (nenhum $\Rightarrow$ válida \emph{só até ao scope}); `10 steps` limita o traço. \textbf{Safety}: nada de mau acontece (`always`); \textbf{liveness}: algo acontece (`eventually`, precisa de fairness).
+\end{multicols*}
+\newpage
+\begin{multicols*}{2}
+%================================================================ VERSO
+\T{4. WHY3: ESPECIFICAR (3 pts) --- a) invariantes de tipo \ b) contrato da ação}
+\s{Traduzir Alloy $\to$ WhyML}
+
+\begin{tabular}{@{}P{0.35\linewidth}P{0.64\linewidth}@{}}
+`var sig S in A` \ / \ `r : A -> B` & `mutable s : fset a` \ / \ `mutable r : fset (a, b)`\\
+`x in S` \ / \ `b in x.r` & `mem x s` \ / \ `mem (x,b) r`\\
+`S + x` \ / \ `S - x` & `add x s` \ / \ `remove x s`\\
+`S + T`, `S & T`, `S - T` & `union s t`, `inter s t`, `diff s t`\\
+`no S`, `S in T`, `no S & T` & `is_empty s`, `subset s t`, `disjoint s t`\\
+`some x.r` \ / \ `no x.r` & `exists b :b_. mem (x,b) r` \ / \ `forall b :b_. not mem (x,b) r`\\
+`and or not implies iff !=` & `/\  \/  not  ->  <->  <>`\\
+`r` (antes) \ / \ `r'` (depois) & `old state.r` \ / \ `state.r` \quad (no `requires` não há `old`)\\
+\end{tabular}
+\s{a) Invariantes de tipo.} Dentro do `invariant` usam-se os campos \textbf{sem} `state.`; o `by` dá um habitante do tipo (tudo vazio).
+\begin{lstlisting}
+type stateT = abstract { mutable tasks    : fset (list_, task) ;
+                         mutable deadline : fset (task, date) ;
+                         mutable donee    : fset task }
+  (* deadline : lone Date   -> valor unico A DIREITA *)
+  invariant { forall t :task, d1 d2 :date.
+              mem (t,d1) deadline /\ mem (t,d2) deadline -> d1 = d2 }
+  (* cada tarefa em no maximo uma lista -> unico A ESQUERDA *)
+  invariant { forall t :task, l1 l2 :list_.
+              mem (l1,t) tasks /\ mem (l2,t) tasks -> l1 = l2 }
+  by { tasks = empty ; deadline = empty ; donee = empty }
+\end{lstlisting}
+\begin{tabular}{@{}P{0.42\linewidth}P{0.57\linewidth}@{}}
+`all m : active | m.host in m.participants` & `forall m :meeting, u :user. mem m active /\ mem (m,u) host -> mem (m,u) participants`\\
+`all m : active | some m.host` & `forall m :meeting. mem m active -> exists u :user. mem (m,u) host`\\
+só os ativos têm participantes & `forall m :meeting, u :user. mem (m,u) participants -> mem m active`\\
+`notifications in subscriptions` & `subset notifications subscriptions`\\
+reservado não está disponível & `forall u :user, r :res. mem (u,r) reservations -> not mem r available`\\
+\end{tabular}
+\s{b) Contrato} = guardas $\to$ `requires`; efeitos $\to$ `ensures`; frame $\to$ `writes` (só os campos que \textbf{mudam}).
+\begin{lstlisting}
+val create (t:task) (l:list_) (state:stateT) : ()
+  writes   { state.tasks }
+  requires { not mem t state.donee /\ not mem t state.overdue }
+  requires { forall k :list_. not mem (k,t) state.tasks }
+  ensures  { state.tasks = add (l,t) (old state.tasks) }
+\end{lstlisting}
+\av{Efeito sobre vários pares: descrever por pertença}, com \texttt{<->} para todos os `(x,y)`:
+
+\begin{tabular}{@{}P{0.30\linewidth}P{0.69\linewidth}@{}}
+tirar tudo de `u`\newline (`r - u->Event`) & `forall x :user, y :event. mem (x,y) state.r <-> mem (x,y) (old state.r) /\ x <> u`\\
+notificar subscritores de `e` & `forall u :user, x :event. mem (u,x) state.notif <-> mem (u,x) (old state.notif) \/ (x = e /\ mem (u,x) (old state.subs))`\\
+novo valor de `t`\newline (`deadline ++ t->d`) & `forall x :task, y :date. mem (x,y) state.deadline <-> (x = t /\ y = d) \/ (x <> t /\ mem (x,y) (old state.deadline))`\\
+juntar o host aos participantes & `forall u :user. mem (m,u) state.host -> state.participants = add (m,u) (old state.participants)`\\
+encomendar o carrinho de `u` & `forall x :user, i :item. mem (x,i) state.pending <-> mem (x,i) (old state.pending) \/ (x = u /\ mem (x,i) (old state.cart))`\\
+\end{tabular}
+\s{Se pedirem o corpo \texttt{ghost}:} `let ghost start (m:meeting) : ()` + contrato + `= let h = getHost m state.host in state.participants <- add (m,h) state.participants ; state.active <- add m state.active`
+
+\T{5. WHY3: IMPLEMENTAR (5 pts) --- a) refinamento \ b) listas \ c) dicionários}
+\s{a) Estado concreto} (campos com `_`) + abstrato (`ghost`) + \textbf{três grupos de invariantes}:
+\begin{lstlisting}
+type stateT = { mutable tasks_    : list (list_, task) ;
+                mutable deadline_ : M.t date ;          (* dicionario *)
+                mutable donee_    : list task ;
+                ghost mutable tasks    : fset (list_, task) ;
+                ghost mutable deadline : fset (task, date) ;
+                ghost mutable donee    : fset task }
+  (* 1. REFINAMENTO: liga abstrato e concreto *)
+  invariant { tasks = elements tasks_ /\ donee = elements donee_ }
+  invariant { forall t :task, d :date. mem (t,d) deadline <->
+              M.mem t deadline_ /\ deadline_ t = d }
+  (* 2. IMPLEMENTACAO: listas sem repetidos *)
+  invariant { forall p :(list_, task). num_occ p tasks_ <= 1 }
+  invariant { forall t :task. num_occ t donee_ <= 1 }
+  (* 3. ABSTRATOS: repetir os da especificacao *)
+  by { tasks_ = Nil ; deadline_ = M.create () ; donee_ = Nil ;
+       tasks = empty ; deadline = empty ; donee = empty }
+\end{lstlisting}
+\s{Refinamento por tipo de campo} (com `clone fmap.MapApp as M with type key = K`):
+
+\begin{tabular}{@{}P{0.27\linewidth}P{0.72\linewidth}@{}}
+`list a` & `s = elements s_` \ \ ou \ \ `forall x :a. mem x s <-> Mem.mem x s_`\\
+`M.t b` (1 valor) & `forall k, b. mem (k,b) r <-> M.mem k r_ /\ r_ k = b`\\
+`M.t (list b)` & `forall k, b. mem (k,b) r <-> M.mem k r_ /\ Mem.mem b (r_ k)`\\
+sem repetidos no dicionário & `forall k, b. M.mem k r_ -> num_occ b (r_ k) <= 1`\\
+chave é o lado direito do par & `forall u, e. mem (u,e) subs <-> M.mem e subs_ /\ Mem.mem u (subs_ e)`\\
+\end{tabular}
+`use int.Int list.List list.Mem list.Elements list.NumOcc set.Fset` (um `use` por módulo; `Fset` em \textbf{último}, para `mem` ser o dos conjuntos). (Escrever os tipos: `forall k :task, b :date.`) \ `mem`/`Fset.mem` = conjunto, `Mem.mem` = lista, `M.mem k m` = chave existe.
+\s{b)/c) Operações} \av{Atualizar o concreto E DEPOIS o ghost} (senão falha o invariante de refinamento). `<-` muda o campo, `;` separa.
+
+\begin{tabular}{@{}P{0.13\linewidth}P{0.43\linewidth}P{0.42\linewidth}@{}}
+ & \textbf{lista} & \textbf{dicionário}\\
+juntar & `state.r_ <- Cons (a,b) state.r_` & `state.r_ <- M.add a b state.r_` (substitui)\\
+tirar & `state.r_ <- deleteOne (a,b) state.r_` & `state.r_ <- M.remove a state.r_`\\
+ler & `getVal a state.r_` (recursiva) & `M.find a state.r_` (exige `M.mem a`)\\
+esvaziar & `state.r_ <- Nil` & `state.r_ <- M.add a Nil state.r_` (só a chave)\\
+\end{tabular}
+\begin{lstlisting}
+let create (t:task) (l:list_) (state:stateT) : () (* contrato igual *)
+= state.tasks_ <- Cons (l,t) state.tasks_ ;           (* concreto *)
+  state.tasks  <- add (l,t) state.tasks               (* ghost *)
+let newdeadline (t:task) (d:date) (state:stateT) : () 
+= state.deadline_ <- M.add t d state.deadline_ ;
+  state.deadline  <- add (t,d) (removeDate t state.deadline)
+let start (m:meeting) (state:stateT) : ()  (* dic. de listas *)
+= let h = M.find m state.host_ in
+  if not (M.mem m state.participants_) then  (* criar a chave! *)
+    state.participants_ <- M.add m Nil state.participants_ ;
+  let ps = M.find m state.participants_ in
+  state.participants_ <- M.add m (Cons h ps) state.participants_ ;
+  state.active_ <- Cons m state.active_ ;
+  state.participants <- add (m,h) state.participants ;
+  state.active <- add m state.active
+\end{lstlisting}
+\begin{lstlisting}
+let end_ (m:meeting) (state:stateT) : ()  (* tirar tudo de m *)
+= state.participants_ <- M.add m Nil state.participants_ ;
+  state.active_ <- deleteOne m state.active_ ;
+  state.participants <- removeAll m state.participants ;
+  state.active <- remove m state.active
+\end{lstlisting}
+\s{Funções auxiliares} (declarar com `val` chega, se o enunciado não pedir o corpo):
+\begin{lstlisting}
+val ghost function removeDate (t:task) (s:fset (task,date))
+  : fset (task,date)
+  ensures { forall x :task, y :date.
+            mem (x,y) result <-> mem (x,y) s /\ x <> t }
+let rec function deleteOne (x:item) (l:list item) : list item
+  requires { forall y :item. num_occ y l <= 1 }
+  ensures  { forall y :item. num_occ y result <= 1 }
+  ensures  { elements result == remove x (elements l) }
+= match l with | Nil -> Nil
+  | Cons h t -> if h = x then t else Cons h (deleteOne x t) end
+let rec function getHost_ (m:meeting) (l:list (meeting,user)) : user
+  requires { exists u :user. Mem.mem (m,u) l }
+  ensures  { Mem.mem (m,result) l }
+  variant  { l }
+= match l with | Nil -> absurd
+  | Cons (k,u) t -> if k = m then u else getHost_ m t end
+\end{lstlisting}
+Tipos abstratos: em rigor `h = x` pede `val function eqi (x y:item) : bool ensures { result <-> x = y }`. `removeAll` tem o contrato de `removeDate`.
+\s{Percorrer uma lista e mudar o estado} (ex.: notificar todos os subscritores de `e`):
+\begin{lstlisting}
+let rec notify (l:list user) (e:event) (state:stateT) : ()
+  variant { l }
+= match l with | Nil -> ()
+  | Cons u us -> notify us e state ;
+      let ns = M.find u state.notif_ in
+      state.notif_ <- M.add u (Cons e ns) state.notif_ ;
+      state.notif  <- add (u,e) state.notif end
+\end{lstlisting}
+\s{Ciclo imperativo} (23/24, conjuntos `SetImp`):
+\begin{lstlisting}
+let aux = copy state.pending in
+while not (is_empty aux) do
+  variant   { cardinal aux }
+  invariant { forall u:user. mem (u,i) state.pending -> mem (u,i) aux }
+  invariant { forall u:user. mem (u,i) (old state.pending) ->
+              mem (u,i) aux \/ mem (u,i) state.delivered }
+  (* + invariantes a dizer que os pares com j <> i, stock e cart nao mudam *)
+  let (v,k) = Rel.choose_and_remove aux in
+  if k = i then begin
+    Rel.remove (v,i) state.pending ; Rel.add (v,i) state.delivered end
+done
+\end{lstlisting}
+\s{Contratos de funções sobre listas:}
+
+\begin{tabular}{@{}P{0.25\linewidth}P{0.74\linewidth}@{}}
+apagar todos os x & `num_occ x result = 0` \ e \ `forall y. y <> x -> num_occ y result = num_occ y l`\\
+apagar só um x & `num_occ x l > 0 -> num_occ x result = num_occ x l - 1` \ e o mesmo p/ `y <> x`\\
+insert ordenado & `requires { sorted l }`, `ensures { sorted result }`, `ensures { permut result (Cons i l) }`\\
+ordenação & `sorted result` \ e \ `permut result l`; \ quicksort precisa de `variant { length l }`\\
+partition (l1, l2) & `forall y. mem y l1 -> y <= x` ; `forall y. mem y l2 -> y > x` ; `permut l (l1 ++ l2)`\\
+\end{tabular}
+\s{Teoria curta.} \textbf{VCs}: (1) preservação dos invariantes de tipo (a partir do \emph{código}); (2) refinamento, `module Impl : Spec` (a partir dos \emph{contratos}): pré abstrata $\Rightarrow$ pré concreta e pós concreta $\Rightarrow$ pós abstrata. Todas válidas $\Rightarrow$ programa correto. O solver recebe axiomas + $\neg$goal: \textbf{unsat} = provado, \textbf{sat} = contraexemplo, \textbf{unknown} = não sabe. Função recursiva: o contrato faz de invariante; ciclo: `invariant` + `variant` (termina). \textbf{Ghost} = só para a prova, não é executado. `goal` não fica no contexto, `lemma` fica. Alloy = model checking limitado; Why3 = prova dedutiva.
+\end{multicols*}
+\lstDeleteShortInline`
+\end{document}

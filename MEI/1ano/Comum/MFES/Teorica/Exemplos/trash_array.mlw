@@ -1,0 +1,296 @@
+
+
+(* Array elements theory 
+ *)
+module ArraySet
+
+  use int.Int
+  use export array.Array
+  use export array.ArrayEq
+  use set.Fset
+
+  val function elements (a : array 'a) (u : int) : fset 'a
+    requires { 0 <= u <= a.length }
+
+  axiom elements_def:
+    forall a : array 'a, x :'a, n :int. 0<=n<a.length ->
+      (mem x (elements a n) <->
+       (exists k :int. 0<=k<n /\ a[k] = x))
+
+  axiom elements_empty:
+    forall a : array 'a. elements a 0 = empty   
+      
+  axiom elements_add:
+    forall a :array 'a, x :'a, i :int . 0 <= i < a.length -> add x (elements a i) = elements a[i <- x] (i+1)
+
+  axiom elements_add_alt:
+    forall a :array 'a, i :int . 0 <= i < a.length -> add a[i] (elements a i) = elements a (i+1)
+
+  axiom elements_eq:
+    forall a b :array 'a, u :int . 0 <= u <= a.length /\ 0 <= u <= b.length /\ array_eq_sub a b 0 u -> elements a u = elements b u 
+
+  axiom remove_add_diff:
+    forall s :fset 'a, x y :'a . x <> y -> remove x (add y s) = add y (remove x s)
+
+  axiom add_remove_eq:
+    forall s :fset 'a, x :'a . add x (remove x s) = add x s
+   
+end
+
+
+
+
+
+
+(* Modified Trash concept, with "full sets" indicators.
+   Note that this is *not* a refinement of the 
+   original spec, since some of the functions have
+   stronger preconditions. 
+ *)
+module Trash_spec_bound
+
+  use int.Int
+  use set.Fset
+
+  type item 
+  val function init () : item
+
+  val eqi (x y :item) : bool
+    ensures { result <-> x=y }
+
+(*
+sig Item {}
+var sig Accessible in Item {}
+var sig Trashed in Item {}
+*)
+
+  type stateT = 
+      abstract { mutable ghost accessible : fset item ;
+       	      	 mutable fullA : bool ;
+		         mutable ghost trashed : fset item ;
+			     mutable fullT : bool }
+
+     invariant { disjoint accessible trashed }
+     invariant { is_empty accessible -> not fullA }
+     invariant { is_empty trashed -> not fullT }
+     
+     by { accessible = empty ; fullA = false ; trashed = empty ; fullT = false }
+
+
+
+
+(*
+pred create[i : Item] {
+	i not in Accessible + Trashed
+	Accessible' = Accessible + i
+	Trashed' = Trashed 
+}
+*)
+  val create (i : item) (state : stateT) : ()
+    writes   { state.accessible, state.fullA }
+    requires { not state.fullA }
+    requires { not mem i (union state.accessible state.trashed) }
+    ensures  { state.accessible = add i (old state.accessible)  }
+    ensures  { state.trashed = old state.trashed }
+
+
+(*
+pred delete[i : Item] {
+	i in Accessible
+	Accessible' = Accessible - i
+	Trashed' = Trashed + i
+}
+*)
+  val delete (i : item) (state : stateT) : ()
+    writes   { state.accessible, state.trashed,
+    	       state.fullA, state.fullT }
+    requires { not state.fullT }
+    requires { mem i state.accessible }
+    ensures  { state.accessible = remove i (old state.accessible) }
+    ensures  { state.trashed = add i (old state.trashed) }
+
+
+(*
+pred restore[i : Item] {
+	i in Trashed
+	Accessible' = Accessible + i
+	Trashed' = Trashed - i
+}
+*)
+  val restore (i : item) (state : stateT) : ()
+    writes   { state.accessible, state.trashed,
+    	       state.fullA, state.fullT }
+    requires { not state.fullA }
+    requires { mem i state.trashed }
+    ensures  { state.accessible = add i (old state.accessible) }
+    ensures  { state.trashed = remove i (old state.trashed) }
+
+
+
+(*
+pred empty {
+	some Trashed
+	no Trashed'
+	Accessible' = Accessible
+}
+*)
+  val empty (state : stateT) : ()
+    writes   { state.trashed, state.fullT }
+    requires { not (is_empty state.trashed) }
+    ensures  { state.accessible = old state.accessible }
+    ensures  { is_empty state.trashed }
+
+
+  (* 3 VCs for create, delete, restore cannot be proved. 
+     These are refinement preconditions: 
+     the "not full" conditions do not follow 
+     from any preconditions in the original spec. 
+   *)
+  (* clone Trash_model_imp with  *)
+  (*   type item, type stateT, val create, val delete, val restore, val empty *)
+
+end
+
+
+
+
+module Trash_Array : Trash_spec_bound
+
+  use ArraySet
+  
+  use export int.Int
+  use export set.Fset
+
+  type item
+  val function init () : item
+
+  val eqi (x y :item) : bool
+    ensures { result <-> x=y }
+
+
+  type stateT = { (* mutable *) accessible_: array item;
+       	          mutable sizea: int;
+		  (* mutable *) trashed_: array item;
+		  mutable sizet: int ;
+		  ghost mutable accessible : fset item ;
+		  ghost mutable fullA : bool ;
+		  ghost mutable trashed : fset item ;
+		  ghost mutable fullT : bool }
+
+     
+    (* Refinement correspondence *)
+    invariant { accessible = elements accessible_ sizea /\
+     		trashed    = elements trashed_ sizet }
+    invariant { (fullA <-> sizea = accessible_.length) /\  
+    	      	(fullT <-> sizet = trashed_.length) }
+
+    (* Abstract (spec-level) invariants *)
+    invariant { disjoint accessible trashed }
+    invariant { is_empty accessible -> not fullA }
+    invariant { is_empty trashed -> not fullT }
+
+    (* Implementation invariants *)
+    invariant { 0 < accessible_.length /\ 0 < trashed_.length }
+    invariant { 0 <= sizea <= accessible_.length /\ 0 <= sizet <= trashed_.length }
+
+    by { accessible_ = make 1 (init()) ;
+       	 sizea = 0; 
+      	 sizet = 0; 
+      	 trashed_ = make 1 (init()) ; 
+      	 accessible = Fset.empty ;
+	 fullA = false ;
+      	 trashed = Fset.empty ;
+	 fullT = false }
+
+
+
+
+  let create (i : item) (state : stateT)
+    requires { not state.fullA }
+    requires { not mem i (union state.accessible state.trashed) }
+    ensures  { state.accessible = add i (old state.accessible)  }
+    ensures  { state.trashed = old state.trashed }
+  =
+    state.accessible_[state.sizea] <- i;
+    state.sizea <- state.sizea + 1 ;
+    state.accessible <- add i state.accessible ;
+    if state.sizea = state.accessible_.length then state.fullA <- true 
+
+
+
+  let delete (i : item) (state : stateT)
+    requires { not state.fullT }
+    requires { mem i state.accessible }
+    ensures  { state.accessible = remove i (old state.accessible) }
+    ensures  { state.trashed = add i (old state.trashed) }
+  =
+    let ref d = 0 in
+    for o = 0 to state.sizea - 1 do
+      invariant { 0 <= d <= o }
+      invariant { array_eq_sub state.accessible_ (old state.accessible_) d state.accessible_.length }
+      invariant { elements state.accessible_ d = remove i (elements (old state.accessible_) o) }
+      if not eqi state.accessible_[o] i then begin
+        state.accessible_[d] <- state.accessible_[o];
+        d <- d + 1;
+      end
+    done;
+    state.sizea <- d;
+    state.trashed_[state.sizet] <- i;
+    state.sizet <- state.sizet + 1 ;
+    state.accessible <- remove i state.accessible ;
+    state.trashed <- add i state.trashed ;
+    if state.sizet = state.trashed_.length
+      then state.fullT <- true 
+      else state.fullT <- false ;
+    if state.sizea = state.accessible_.length
+      then state.fullA <- true 
+      else state.fullA <- false
+
+
+
+  let restore (i : item) (state : stateT)
+    requires { not state.fullA }
+    requires { mem i state.trashed }
+    ensures  { state.accessible = add i (old state.accessible) }
+    ensures  { state.trashed = remove i (old state.trashed) }
+  =
+    let ref d = 0 in
+    for o = 0 to state.sizet - 1 do
+      invariant { 0 <= d <= o }
+      invariant { array_eq_sub state.trashed_ (old state.trashed_) d state.trashed_.length }
+      invariant { elements state.trashed_ d = remove i (elements (old state.trashed_) o) }
+      if not eqi state.trashed_[o] i then begin
+        state.trashed_[d] <- state.trashed_[o];
+        d <- d + 1;
+      end
+    done;
+    state.sizet <- d;
+    state.accessible_[state.sizea] <- i;
+    state.sizea <- state.sizea + 1 ; 
+    state.trashed <- remove i state.trashed ;
+    state.accessible <- add i state.accessible ;
+    if state.sizet = state.trashed_.length
+      then state.fullT <- true 
+      else state.fullT <- false ;
+    if state.sizea = state.accessible_.length
+      then state.fullA <- true 
+      else state.fullA <- false
+
+
+
+  let empty (state : stateT)
+    requires { not (is_empty state.trashed) }
+    ensures  { state.accessible = old state.accessible }
+    ensures  { is_empty state.trashed }
+  =
+    state.sizet <- 0 ; 
+    state.trashed <- Fset.empty ;
+    state.fullT <- false
+
+
+
+end
+
+
+
+

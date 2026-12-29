@@ -1,0 +1,220 @@
+
+
+module Trash_spec
+
+  use int.Int
+  use set.Fset
+
+  type item 
+
+  (* The state record type has mutable fields
+     that are modified by the functions.
+     - 'writes' clauses are required. 
+     - contracts, including postconditions, must be
+       repeated in the implementation function 
+       definitions.
+   *)
+
+
+(*
+sig Item {}
+var sig Accessible in Item {}
+var sig Trashed in Item {}
+*)
+
+  type stateT = abstract { mutable accessible : fset item ;
+		                   mutable trashed : fset item }
+
+    invariant  { disjoint accessible trashed }
+
+    by { accessible = empty ; trashed = empty }
+
+
+
+
+(*
+pred create[i : Item] {
+	i not in Accessible + Trashed
+	Accessible' = Accessible + i
+	Trashed' = Trashed 
+}
+*)
+  val create (i : item) (state : stateT) : ()
+    writes   { state.accessible }
+    requires { not mem i (union state.accessible state.trashed) }
+    ensures  { state.accessible = add i (old state.accessible)  }
+    ensures  { state.trashed = old state.trashed }
+
+
+
+(*
+pred delete[i : Item] {
+	i in Accessible
+	Accessible' = Accessible - i
+	Trashed' = Trashed + i
+}
+*)
+  val delete (i : item) (state : stateT) : ()
+    writes   { state.accessible, state.trashed }
+    requires { mem i state.accessible }
+    ensures  { state.accessible = remove i (old state.accessible) }
+    ensures  { state.trashed = add i (old state.trashed) }
+
+
+
+(*
+pred restore[i : Item] {
+	i in Trashed
+	Accessible' = Accessible + i
+	Trashed' = Trashed - i
+}
+*)
+  val restore (i : item) (state : stateT) : ()
+    writes   { state.accessible, state.trashed }
+    requires { mem i state.trashed }
+    ensures  { state.accessible = add i (old state.accessible) }
+    ensures  { state.trashed = remove i (old state.trashed) }
+
+
+
+(*
+pred empty {
+	some Trashed
+	no Trashed'
+	Accessible' = Accessible
+}
+*)
+  val empty_ (state : stateT) : ()
+    writes   { state.trashed }
+    requires { not (is_empty state.trashed) }
+    ensures  { state.accessible = old state.accessible }
+    ensures  { is_empty state.trashed }
+
+
+
+end
+
+
+
+
+
+
+
+
+
+(* List-based implementation -- no repeated elements.
+   Type invariant forbids repeated copies.
+   Delete function optimized to remove only one
+   occurrence.    
+  *)
+
+module Trash_List_noReps : Trash_spec
+
+  use list.List
+  use list.Elements
+  use list.NumOcc
+  use int.Int
+  use set.Fset
+
+  type item 
+
+  type stateT = { mutable accessible_ : list item ;
+       	      	  mutable trashed_ : list item ;
+		          ghost mutable accessible : fset item ;
+		          ghost mutable trashed : fset item }
+
+
+    (* Refinement correspondence *)
+    invariant  { accessible = elements accessible_ /\
+     		     trashed    = elements trashed_ }
+
+    (* Abstract (spec-level) invariant 
+       must be repeated here, not in order to be proved,
+       but because it is required for the 
+       implementation of 'delete'  *)
+    invariant  { disjoint accessible trashed }
+
+    (* Implementation invariant *)
+    invariant  { forall i :item. num_occ i accessible_ <= 1 /\
+		         forall i :item. num_occ i trashed_ <= 1 }
+
+    by { accessible_ = Nil ;
+         trashed_ = Nil ; 
+         accessible = empty ;
+	     trashed = empty }
+
+
+
+
+  let create (i : item) (state : stateT)
+(*     requires { not mem i (union state.accessible state.trashed) } *) 
+(*     ensures  { state.accessible = add i (old state.accessible) } *)
+(*     ensures  { state.trashed = old state.trashed } *)
+
+    requires { not Mem.mem i state.accessible_ } 
+    requires { not Mem.mem i state.trashed_ }  
+    ensures  { state.accessible_ = Cons i (old state.accessible_)  } 
+  =
+    state.accessible_ <- Cons i state.accessible_ ;
+    state.accessible <- add i state.accessible 
+
+
+
+
+  (* helper function
+   *)
+  val function deleteOne (x: item) (l:list item) : list item 
+    requires { forall i :item. num_occ i l <= 1 }
+    ensures  { forall i :item. num_occ i result <= 1 }
+    ensures  { elements result == remove x (elements l) }
+
+
+  let delete (i : item) (state : stateT)
+    (* requires { mem i state.accessible } *)
+    (* ensures  { state.accessible = remove i (old state.accessible) } *)
+    (* ensures  { state.trashed = add i (old state.trashed) } *)
+
+    requires { Mem.mem i state.accessible_ }
+    ensures  { state.accessible_ = deleteOne i (old state.accessible_) }
+    ensures  { state.trashed_ = Cons i (old state.trashed_) }
+  =
+    state.accessible_ <- deleteOne i state.accessible_ ;
+    state.trashed_ <- Cons i state.trashed_ ;
+    state.accessible <- remove i state.accessible ;
+    state.trashed <- add i state.trashed
+
+
+
+  let restore (i : item) (state : stateT)
+    (* requires { mem i state.trashed } *)
+    (* ensures  { state.accessible = add i (old state.accessible) } *)
+    (* ensures  { state.trashed = remove i (old state.trashed) } *)
+
+    requires { Mem.mem i state.trashed_ }
+    ensures  { state.accessible_ = Cons i (old state.accessible_) }
+    ensures  { state.trashed_ = deleteOne i (old state.trashed_) }
+  =
+    state.trashed_ <- deleteOne i state.trashed_ ;
+    state.accessible_ <- Cons i state.accessible_ ;
+    state.trashed <- remove i state.trashed ;
+    state.accessible <- add i state.accessible 
+
+
+
+  let empty_ (state : stateT)
+    (* requires { not (is_empty state.trashed) } *)
+    (* ensures  { state.accessible = old state.accessible } *)
+    (* ensures  { is_empty state.trashed } *)
+
+    requires { not is_nil state.trashed_ }
+    ensures  { is_nil state.trashed_ }
+  =
+    state.trashed_ <- Nil ;
+    state.trashed <- empty
+
+
+end
+
+
+
+
