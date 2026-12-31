@@ -5,14 +5,18 @@
 \usepackage{lmodern}
 \usepackage[varqu]{zi4}
 \usepackage[margin=2cm]{geometry}
+\usepackage{graphicx}
 \usepackage{amsmath,amssymb,booktabs,array,enumitem,xcolor,listings}
 \usepackage[most]{tcolorbox}
+\usepackage{needspace}
 \usepackage[hidelinks]{hyperref}
 \setlist{itemsep=2pt,topsep=3pt}
 \setlength{\parindent}{0pt}\setlength{\parskip}{4pt}\setlength{\emergencystretch}{3em}
 \renewcommand{\arraystretch}{1.25}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newtcolorbox{aviso}[1]{colback=red!4,colframe=red!60!black,fonttitle=\bfseries,title={#1},breakable}
+\newtcolorbox{enunciado}{colback=blue!4,colframe=blue!50!black,fonttitle=\bfseries,title=Enunciado,breakable}
+\newcommand{\correcao}{\par\needspace{8\baselineskip}\medskip{\large\bfseries\color{green!35!black}Correção}\par}
 \lstdefinelanguage{fm}{morekeywords={all,some,no,lone,one,set,in,not,and,or,implies,iff,else,always,eventually,after,until,releases,historically,once,before,since,triggered,var,sig,extends,abstract,pred,fun,fact,check,run,expect,for,open,disj},sensitive=true}
 \lstset{language=fm,basicstyle=\ttfamily\small,keywordstyle=\bfseries,columns=fullflexible,keepspaces=true,
  breaklines=true,breakindent=14pt,upquote=true,showstringspaces=false,tabsize=3,
@@ -27,11 +31,11 @@
 \tableofcontents
 
 \section{Como treinar}
-Resolve primeiro em papel, só com a folha A4, e só depois vê a solução.
+Cada exercício tem o \textbf{enunciado em cima} e a \textbf{correção por baixo}. Tapa a correção e resolve primeiro em papel, só com a folha A4.
 
 \begin{tabular}{@{}P{3.1cm}P{6.4cm}P{6.6cm}@{}}
 \toprule
-\textbf{Pergunta} & \textbf{Enunciado} & \textbf{Por onde começar}\\ \midrule
+\textbf{Pergunta} & \textbf{Enunciado original} & \textbf{Por onde começar}\\ \midrule
 1. SAT & \cd{TP1/ficha-PL.pdf} & Ex.\ 2 (gabinetes) e 3 (aulas): os mais parecidos com o teste\\
 2. Alloy estrutural & \cd{TP6/courses.als}, \cd{TP6/worstation.als}, \cd{TP2/ficha-FOL.pdf} (ex.\ 1 e 3) & \cd{courses.als}, inv5 a inv12\\
 3. Alloy comportamental & \cd{TP7/notification.als}, \cd{TP7/reservation.als} & As ações e depois as OP. Os \emph{Scenarios} são bom treino, mas não têm saído\\
@@ -48,7 +52,33 @@ Resolve primeiro em papel, só com a folha A4, e só depois vê a solução.
 \end{itemize}
 \end{aviso}
 
+\clearpage
 \subsection{Colocação de painéis (ex.\ 1)}
+\begin{enunciado}
+Pretende-se decorar uma parede com uma sequência de 7 painéis, de iguais dimensões, justapostos. Os painéis podem ser de: (1) madeira, (2) metal ou (3) vidro. Regras:
+\begin{enumerate}[label=(\alph*)]
+\item Cada uma das 7 posições possíveis tem que ter um painel.
+\item Os painéis não podem ser sobrepostos.
+\item Os painéis das extremidades não podem ser do mesmo tipo de material.
+\item O painel do meio não pode ser de vidro.
+\item Todos os materiais têm que ser usados.
+\item Não podem ficar dois painéis de vidro seguidos.
+\item Junto a um painel de metal terá de haver pelo menos um painel de madeira.
+\item Se o primeiro painel for de vidro e o segundo de madeira, o último terá que ser de metal.
+\end{enumerate}
+Usa as variáveis $x_{p,m}$: verdade sse o painel que ocupa a posição $p$ é do material $m$, com $p=1..7$ e $m=1..3$.
+\begin{enumerate}[label=\arabic*.]
+\item Codifique este problema em lógica proposicional.
+\item Como poderia usar um SAT solver para fazer a distribuição dos painéis? Há várias alternativas? Como explorar as várias soluções?
+\item Em termos lógicos, como podemos descrever cada uma das seguintes afirmações?
+  \begin{enumerate}[label=(\alph*)]
+  \item Nas duas primeiras posições terá de haver, pelo menos, um painel de vidro.
+  \item É possível colocar um painel de madeira na última posição.
+  \end{enumerate}
+\item Como poderia usar um SAT solver para testar a veracidade das afirmações da alínea 3?
+\end{enumerate}
+\end{enunciado}
+\correcao
 $x_{p,m}$ é verdade sse o painel da posição $p$ é do material $m$ (1 madeira, 2 metal, 3 vidro).
 \begin{enumerate}[label=(\alph*)]
 \item Cada posição tem painel: para cada $p\in 1..7$, \ $x_{p,1}\vee x_{p,2}\vee x_{p,3}$
@@ -68,7 +98,27 @@ $x_{p,m}$ é verdade sse o painel da posição $p$ é do material $m$ (1 madeira
 \item (b) \guillemotleft É possível madeira na última\guillemotright: junta-se $x_{7,1}$. Dá SAT: a afirmação é \textbf{verdadeira}.
 \end{itemize}
 
+\clearpage
 \subsection{Distribuição de gabinetes (ex.\ 2)}
+\begin{enunciado}
+Temos 3 gabinetes e queremos distribuir 4 pessoas (Ana, Nuno, Pedro e Maria) por esses gabinetes, de acordo com as seguintes regras:
+\begin{enumerate}[label=(\alph*)]
+\item Cada pessoa ocupa um único gabinete.
+\item O Nuno e o Pedro não podem partilhar gabinete.
+\item Se a Ana ficar sozinha num gabinete, então o Pedro também terá que ficar sozinho num gabinete.
+\item Cada gabinete só pode acomodar, no máximo, 2 pessoas.
+\end{enumerate}\begin{enumerate}[label=\arabic*.]
+\item Codifique este problema em lógica proposicional. Assinale o que denota cada variável.
+\item Como poderia usar um SAT solver para fazer a distribuição dos gabinetes? Há várias alternativas? Como explorar as várias soluções?
+\item Em termos lógicos, como podemos descrever cada uma das seguintes afirmações?
+  \begin{enumerate}[label=(\alph*)]
+  \item Se a Maria ocupar o gabinete um, então ela ficará sozinha nesse gabinete.
+  \item Se a Ana e o Nuno ficarem no mesmo gabinete, então a Maria e o Pedro terão que partilhar também um outro gabinete.
+  \end{enumerate}
+\item Como poderia usar o SAT solver para testar a veracidade das afirmações da alínea 3?
+\end{enumerate}
+\end{enunciado}
+\correcao
 $x_{p,g}$ é verdade sse a pessoa $p$ ocupa o gabinete $g$, com $p\in\{A,N,P,M\}$ e $g\in 1..3$.
 \begin{enumerate}[label=(\alph*)]
 \item Um único gabinete. Para cada $p$:\\
@@ -89,7 +139,23 @@ $\neg(x_{A,g}\wedge x_{N,g}\wedge x_{P,g})\wedge\neg(x_{A,g}\wedge x_{N,g}\wedge
 Não é preciso dizer \guillemotleft outro\guillemotright{} gabinete: a regra (d) já impede os quatro de ficarem juntos.
 \end{itemize}
 
+\clearpage
 \subsection{Alocação de aulas (ex.\ 3)}
+\begin{enunciado}
+Num curso de formação temos 5 aulas consecutivas e 3 formadores (a Ana, a Beatriz e o Carlos) capazes de dar qualquer aula. Queremos alocar os formadores às diversas aulas, obedecendo às seguintes restrições:
+\begin{enumerate}[label=(\alph*)]
+\item O Carlos não pode dar a primeira aula.
+\item Se a Beatriz der a primeira aula, não poderá dar a última.
+\item Cada aula tem pelo menos um formador.
+\item As quatro primeiras aulas têm no máximo um formador.
+\item A última aula pode ter no máximo dois formadores.
+\item Nenhum formador pode dar 4 aulas consecutivas.
+\end{enumerate}\begin{enumerate}[label=\arabic*.]
+\item Codifique este problema em lógica proposicional. Assinale o que denota cada variável.
+\item Indique como poderia usar um SAT solver para fazer a alocação dos formadores às várias aulas.
+\end{enumerate}
+\end{enunciado}
+\correcao
 $x_{f,a}$ é verdade sse o formador $f$ dá a aula $a$, com $f\in\{A,B,C\}$ e $a\in 1..5$.
 \begin{enumerate}[label=(\alph*)]
 \item $\neg x_{C,1}$
@@ -102,7 +168,22 @@ $\neg(x_{f,1}\wedge x_{f,2}\wedge x_{f,3}\wedge x_{f,4})\wedge\neg(x_{f,2}\wedge
 \end{enumerate}
 \textbf{2.} Juntam-se as fórmulas ao solver; se der SAT, os $x_{f,a}$ verdadeiros são a alocação. Há 224 soluções.
 
+\clearpage
 \subsection{Feature model: survey (ex.\ 4)}
+\begin{enunciado}
+O feature model abaixo descreve software de questionários. ``license'' e ``QA'' são obrigatórias. A licença é avançada ou básica. Quem incluir ``AB testing'' tem de incluir ``statistics''. A ``QA'' tem perguntas básicas ou multimédia, pelo menos uma delas.
+\begin{center}\includegraphics[page=3,trim=130 372 118 288,clip,width=.7\linewidth]{TP1/ficha-PL.pdf}\end{center}\begin{enumerate}[label=\arabic*.]
+\item Codifique este feature model em lógica proposicional.
+\item Como poderá usar um SAT solver para responder às seguintes questões?
+  \begin{enumerate}[label=(\alph*)]
+  \item O feature model é vazio?
+  \item Quantas variantes existem?
+  \item Se o ``AB testing'' fosse obrigatório, quais seriam as funcionalidades nucleares?
+  \item Se o ``QA basic'' exigisse o ``AB testing'', haveria funcionalidades mortas?
+  \end{enumerate}
+\end{enumerate}
+\end{enunciado}
+\correcao
 Uma variável por funcionalidade, verdadeira sse está na configuração.
 \begin{itemize}
 \item Raiz: $survey$
@@ -121,8 +202,34 @@ Seja $R$ o conjunto destas fórmulas.
 \item (d) \textbf{Mortas, se $basicQA\to AB$?} Para cada $f$, testa-se $R\cup\{basicQA\to AB,\ f\}$; UNSAT = morta. \textbf{Sim: a licença básica}. Ela exclui multimedia, logo obriga a $basicQA$, que obriga a $AB$, que exclui a licença básica.
 \end{itemize}
 
+\clearpage
 \section{Pergunta 2: Alloy estrutural}
 \subsection{Courses (TP6)}
+\begin{enunciado}
+\lstinputlisting[linerange={1-14}]{TP6/courses_resolvido.als}
+Especifique as seguintes propriedades (inv1 a inv4 não têm enunciado no ficheiro; foi deduzido das tuas respostas):
+\begin{description}[style=sameline,leftmargin=2.6cm,labelwidth=2.4cm,font=\normalfont\ttfamily]
+\item[inv1] Cada curso tem pelo menos um docente
+\item[inv2] Cada projeto tem pelo menos uma pessoa a trabalhar nele
+\item[inv3] Cada projeto é proposto por exatamente um curso
+\item[inv4] Cada aluno tem no máximo uma nota por curso
+\item[lume] Only students can be enrolled in the course
+\item[lume2] Only professors can teach courses
+\item[inv5] Only students work on projects and projects must have someone working on them
+\item[inv6] Students only work on projects of courses they are enrolled in
+\item[inv7] Students work on at most one project per course
+\item[inv8] A professor cannot teach herself
+\item[inv9] A professor cannot teach colleagues
+\item[inv10] Only students have grades
+\item[inv11] Students only have grades in courses they are enrolled
+\item[studentProjects] Cada projeto tem pelo menos um aluno a trabalhar nele
+\item[inv12] Students have at most one grade per course
+\item[inv13] A student with the highest mark in a course must have worked on a project on that course
+\item[inv14] A student cannot work with the same student in different projects
+\item[inv15] Students working on the same project in a course cannot have marks differing by more than one unit
+\end{description}
+\end{enunciado}
+\correcao
 \begin{aviso}{Correção do que tinhas em courses.als}
 \begin{itemize}
 \item \textbf{lume2:} escreveste \cd{teacher}; o campo chama-se \cd{teaches}.
@@ -131,25 +238,128 @@ Seja $R$ o conjunto destas fórmulas.
 \item \textbf{Certas:} inv1 (as versões não comentadas), inv2, inv3, inv4, lume, inv7, inv11 e studentProjects.
 \end{itemize}
 \end{aviso}
-\lstinputlisting{TP6/courses_resolvido.als}
+\lstinputlisting[firstline=16,lastline=115]{TP6/courses_resolvido.als}
 
+\clearpage
 \subsection{Workstation (TP6)}
+\begin{enunciado}
+\lstinputlisting[linerange={1-17}]{TP6/worstation_resolvido.als}
+Especifique as seguintes propriedades:
+\begin{description}[style=sameline,leftmargin=2.6cm,labelwidth=2.4cm,font=\normalfont\ttfamily]
+\item[inv1] Workers are either human or robots
+\item[inv2] Every workstation has workers and every worker works in one workstation
+\item[inv3] Every component is assembled in one workstation
+\item[inv4] Components must have parts and materials have no parts
+\item[inv5] Humans and robots cannot work together
+\item[inv6] Components cannot be their own parts
+\item[inv7] Components built of dangerous parts are also dangerous
+\item[inv8] Dangerous components cannot be assembled by humans
+\item[inv9] The workstations form a single line between begin and end
+\item[inv10] The parts of a component must be assembled before it in the production line
+\end{description}
+\end{enunciado}
+\correcao
 \begin{aviso}{Correção do que tinhas em worstation.als}
 \textbf{inv1:} o Alloy não tem \cd{xor}. Como \cd{Human} e \cd{Robot} já são disjuntos (\cd{extends}), basta \cd{Worker = Human + Robot}.
 \end{aviso}
-\lstinputlisting{TP6/worstation_resolvido.als}
+\lstinputlisting[firstline=19,lastline=74]{TP6/worstation_resolvido.als}
 
+\clearpage
 \subsection{Social network (TP2 e TP4-5)}
+\begin{enunciado}
+Codifique em Alloy o seguinte modelo de domínio, incluindo as restrições anotadas:
+\begin{center}\includegraphics[page=2,trim=76 508 56 155,clip,width=.95\linewidth]{TP2/ficha-FOL.pdf}\end{center}
+Verifique a veracidade das seguintes afirmações:
+\begin{enumerate}[label=(\alph*)]
+\item Suggested are other users followed by followed but not yet followed.
+\item Influencers post every day.
+\item Is it possible for a regular user (not influencer) to be followed by everyone else?
+\item There may be days when there are no posts.
+\end{enumerate}
+\end{enunciado}
+\correcao
 \lstinputlisting{TP4-5/social_network_resolvido.als}
 
+\clearpage
 \subsection{Train station (TP2 e TP4-5)}
+\begin{enunciado}
+Codifique em Alloy o seguinte modelo de domínio, incluindo as restrições anotadas:
+\begin{center}\includegraphics[page=4,trim=98 380 88 266,clip,width=.9\linewidth]{TP2/ficha-FOL.pdf}\end{center}
+\end{enunciado}
+\correcao
 \lstinputlisting{TP4-5/train_station_resolvido.als}
 
+\clearpage
 \section{Pergunta 3: Alloy comportamental}
 \subsection{Notification (TP7)}
-\lstinputlisting{TP7/notification_resolvido.als}
+\begin{enunciado}
+\lstinputlisting[linerange={1-11,41-51}]{TP7/notification_resolvido.als}
+\textbf{Ações} a especificar:
+\begin{description}[style=sameline,leftmargin=3.6cm,labelwidth=3.4cm,font=\normalfont\ttfamily]
+\item[{read[u]}] Read all notifications
+\item[{subscribe[u,e]}] Subscribe an event
+\item[{unsubscribe[u,e]}] Unsubscribe from an event
+\item[{occur[e]}] Occurrence of an event
+\end{description}
+\textbf{Cenários} (entre parênteses, se devem ser possíveis):
+\begin{description}[style=sameline,leftmargin=2.6cm,labelwidth=2.4cm,font=\normalfont\ttfamily]
+\item[Scenario1] An event is subscribed, then occurs, and the respective notification is read (sim)
+\item[Scenario2] An event is subscribed, unsubscribed, and then occurs (sim)
+\item[Scenario3] An event is subscribed by two users and then occurs (sim)
+\item[Scenario4] A user subscribes two events, then both occur, then unsubscribes one of them, and finally reads the notifications (sim)
+\item[Scenario5] A user subscribes the same event twice in a row (não)
+\item[Scenario6] Eventually an user reads notification twice in a row (não)
+\end{description}
+\textbf{Princípios operacionais:}
+\begin{description}[style=sameline,leftmargin=2.6cm,labelwidth=2.4cm,font=\normalfont\ttfamily]
+\item[OP1] Users can only have notifications of subscribed events
+\item[OP2] Users can only read notifications if they have some subscription
+\item[OP3] When an event occurs, no existing notifications are lost
+\item[OP4] Unsubscribe undos subscribe
+\item[OP5] Notify is idempotent
+\item[OP6] It's impossible to read notifications before some event is subscribed
+\item[OP7] After notifications are read, it is only possible to read again after some notification on a subscribed event occurs
+\end{description}
+\end{enunciado}
+\correcao
+\lstinputlisting[firstline=13]{TP7/notification_resolvido.als}
 
+\clearpage
 \subsection{Reservation (TP7)}
+\begin{enunciado}
+\lstinputlisting[linerange={1-8,38-54}]{TP7/reservation_resolvido.als}
+\textbf{Ações} a especificar:
+\begin{description}[style=sameline,leftmargin=3.6cm,labelwidth=3.4cm,font=\normalfont\ttfamily]
+\item[{reserve[u,r]}] Make a reservation
+\item[{cancel[u,r]}] Cancel a reservation
+\item[{use[u,r]}] Use a reserved resource
+\item[cleanup] Make all used resources available again
+\end{description}
+\textbf{Cenários} (entre parênteses, se devem ser possíveis; o enunciado do 1 foi deduzido):
+\begin{description}[style=sameline,leftmargin=2.6cm,labelwidth=2.4cm,font=\normalfont\ttfamily]
+\item[Scenario1] A user reserves a resource, uses it, and then a cleanup occurs (sim)
+\item[Scenario2] A user reserves a resource, cancels the reservation, and reserves again (sim)
+\item[Scenario3] A user reserves two resources, cancels one, uses the other, and finally a cleanup occurs (sim)
+\item[Scenario4] Two users try to reserve the same resource (não)
+\item[Scenario5] Eventually a cleanup is performed twice in a row (não)
+\end{description}
+\textbf{Princípios operacionais:}
+\begin{description}[style=sameline,leftmargin=2.6cm,labelwidth=2.4cm,font=\normalfont\ttfamily]
+\item[OP1] Reserved resources aren't available
+\item[OP2] The system starts in a cleaned state
+\item[OP3] After a cleanup all unreserved resources are available
+\item[OP4] A cleanup cannot affect existing reservations
+\item[OP5] Cancel undoes reserve
+\item[OP6] Used resources were reserved before
+\item[OP7] Used resources can only be reserved again after a cleanup
+\item[OP8] If a cleanup occurs some resource was used before
+\item[OP9] Used resources were not canceled since being reserved
+\item[OP10] Reserved resources can be used while not used or canceled
+\item[OP11] The first event to occur will be a reservation
+\item[OP12] If cleanups and cancels never occur the available resources keep diminishing
+\end{description}
+\end{enunciado}
+\correcao
 \begin{aviso}{Correção do que tinhas em reservation.als}
 \begin{itemize}
 \item \textbf{cleanup:} \cd{reservations.Resource} são os \textbf{utilizadores} com reservas. Os recursos reservados são \cd{User.reservations}.
@@ -160,5 +370,5 @@ Seja $R$ o conjunto destas fórmulas.
 \item \textbf{Certas:} reserve, cancel, stutter e Scenario4.
 \end{itemize}
 \end{aviso}
-\lstinputlisting{TP7/reservation_resolvido.als}
+\lstinputlisting[firstline=9]{TP7/reservation_resolvido.als}
 \end{document}
