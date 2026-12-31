@@ -1,0 +1,164 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage[varqu]{zi4}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,enumitem,xcolor,listings}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newtcolorbox{aviso}[1]{colback=red!4,colframe=red!60!black,fonttitle=\bfseries,title={#1},breakable}
+\lstdefinelanguage{fm}{morekeywords={all,some,no,lone,one,set,in,not,and,or,implies,iff,else,always,eventually,after,until,releases,historically,once,before,since,triggered,var,sig,extends,abstract,pred,fun,fact,check,run,expect,for,open,disj},sensitive=true}
+\lstset{language=fm,basicstyle=\ttfamily\small,keywordstyle=\bfseries,columns=fullflexible,keepspaces=true,
+ breaklines=true,breakindent=14pt,upquote=true,showstringspaces=false,tabsize=3,
+ morecomment=[l]{//},commentstyle=\color{green!35!black}\itshape,xleftmargin=6pt,
+ literate={á}{{\'a}}1 {à}{{\`a}}1 {ã}{{\~a}}1 {â}{{\^a}}1 {é}{{\'e}}1 {ê}{{\^e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {õ}{{\~o}}1 {ô}{{\^o}}1 {ú}{{\'u}}1 {ç}{{\c c}}1 {É}{{\'E}}1 {Á}{{\'A}}1}
+\newcommand{\cd}[1]{\texttt{\detokenize{#1}}}
+\title{\textbf{MFES: exercícios das práticas resolvidos}\\[2pt]\large Perguntas 1 (SAT), 2 (Alloy estrutural) e 3 (Alloy comportamental)}
+\author{Resoluções não oficiais, testadas com o Z3 e o Alloy Analyzer}
+\date{}
+\begin{document}
+\maketitle
+\tableofcontents
+
+\section{Como treinar}
+Resolve primeiro em papel, só com a folha A4, e só depois vê a solução.
+
+\begin{tabular}{@{}P{3.1cm}P{6.4cm}P{6.6cm}@{}}
+\toprule
+\textbf{Pergunta} & \textbf{Enunciado} & \textbf{Por onde começar}\\ \midrule
+1. SAT & \cd{TP1/ficha-PL.pdf} & Ex.\ 2 (gabinetes) e 3 (aulas): os mais parecidos com o teste\\
+2. Alloy estrutural & \cd{TP6/courses.als}, \cd{TP6/worstation.als}, \cd{TP2/ficha-FOL.pdf} (ex.\ 1 e 3) & \cd{courses.als}, inv5 a inv12\\
+3. Alloy comportamental & \cd{TP7/notification.als}, \cd{TP7/reservation.als} & As ações e depois as OP. Os \emph{Scenarios} são bom treino, mas não têm saído\\
+\bottomrule
+\end{tabular}
+
+\section{Pergunta 1: SAT}
+\begin{aviso}{Resposta-modelo para as alíneas de solver}
+\begin{itemize}
+\item \textbf{É possível $\varphi$?} Regras $+\ \varphi$. \textbf{SAT} = sim.
+\item \textbf{É sempre verdade $\varphi$?} Regras $+\ \neg\varphi$. \textbf{UNSAT} = sim. Se der SAT, o modelo é um contraexemplo.
+\item \textbf{Obter uma solução:} regras no solver; se der SAT, o modelo é a solução.
+\item \textbf{Há mais soluções? Quantas?} Junta-se a negação do modelo encontrado e repete-se até dar UNSAT.
+\end{itemize}
+\end{aviso}
+
+\subsection{Colocação de painéis (ex.\ 1)}
+$x_{p,m}$ é verdade sse o painel da posição $p$ é do material $m$ (1 madeira, 2 metal, 3 vidro).
+\begin{enumerate}[label=(\alph*)]
+\item Cada posição tem painel: para cada $p\in 1..7$, \ $x_{p,1}\vee x_{p,2}\vee x_{p,3}$
+\item Sem sobreposição: para cada $p\in 1..7$, \ $\neg(x_{p,1}\wedge x_{p,2})\wedge\neg(x_{p,1}\wedge x_{p,3})\wedge\neg(x_{p,2}\wedge x_{p,3})$
+\item Extremidades diferentes: para cada $m\in 1..3$, \ $\neg(x_{1,m}\wedge x_{7,m})$
+\item O do meio não é de vidro: $\neg x_{4,3}$
+\item Todos os materiais são usados: para cada $m\in 1..3$, \ $\bigvee_{p\in 1..7}x_{p,m}$
+\item Sem dois vidros seguidos: para cada $p\in 1..6$, \ $\neg(x_{p,3}\wedge x_{p+1,3})$
+\item Metal tem madeira ao lado: $(x_{1,2}\to x_{2,1})\wedge(x_{7,2}\to x_{6,1})$ e, para cada $p\in 2..6$, \ $x_{p,2}\to(x_{p-1,1}\vee x_{p+1,1})$
+\item $(x_{1,3}\wedge x_{2,1})\to x_{7,2}$
+\end{enumerate}
+\textbf{2.} Sim, há várias alternativas: 144 soluções.
+
+\textbf{3 e 4.}
+\begin{itemize}
+\item (a) \guillemotleft Terá de haver vidro nas duas primeiras\guillemotright: $\varphi = x_{1,3}\vee x_{2,3}$. É um \guillemotleft sempre\guillemotright, logo junta-se $\neg\varphi$. Dá SAT: a afirmação é \textbf{falsa}.
+\item (b) \guillemotleft É possível madeira na última\guillemotright: junta-se $x_{7,1}$. Dá SAT: a afirmação é \textbf{verdadeira}.
+\end{itemize}
+
+\subsection{Distribuição de gabinetes (ex.\ 2)}
+$x_{p,g}$ é verdade sse a pessoa $p$ ocupa o gabinete $g$, com $p\in\{A,N,P,M\}$ e $g\in 1..3$.
+\begin{enumerate}[label=(\alph*)]
+\item Um único gabinete. Para cada $p$:\\
+pelo menos um: $x_{p,1}\vee x_{p,2}\vee x_{p,3}$\\
+no máximo um: $\neg(x_{p,1}\wedge x_{p,2})\wedge\neg(x_{p,1}\wedge x_{p,3})\wedge\neg(x_{p,2}\wedge x_{p,3})$
+\item Nuno e Pedro separados: para cada $g$, \ $\neg(x_{N,g}\wedge x_{P,g})$
+\item Ana sozinha implica Pedro sozinho:\\
+$\bigvee_{g}(x_{A,g}\wedge\neg x_{N,g}\wedge\neg x_{P,g}\wedge\neg x_{M,g})\ \to\ \bigvee_{g}(x_{P,g}\wedge\neg x_{A,g}\wedge\neg x_{N,g}\wedge\neg x_{M,g})$
+\item No máximo 2 pessoas (nunca 3 juntas). Para cada $g$:\\
+$\neg(x_{A,g}\wedge x_{N,g}\wedge x_{P,g})\wedge\neg(x_{A,g}\wedge x_{N,g}\wedge x_{M,g})\wedge\neg(x_{A,g}\wedge x_{P,g}\wedge x_{M,g})\wedge\neg(x_{N,g}\wedge x_{P,g}\wedge x_{M,g})$
+\end{enumerate}
+\textbf{2.} Sim, há várias alternativas: 36 soluções.
+
+\textbf{3 e 4.} São ambas do tipo \guillemotleft sempre\guillemotright: junta-se $\neg\varphi$.
+\begin{itemize}
+\item (a) $\varphi = x_{M,1}\to(\neg x_{A,1}\wedge\neg x_{N,1}\wedge\neg x_{P,1})$. Dá SAT: \textbf{falsa}. Contraexemplo: Ana e Maria no 1, Nuno no 2, Pedro no 3.
+\item (b) $\varphi = \bigvee_{g}(x_{A,g}\wedge x_{N,g})\to\bigvee_{g}(x_{M,g}\wedge x_{P,g})$. Dá SAT: \textbf{falsa}. Contraexemplo: Ana e Nuno no 2, Pedro no 1, Maria no 3.\\
+Não é preciso dizer \guillemotleft outro\guillemotright{} gabinete: a regra (d) já impede os quatro de ficarem juntos.
+\end{itemize}
+
+\subsection{Alocação de aulas (ex.\ 3)}
+$x_{f,a}$ é verdade sse o formador $f$ dá a aula $a$, com $f\in\{A,B,C\}$ e $a\in 1..5$.
+\begin{enumerate}[label=(\alph*)]
+\item $\neg x_{C,1}$
+\item $x_{B,1}\to\neg x_{B,5}$
+\item Pelo menos um formador: para cada $a\in 1..5$, \ $x_{A,a}\vee x_{B,a}\vee x_{C,a}$
+\item No máximo um: para cada $a\in 1..4$, \ $\neg(x_{A,a}\wedge x_{B,a})\wedge\neg(x_{A,a}\wedge x_{C,a})\wedge\neg(x_{B,a}\wedge x_{C,a})$
+\item No máximo dois, de três: $\neg(x_{A,5}\wedge x_{B,5}\wedge x_{C,5})$
+\item Sem 4 aulas seguidas (1 a 4 ou 2 a 5). Para cada $f$:\\
+$\neg(x_{f,1}\wedge x_{f,2}\wedge x_{f,3}\wedge x_{f,4})\wedge\neg(x_{f,2}\wedge x_{f,3}\wedge x_{f,4}\wedge x_{f,5})$
+\end{enumerate}
+\textbf{2.} Juntam-se as fórmulas ao solver; se der SAT, os $x_{f,a}$ verdadeiros são a alocação. Há 224 soluções.
+
+\subsection{Feature model: survey (ex.\ 4)}
+Uma variável por funcionalidade, verdadeira sse está na configuração.
+\begin{itemize}
+\item Raiz: $survey$
+\item Obrigatórias: $license\leftrightarrow survey$, \ $QA\leftrightarrow survey$
+\item Opcionais: $AB\to survey$, \ $statistics\to survey$
+\item Licença (xor): $license\leftrightarrow(advanced\vee basic)$, \ $\neg(advanced\wedge basic)$
+\item QA (or): $QA\leftrightarrow(basicQA\vee multimediaQA)$
+\item Requires: $AB\to statistics$
+\item Excludes: $\neg(AB\wedge basic)$, \ $\neg(basic\wedge multimediaQA)$
+\end{itemize}
+Seja $R$ o conjunto destas fórmulas.
+\begin{itemize}
+\item (a) \textbf{Vazio?} Testa-se $R$. Dá SAT: \textbf{não é vazio}.
+\item (b) \textbf{Quantas variantes?} Enumeram-se os modelos, bloqueando cada um: \textbf{11}.
+\item (c) \textbf{Nucleares, com AB obrigatório?} Para cada $f$, testa-se $R\cup\{AB,\neg f\}$; UNSAT = nuclear. São $survey$, $license$, $advanced$, $AB$, $statistics$ e $QA$.
+\item (d) \textbf{Mortas, se $basicQA\to AB$?} Para cada $f$, testa-se $R\cup\{basicQA\to AB,\ f\}$; UNSAT = morta. \textbf{Sim: a licença básica}. Ela exclui multimedia, logo obriga a $basicQA$, que obriga a $AB$, que exclui a licença básica.
+\end{itemize}
+
+\section{Pergunta 2: Alloy estrutural}
+\subsection{Courses (TP6)}
+\begin{aviso}{Correção do que tinhas em courses.als}
+\begin{itemize}
+\item \textbf{lume2:} escreveste \cd{teacher}; o campo chama-se \cd{teaches}.
+\item \textbf{inv6, 1.ª versão:} a ideia está certa, mas \cd{Courses} é \cd{Course} e \cd{pr} é \cd{p}.
+\item \textbf{inv6, 2.ª versão:} falta dizer que o projeto é \textbf{desse} curso (\cd{pr in c.proposes}). Como está, quem trabalha num projeto teria de estar inscrito em todos os cursos.
+\item \textbf{Certas:} inv1 (as versões não comentadas), inv2, inv3, inv4, lume, inv7, inv11 e studentProjects.
+\end{itemize}
+\end{aviso}
+\lstinputlisting{TP6/courses_resolvido.als}
+
+\subsection{Workstation (TP6)}
+\begin{aviso}{Correção do que tinhas em worstation.als}
+\textbf{inv1:} o Alloy não tem \cd{xor}. Como \cd{Human} e \cd{Robot} já são disjuntos (\cd{extends}), basta \cd{Worker = Human + Robot}.
+\end{aviso}
+\lstinputlisting{TP6/worstation_resolvido.als}
+
+\subsection{Social network (TP2 e TP4-5)}
+\lstinputlisting{TP4-5/social_network_resolvido.als}
+
+\subsection{Train station (TP2 e TP4-5)}
+\lstinputlisting{TP4-5/train_station_resolvido.als}
+
+\section{Pergunta 3: Alloy comportamental}
+\subsection{Notification (TP7)}
+\lstinputlisting{TP7/notification_resolvido.als}
+
+\subsection{Reservation (TP7)}
+\begin{aviso}{Correção do que tinhas em reservation.als}
+\begin{itemize}
+\item \textbf{cleanup:} \cd{reservations.Resource} são os \textbf{utilizadores} com reservas. Os recursos reservados são \cd{User.reservations}.
+\item \textbf{use:} \cd{u->r'} deve ser \cd{u->r}. O \cd{'} só faz sentido no que é \cd{var}.
+\item \textbf{Scenario1 e Scenario3:} falta o \cd{use} antes do \cd{cleanup}; sem recursos usados, a guarda falha.
+\item \textbf{Scenario2:} há um \cd{;} a mais no fim.
+\item \textbf{Scenario5:} é \cd{eventually}, com minúscula.
+\item \textbf{Certas:} reserve, cancel, stutter e Scenario4.
+\end{itemize}
+\end{aviso}
+\lstinputlisting{TP7/reservation_resolvido.als}
+\end{document}
