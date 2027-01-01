@@ -233,6 +233,153 @@ Juntaria a \B{atuação} à monitorização:
 \item \B{Só a média:} esconde o aquecimento da cache, a degradação e os pedidos muito lentos. Faltam o gráfico ao longo do tempo e os percentis.
 \end{itemize}
 \B{O mais importante:} falta definir que pergunta a experiência quer responder. É isso que determina a carga, o ambiente e as métricas.}
+
+\tema{5. Perguntas para treinar (do fim dos resumos)}
+\QA{Uma startup vai lançar a sua primeira aplicação. Deve usar IaaS, PaaS ou SaaS? Em que situação mudaria de opção?}{%
+\B{PaaS} para a aplicação. A equipa é pequena e deve focar-se no código.
+\begin{itemize}
+\item \B{Conveniência:} servidores, sistema operativo e ferramentas já estão prontos.
+\item \B{Elasticidade:} é o fornecedor que aumenta ou reduz as instâncias da aplicação.
+\item \B{Custo inicial baixo:} não é preciso comprar hardware.
+\end{itemize}
+\B{SaaS} para o que não é o produto da startup, como o email ou uma base de dados já gerida.
+
+\B{Mudaria para IaaS} se precisasse de mais controlo, por exemplo instalar software que a plataforma não suporta. O preço é ter de gerir o sistema operativo e a elasticidade.
+
+\B{Ponto crítico:} na PaaS há \B{perda de controlo}. A afinação e a monitorização ficam limitadas às ferramentas da plataforma e, se o fornecedor falhar, a aplicação também falha.}
+\QA{Compare replicação com erasure codes. Qual usaria para dados muito acedidos e qual usaria para arquivo?}{%
+\begin{itemize}
+\item \B{Replicação com 3 cópias:} tolera \B{2 falhas} e ocupa \B{3 vezes} o espaço. É simples, e as leituras distribuem-se pelas cópias.
+\item \B{Erasure codes} (Reed-Solomon, $k=6$, $m=3$): 6 blocos de dados e 3 de paridade. Tolera \B{3 falhas} e ocupa só \B{1,5 vezes} o espaço, porque $9/6 = 1{,}5$.
+\end{itemize}
+\B{Custo dos erasure codes:} gastam CPU a calcular a paridade. Para recuperar um bloco perdido é preciso ler outros 6, enquanto na replicação basta copiar uma réplica.
+
+\B{Dados muito acedidos: replicação.} Importa a latência, e a recuperação é rápida.
+
+\B{Arquivo: erasure codes.} São muitos dados e raramente lidos, por isso a poupança de espaço compensa o custo de CPU.}
+\QA{Porque é que a média não chega para avaliar a latência de um sistema? O que usaria em vez dela?}{%
+A média resume tudo num número e \B{esconde a forma} dos resultados:
+\begin{itemize}
+\item \B{Warmup:} os primeiros pedidos são lentos, porque a cache ainda está vazia.
+\item \B{Degradação:} o sistema piora com o tempo, por exemplo com uma fuga de memória.
+\item \B{Cauda longa:} poucos pedidos muito lentos, por exemplo numa pausa do garbage collector.
+\item \B{Bimodal:} dois grupos de tempos. A média fica no meio, num valor que quase nenhum pedido teve.
+\end{itemize}
+\B{O que faria, por ordem:}
+\begin{enumerate}
+\item Ver os resultados \B{ao longo do tempo}, para detetar warmup e degradação.
+\item Ver a \B{ECDF}, para ler a mediana e os percentis e verificar SLAs.
+\item Só depois \B{resumir}, com percentis altos e intervalos de confiança.
+\end{enumerate}}
+\QA{``Se um sistema tem débito alto, então tem latência baixa.'' Concorda?}{%
+\B{Não.} A fórmula \B{RT = 1/débito} só é válida se o sistema estiver 100\% ocupado com exatamente um pedido de cada vez. Com pedidos em paralelo e em fila, a relação depende da fase:
+\begin{itemize}
+\item \B{Idle:} o débito sobe e a latência fica baixa. Só aqui a frase parece verdadeira.
+\item \B{Perto da capacidade:} o débito é alto, mas a latência \B{também sobe}, porque os pedidos esperam.
+\item \B{Overload:} a latência dispara e o débito desce.
+\end{itemize}
+\B{Exemplo: batching.} Juntar 100 escritas e gravá-las de uma vez aumenta o débito. Mas a primeira escrita tem de esperar pelas outras, e a sua latência piora.
+
+\B{Conclusão:} devem medir-se as duas métricas, com carga crescente.}
+\QA{Num centro de dados há uma base de dados com dados sensíveis e uma aplicação que lê muitos ficheiros pequenos. Como é que o Software-Defined Storage ajuda a servir bem as duas?}{%
+\B{Problema:} o caminho de I/O é longo e cada componente tem funcionalidades \B{fixas}. A mesma configuração não serve bem as duas aplicações.
+
+\B{Com SDS}, cada aplicação recebe o que precisa:
+\begin{itemize}
+\item \B{Data plane:} as etapas programáveis aplicam \B{cifra} aos pedidos da base de dados e \B{cache} aos ficheiros pequenos.
+\item \B{Control plane:} tem visão global e configura as etapas segundo \B{políticas}. Por exemplo, dá prioridade à base de dados quando o disco está sobrecarregado (\B{QoS}).
+\end{itemize}
+\B{Vantagem:} se as necessidades mudarem, muda-se a política, sem trocar o sistema de armazenamento.
+
+\B{Ponto crítico:} há mais um sistema para gerir, e o control plane tem de ser \B{distribuído} para não ser ponto único de falha.}
+\QA{O que é a idempotência? Porque é que, para gerir muitos servidores, o Ansible é melhor do que um script shell?}{%
+\B{Idempotência:} executar uma ou várias vezes dá o \B{mesmo resultado}. A tarefa só faz alterações se o servidor for diferente do estado desejado.
+\begin{itemize}
+\item \B{Script shell:} diz \B{como} fazer, passo a passo. Para o repetir em segurança, é preciso programar todas as verificações à mão.
+\item \B{Ansible:} diz \B{o estado} que se quer. Os módulos verificam o que já está feito.
+\end{itemize}
+\needspace{3\baselineskip}
+\B{Vantagens:}
+\begin{itemize}
+\item Corrige o \B{configuration drift}: volta-se a correr o playbook e os servidores ficam iguais.
+\item É \B{reprodutível}: o mesmo playbook serve para um servidor novo ou antigo.
+\item O \B{inventory} permite aplicá-lo a muitos servidores por grupos, via SSH e sem instalar agentes.
+\end{itemize}
+\B{Limite:} o Ansible só corrige quando é executado. Não vigia os servidores como o Kubernetes faz com os Pods.}
+\QA{Um hospital deve guardar os dados clínicos numa cloud pública? Que alternativa proporia?}{%
+\B{Em princípio não}, ou só depois de confirmar que a lei o permite.
+\begin{itemize}
+\item \B{Privacidade:} os dados ficam com terceiros e podem ser expostos por ataques externos ou internos.
+\item \B{Lei:} o RGPD ou a HIPAA podem impedir o uso de serviços de terceiros para estes dados.
+\item \B{Segurança:} a aplicação é, no máximo, tão segura como o fornecedor.
+\end{itemize}
+\B{Alternativa: cloud privada}, por exemplo com \B{OpenStack}, no centro de dados do hospital. Mantém a gestão fácil das VMs, e os dados não saem da instituição. O custo é comprar e manter o hardware, e a elasticidade fica limitada às máquinas que existem.
+
+\B{Solução mista:} dados clínicos na cloud privada, e o que não é sensível, como o site, na pública.
+
+\B{Se usasse a pública:} cifrava os dados no cliente, ficava com as chaves e controlava os acessos. Isto reduz o risco, mas não substitui o cumprimento da lei.}
+\QA{Desenhe um sistema que escale automaticamente uma aplicação web. Indique o papel de cada componente.}{%
+\B{Monitorização: saber o que se passa}
+\begin{enumerate}
+\item \B{Observação:} mede o CPU e o tempo de resposta de cada réplica (Beats).
+\item \B{Recolha:} junta e normaliza os dados de todos os nós (Logstash).
+\item \B{Análise:} guarda os dados e calcula, por exemplo, a média de CPU dos últimos minutos (Elasticsearch).
+\item \B{Apresentação:} mostra dashboards e alarmes à equipa (Kibana).
+\end{enumerate}
+\B{Atuação: agir}
+\begin{enumerate}
+\item \B{Política:} ``CPU acima de 70\% durante 2 minutos: acrescentar réplicas. Abaixo de 30\%: retirar''.
+\item \B{Orquestrador:} decide quantas réplicas e em que nós.
+\item \B{Atuador:} executa, por exemplo mudando o número de réplicas do Deployment. O \B{Service} passa a distribuir os pedidos também pelas novas.
+\end{enumerate}
+\B{Cuidados:}
+\begin{itemize}
+\item Definir um \B{mínimo e um máximo} de réplicas, para haver redundância e controlar o custo.
+\item Funciona bem na camada \B{sem estado}. Se o gargalo for a base de dados, mais réplicas da aplicação não resolvem e podem até piorar.
+\end{itemize}}
+\QA{Numa aplicação multi-tier, porque é que a computação é mais fácil de replicar do que o estado persistente?}{%
+\B{Computação sem estado:} qualquer cópia dá a mesma resposta. Basta lançar mais réplicas e distribuir os pedidos. Se uma falhar, outra continua, e nada se perde.
+
+\B{Estado persistente:} cada escrita tem de chegar a \B{todas as cópias}, e estas têm de ficar \B{consistentes}. Isso exige um protocolo de sincronização, que custa tempo e dificulta o scale-out.
+
+\B{Exemplo:} na Swap, passar o servidor aplicacional de 1 para 3 réplicas é simples. Lançar 3 bases de dados sem sincronização daria respostas diferentes conforme a réplica.
+
+\B{Atenção:} para haver disponibilidade é preciso tratar de \B{todas} as camadas. Se a base de dados for única, a aplicação para quando ela falha.}
+\QA{Compare as arquiteturas proxy e manager-worker. Qual escala melhor para armazenar ficheiros grandes?}{%
+\begin{itemize}
+\item \B{Proxy:} esconde os servidores. Os pedidos \B{e os dados} passam todos por ele.
+\item \B{Manager-worker:} o manager só trata dos \B{metadados}, ou seja, onde está cada ficheiro. Depois o cliente fala \B{diretamente} com os workers.
+\end{itemize}
+\B{Para ficheiros grandes: manager-worker.} O tráfego pesado não passa pelo manager, e podem ler-se dados de vários workers em paralelo. No proxy, a rede de um só servidor limitaria tudo.
+
+\B{Vantagem do proxy:} o cliente é mais simples, porque não precisa de conhecer os servidores.
+
+\B{Problema comum:} ambos podem ser gargalo e ponto único de falha. Resolve-se replicando-os como \B{server group}.}
+\QA{Um monitor pode ser event-driven ou usar sampling, e ser on-line ou batch. O que se ganha e perde em cada escolha? O que usaria para: a) detetar acessos indevidos; b) acompanhar o uso de CPU de um cluster?}{%
+São duas decisões independentes.
+
+\B{Que eventos se observam:}
+\begin{itemize}
+\item \B{Event-driven:} todos. Mais exato, mas com mais overhead.
+\item \B{Sampling:} só alguns, por exemplo a cada 10 ms. Menos overhead, mas pode falhar eventos.
+\end{itemize}
+\B{Quando ficam disponíveis:}
+\begin{itemize}
+\item \B{On-line:} logo. Dá tempo real, mas custa mais.
+\item \B{Batch:} em grupos. Melhor desempenho, mas com atraso.
+\end{itemize}
+\B{a) Event-driven e on-line.} Um único acesso indevido não pode escapar, e é preciso reagir depressa.
+
+\B{b) Sampling e batch.} O CPU varia de forma contínua, por isso bastam amostras, e alguns segundos de atraso não fazem diferença. Se estes dados servissem para escalar automaticamente, o atraso teria de ser curto.}
+\QA{Um servidor tem um débito de 200 pedidos/s. Pode concluir-se que cada pedido demora 5~ms?}{%
+\B{Não.} A conta $1/200 = 5$ ms só é válida se o servidor estiver \B{100\% ocupado} e tratar \B{exatamente um} pedido de cada vez.
+
+\B{Dois contraexemplos} com os mesmos 200 pedidos/s:
+\begin{itemize}
+\item \B{Paralelismo:} o servidor trata 20 pedidos ao mesmo tempo e cada um demora 100 ms. O débito é $20 / 0{,}1 = 200$ pedidos/s.
+\item \B{Pouca carga:} só chegam 200 pedidos/s e cada um demora 1 ms. O servidor está parado a maior parte do tempo.
+\end{itemize}
+\B{Conclusão:} o débito não permite calcular a latência. É preciso \B{medir as duas}, com várias cargas.}
 }
 
 \begin{document}
