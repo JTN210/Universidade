@@ -1,0 +1,255 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage[sfdefault]{atkinson}
+\usepackage{microtype}
+\linespread{1.15}
+\usepackage[margin=2cm]{geometry}
+\usepackage{enumitem,xcolor,needspace}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=1pt,topsep=2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{3em}
+\newcommand{\B}[1]{\textbf{#1}}
+\newcounter{n}
+
+\title{\textbf{ASCN: perguntas estilo teste}\\[2pt]\large Primeiro as perguntas, depois as respostas}
+\author{}
+\date{}
+
+% O conteúdo está escrito uma só vez e é impresso duas: só perguntas, depois com respostas.
+\newcommand{\conteudo}{%
+\tema{1. Arquiteturas distribuídas, DevOps e Ansible}
+\QA{Uma loja online corre num único servidor, com a aplicação e a base de dados. a) Como a prepararia para um pico de clientes? b) A sua solução também protege contra a falha do servidor?}{%
+\B{a)} Há duas opções. \B{Scale-up} é dar mais recursos ao servidor: é mais simples, mas tem um limite físico. \B{Scale-out} é acrescentar mais servidores: cresce mais, mas obriga a distribuir a aplicação e os dados. Para um pico grande eu escolheria o scale-out, replicando a aplicação, que é mais fácil de replicar do que a base de dados.
+
+\B{b)} Só com \B{redundância}. O scale-up continua com um único servidor, por isso não protege. Com replicação, se um servidor falhar, outro faz o trabalho. Só com sharding não chega: se um servidor falhar, a sua parte dos dados fica indisponível.}
+\QA{Colocou-se um proxy entre os clientes e várias réplicas de bases de dados. Indique uma vantagem e um problema desta arquitetura, e como resolveria o problema.}{%
+\B{Vantagem:} transparência. O cliente fala só com o proxy e não sabe quantos servidores existem. Isto permite replicar ou particionar os dados sem alterar os clientes.
+
+\B{Problema:} todos os pedidos passam pelo proxy. Ele pode ficar sobrecarregado e, se falhar, o serviço fica inacessível mesmo com as réplicas a funcionar.
+
+\B{Solução:} ter vários proxies, organizados como um server group. O custo é ter mais componentes para gerir e coordenar.}
+\QA{Compare as arquiteturas manager-worker e server group quanto à escalabilidade e tolerância a faltas. Dê um exemplo de uso para cada uma.}{%
+\B{Manager-worker:} o manager trata dos metadados e os workers guardam os dados. Escala bem, porque se acrescentam workers. O ponto fraco é o manager, que pode ser ponto único de falha. Exemplo: guardar ficheiros grandes, como no HDFS.
+
+\B{Server group:} todos os servidores conseguem responder e mantêm o estado sincronizado. Não há ponto único de falha, mas a coordenação dificulta o scale-out.
+
+\B{Podem combinar-se:} o manager pode ser ele próprio um server group.}
+\QA{``Uma aplicação deve ser sempre dividida em microsserviços.'' Concorda? Justifique.}{%
+\B{Não.} Os microsserviços têm vantagens: cada serviço tem uma função e escala de forma independente. Por exemplo, numa loja pode aumentar-se só o serviço de pesquisa.
+
+Mas também têm \B{custos}: é difícil decidir o tamanho de cada serviço, manter os dados consistentes entre serviços, e instalar e testar tudo.
+
+Para uma aplicação pequena, com uma equipa pequena e pouca carga, um \B{monólito} é mais simples. A divisão compensa quando as partes têm necessidades de escala diferentes.}
+\QA{Um playbook Ansible para 50 servidores falhou a meio em 3 deles. Pode voltar a executá-lo em todos? E se fosse um script shell?}{%
+\B{Com Ansible}, em princípio sim. As tarefas são \B{idempotentes}: só atuam se o estado do servidor for diferente do pretendido. Nos 47 servidores corretos nada muda, e nos 3 restantes faz-se o que falta.
+
+\B{Com um script shell} é mais arriscado. Ele repete todos os comandos. Por exemplo, \texttt{useradd} dá erro se o utilizador já existir.
+
+\B{Limite:} a idempotência depende dos módulos. Se o playbook usar o módulo \texttt{shell} com comandos próprios, essa idempotência perde-se.}
+\QA{Tem de configurar o nginx em servidores com números de CPUs diferentes, e reiniciá-lo só quando a configuração mudar. Que mecanismos do Ansible usaria?}{%
+\begin{itemize}
+\item \B{Facts:} dão informação sobre cada servidor, como \texttt{ansible\_processor\_vcpus}.
+\item \B{Template (Jinja2):} um único ficheiro de configuração com variáveis, preenchido com os facts de cada servidor. Evita ter um ficheiro por máquina.
+\item \B{Handler:} a tarefa do template faz \texttt{notify}, e o handler reinicia o nginx só se o ficheiro mudou. Evita paragens desnecessárias.
+\item \B{Role:} junta tudo isto num componente reutilizável.
+\end{itemize}}
+\QA{O que é um servidor ``snowflake'' e de que forma a Infrastructure as Code evita que apareça?}{%
+É um servidor configurado \B{à mão} ao longo do tempo, que ficou diferente de todos os outros. Ninguém sabe exatamente o que tem, por isso ninguém o consegue recriar e há receio de lhe mexer. Esse afastamento gradual chama-se \B{configuration drift}.
+
+Com Infrastructure as Code, o hardware, o software e a configuração são definidos em \B{scripts guardados no Git}. Assim, a instalação é repetível, há histórico das alterações, e um servidor com problemas pode ser destruído e recriado igual.
+
+\B{Limite:} só funciona se ninguém fizer alterações à mão fora dos scripts.}
+
+\tema{2. Cloud, máquinas virtuais, containers e Kubernetes}
+\QA{Uma startup com dois programadores quer lançar uma aplicação web em Python. Um hospital quer guardar registos clínicos com software antigo. Que modelo (IaaS, PaaS, SaaS) recomendaria a cada um?}{%
+\B{Startup: PaaS.} A equipa foca-se no código, e a plataforma trata dos servidores e da elasticidade. O preço é ter menos controlo e ficar limitado às ferramentas da plataforma.
+
+\B{Hospital: IaaS.} O IaaS facilita a instalação de software antigo, porque se controla o sistema operativo da VM. No entanto, os dados clínicos são sensíveis, e leis como o RGPD (GDPR) podem impedir o uso de serviços de terceiros. Nesse caso a solução seria uma \B{cloud privada}.}
+\QA{Quem é o responsável pela elasticidade em IaaS, PaaS e SaaS? Que consequência tem isso para o utilizador?}{%
+\begin{itemize}
+\item \B{IaaS:} o utilizador. Aumenta ou reduz recursos à mão ou com ferramentas de terceiros.
+\item \B{PaaS:} o fornecedor. Normalmente escala o número de instâncias da aplicação.
+\item \B{SaaS:} o próprio serviço, em geral de forma automática.
+\end{itemize}
+\B{Consequência:} quanto mais se sobe para SaaS, menos trabalho há, mas também menos controlo. Em IaaS, uma má decisão do utilizador deixa a aplicação lenta ou faz pagar por recursos parados.}
+\QA{Distinga hypervisors de tipo 1 e de tipo 2. Qual usaria num centro de dados e qual usaria no seu portátil?}{%
+\begin{itemize}
+\item \B{Tipo 1:} corre diretamente no hardware, como um pequeno sistema operativo otimizado para virtualização. Tem melhor desempenho, mas costuma exigir suporte específico do hardware.
+\item \B{Tipo 2:} corre em cima de um sistema operativo normal. Tem pior desempenho, porque esse sistema não foi otimizado para virtualizar.
+\end{itemize}
+\B{Escolha:} tipo 1 no centro de dados, onde o servidor só serve para executar VMs e o desempenho conta. Tipo 2 no portátil, por exemplo VirtualBox, porque continuo a precisar do meu sistema operativo.}
+\QA{Um fornecedor vai executar o código de clientes que não confiam uns nos outros. Deve isolá-los com containers ou VMs?}{%
+\B{VMs}, se a segurança for a prioridade. Os containers partilham o kernel do servidor. Uma falha no kernel pode permitir que um cliente afete os outros. Cada VM tem o seu próprio sistema operativo, por isso o isolamento é mais forte.
+
+\B{O custo:} as VMs são mais pesadas, demoram mais a arrancar e aproveitam pior os recursos.
+
+\B{Alternativa:} uma VM por cliente, com os containers lá dentro. Obtém-se isolamento entre clientes e leveza dentro de cada um.}
+\QA{Explique o papel dos namespaces e dos control groups nos containers. O que aconteceria se só existissem namespaces?}{%
+\B{Namespaces: isolam.} Definem o que cada container consegue ver, como a rede e o sistema de ficheiros.
+
+\B{Control groups: limitam.} Definem quanto cada container pode gastar de disco, CPU, RAM e rede.
+
+\B{Só com namespaces}, um container não veria os outros, mas podia consumir toda a memória ou CPU do servidor, fazendo com que os restantes ficassem lentos ou até falhassem. Haveria isolamento de visibilidade, mas não de desempenho.}
+\QA{Uma base de dados corre num container. O container foi removido e os dados perderam-se. Explique porquê e como evitaria em Docker e em Kubernetes.}{%
+\B{Porquê:} o sistema de ficheiros interno do container é efémero. É apagado quando o container é removido.
+
+\B{Em Docker:} guardar os dados num \B{volume}, gerido pelo Docker, ou num \B{bind mount}, que é uma diretoria qualquer do servidor. O volume é mais seguro, porque o bind mount pode ser acedido por qualquer processo do servidor.
+
+\B{Em Kubernetes:} o Pod usa um \B{PersistentVolumeClaim (PVC)}, que é um pedido de armazenamento. O PVC é ligado a um \B{PersistentVolume (PV)}, que é o armazenamento real. A \B{StorageClass} define o tipo, por exemplo rápido ou lento. Os dados continuam lá mesmo que o Pod termine.
+
+\B{Limite:} um volume persistente não é um backup. Se os dados forem apagados por erro, perdem-se na mesma.}
+\QA{Um Deployment define 3 réplicas de um Pod. Um dos nós do cluster falha. Descreva o que acontece e que componentes do Kubernetes intervêm.}{%
+\begin{enumerate}
+\item O estado desejado, 3 réplicas, está guardado no \B{etcd}.
+\item O \B{Controller Manager} deteta que há menos réplicas do que o pedido, e o \B{ReplicaSet} cria um novo Pod.
+\item O \B{Scheduler} escolhe um nó disponível para esse Pod.
+\item O \B{kubelet} desse nó arranca os containers.
+\item O \B{Service} encaminha os pedidos só para os Pods que estão a funcionar.
+\end{enumerate}
+\B{Ideia principal:} o Kubernetes é \B{declarativo}. Diz-se o que é que se quer, e ele corrige as diferenças.
+
+\B{Limite:} isto repõe Pods, não os dados. Se o Pod tiver estado, é preciso armazenamento persistente acessível a partir do novo nó.}
+\QA{Tem uma aplicação web e uma base de dados em Kubernetes. Que tipo de Service usaria para cada uma, e porque não basta usar os IPs dos Pods?}{%
+\B{Base de dados: ClusterIP.} Só fica acessível dentro do cluster. Quem precisa dela é a aplicação, por isso expô-la para fora seria um risco sem benefício.
+
+\B{Aplicação web: LoadBalancer.} Expõe a aplicação aos utilizadores e distribui os pedidos. NodePort também funciona, mas obriga a usar o IP de um nó e uma porta fixa.
+
+\B{Porque não o IP dos Pods:} os Pods são recriados e passam a ter outro IP. O Service dá um ponto de acesso estável a um grupo de Pods.}
+
+\tema{3. Armazenamento}
+\QA{Um hospital tem de guardar: a) exames com mais de 10 anos, raramente consultados; b) a base de dados de consultas em uso. Que tipo de carga é cada uma e que tipo de armazenamento usaria?}{%
+\B{a) Arquivo.} Escreve-se uma vez, em sequência, e quase nunca se lê. Importa o débito e o preço, não a latência. Usaria \B{tape}, que é fiável e barata. O facto de ser má em acessos aleatórios não é um problema aqui.
+
+\B{b) Armazenamento primário.} Há muitas leituras e escritas pequenas, aleatórias e com atualizações frequentes. A latência é crítica. Usaria um \B{SSD}, que é mais caro mas muito mais rápido em acessos aleatórios. A RAM serviria de cache, nunca como único local, porque é volátil.}
+\QA{Distinga as interfaces de blocos, ficheiros e objetos. Indique a mais adequada para: o disco de uma VM, uma pasta partilhada entre servidores e milhões de fotografias.}{%
+\begin{itemize}
+\item \B{Blocos:} os dados são um conjunto de blocos, tal como num disco. Adequada para o \B{disco de uma VM}.
+\item \B{Ficheiros:} os dados estão em ficheiros e diretorias. Adequada para a \B{pasta partilhada}.
+\item \B{Objetos:} cada objeto tem uma chave e um conteúdo. Adequada para \B{milhões de fotografias}, porque escala muito bem e não precisa de hierarquia.
+\end{itemize}
+\B{Limite dos objetos:} não são bons para alterar pequenas partes de um ficheiro, porque se trabalha com o objeto inteiro.}
+\QA{Uma empresa usa um único servidor NFS, partilhado por centenas de máquinas. Que problemas pode ter? Que vantagens traria usar um sistema distribuído como o HDFS ou o Ceph?}{%
+\B{Problemas:} o NFS segue o modelo cliente-servidor. Todos os pedidos vão ao mesmo servidor, que pode saturar em rede ou disco. Se falhar, ninguém acede aos dados.
+
+\B{Vantagens do sistema distribuído:} os dados são particionados e replicados por muitos servidores. Isto aumenta a capacidade e o débito, e tolera falhas. Os clientes perguntam aos servidores de metadados onde estão os dados, e depois falam diretamente com os servidores de dados.
+
+\B{Custo:} é mais complexo de instalar e gerir. Para poucas máquinas, o NFS pode ser suficiente.}
+\QA{Caching e data locality melhoram ambos o desempenho. Qual é a diferença? Indique um risco de caching.}{%
+\B{Caching:} aproxima os dados de quem os usa, ou coloca-os num meio mais rápido, como RAM.
+
+\B{Data locality:} aproxima a computação dos dados. O processamento corre no servidor que já os tem. Exemplo: HBase com HDFS. Compensa quando os dados são tão grandes que é mais barato mover o programa do que os dados.
+
+\B{Risco de caching:} se uma escrita estiver só em RAM e o servidor falhar, perde-se. Além disso, a cópia em cache pode ficar desatualizada em relação ao original.}
+\QA{Vai guardar backups diários de 100 VMs com o mesmo sistema operativo. Usaria compressão ou deduplicação?}{%
+\B{Principalmente deduplicação.} As VMs partilham muitos ficheiros e blocos iguais, e de um dia para o outro pouco muda. A deduplicação guarda cada bloco repetido uma só vez, por isso a poupança é grande.
+
+\B{A compressão} remove redundância no conteúdo e é normalmente usada em dados que já não vão mudar. Pode juntar-se à deduplicação, comprimindo os blocos únicos que restam.
+
+\B{Custos:} ambas gastam CPU, e a deduplicação precisa de um índice dos blocos. Além disso, se um bloco partilhado se estragar, afeta todos os backups que o usam, por isso convém duplicá-lo.}
+\QA{Uma aplicação envia dados clínicos para armazenamento na cloud, que cifra os dados em disco. Isto é suficiente para os proteger?}{%
+\B{Não.} Cifrar em disco (\B{encryption at rest}) protege se alguém roubar ou copiar o disco. Mas os dados podem ser lidos antes de lá chegarem.
+
+Falta:
+\begin{itemize}
+\item \B{Encryption in transit:} cifrar os dados no cliente antes de os enviar pela rede. Protege contra quem escuta a rede.
+\item \B{Controlo de acessos:} garantir que só utilizadores autorizados leem os dados. Quem entrar com uma conta válida recebe os dados já decifrados.
+\end{itemize}
+\B{Ponto crítico:} se o fornecedor guardar as chaves, é preciso confiar nele. Se a cifra for feita no cliente e só ele tiver a chave, o fornecedor não consegue ler os dados.}
+\QA{O que é Software-Defined Storage e que problema resolve? Explique o papel do data plane e do control plane.}{%
+\B{Problema:} num centro de dados, um pedido de I/O passa por muitas camadas, cada uma com funcionalidades fixas. Mas cada aplicação precisa de uma combinação diferente, por exemplo cifra para dados sensíveis ou cache para ficheiros pequenos.
+
+\B{Solução:} separar quem trata os dados de quem decide.
+\begin{itemize}
+\item \B{Data plane:} está no caminho dos pedidos. É feito de etapas programáveis, como cache, compressão e cifra.
+\item \B{Control plane:} é o cérebro. Tem visão global e configura as etapas segundo políticas, por exemplo dar prioridade a uma aplicação.
+\end{itemize}
+\B{Ponto crítico:} o control plane é logicamente centralizado, mas deve ser distribuído na prática, para escalar e não ser ponto único de falha.}
+
+\tema{4. Monitorização e benchmarking}
+\QA{Que técnica de observação (passiva, instrumentação ou probing) usaria para: a) saber se um site está acessível; b) saber que ficheiros uma aplicação abre; c) analisar o tráfego de rede?}{%
+\B{a) Probing.} O monitor interage com o sistema e vê se responde, por exemplo com um ping ou um pedido HTTP periódico. Um site parado não avisa que está em baixo, por isso é preciso perguntar.
+
+\B{b) Instrumentação.} Usa-se strace ou eBPF para observar as chamadas ao sistema. Dá muito detalhe, mas acrescenta overhead.
+
+\B{c) Observação passiva.} Um network sniffer vê os pacotes sem alterar a aplicação. O limite é que, se o tráfego estiver cifrado, não se vê o conteúdo.}
+\QA{Na recolha de métricas, compare as abordagens push e pull. Qual escolheria para centenas de containers que arrancam e terminam a toda a hora?}{%
+\B{Push:} quem observa envia os eventos para a camada de recolha.
+
+\B{Pull:} a camada de recolha vai buscar os eventos a quem observa.
+
+\B{Escolha: push.} Um container que vive poucos segundos pode terminar antes de o sistema de pull passar por ele. Com push, envia os dados assim que os tem, e a recolha não precisa de conhecer a lista de containers.
+
+\B{Desvantagem do push:} se todos enviarem ao mesmo tempo, podem sobrecarregar a recolha. Com pull, é o coletor que controla o ritmo.}
+\QA{Indique as quatro camadas de um sistema de monitorização e associe-lhes as ferramentas do Elastic Stack. O que se perde se a recolha não normalizar os dados?}{%
+\begin{enumerate}
+\item \B{Observação:} ver os eventos. \B{Beats}.
+\item \B{Recolha:} juntar e normalizar. \B{Beats e Logstash}.
+\item \B{Análise:} guardar, indexar e analisar. \B{Elasticsearch}.
+\item \B{Apresentação:} dashboards, relatórios e alarmes. \B{Kibana}.
+\end{enumerate}
+\B{Sem normalização:} os dados não são comparáveis. Se um servidor medir em segundos e outro em milissegundos, ou os relógios não estiverem sincronizados, a ordem dos eventos fica errada e as conclusões também.}
+\QA{``Um monitor que recolhe eventos de vários servidores é um monitor distribuído.'' Concorda?}{%
+\B{Não necessariamente.} São duas coisas diferentes:
+\begin{itemize}
+\item \B{Âmbito:} o que é observado, ou seja, um nó ou um cluster.
+\item \B{Desenho:} onde corre o serviço de monitorização, ou seja, num só nó (centralizado) ou em vários (distribuído).
+\end{itemize}
+A frase descreve um \B{âmbito} distribuído. O serviço pode estar todo num único servidor, e nesse caso o desenho é centralizado.
+
+\B{Porque importa:} um serviço centralizado é mais simples, mas pode saturar com muitos servidores e falhar, e se ele próprio falhar fica-se sem monitorização. Para um cluster grande é preferível um desenho distribuído.}
+\QA{Uma aplicação web fica lenta quando o CPU passa dos 80\%. Como usaria a monitorização para reagir automaticamente? Que cuidado teria?}{%
+Juntaria a \B{atuação} à monitorização:
+\begin{itemize}
+\item \B{Política:} ``se o CPU passar de 80\%, acrescentar réplicas''.
+\item \B{Orquestrador:} decide a melhor forma de a cumprir, por exemplo quantas réplicas e em que servidores.
+\item \B{Atuador:} executa a decisão, criando as réplicas.
+\end{itemize}
+\B{Cuidado:} não reagir a picos de poucos segundos, senão o sistema passa o tempo a criar e destruir réplicas. Convém exigir que o valor se mantenha algum tempo, e usar um limite mais baixo para voltar a reduzir.}
+\QA{Num benchmark, com carga crescente, obteve estes resultados (débito em pedidos/s; tempo de resposta): 100 e 5 ms; 200 e 6 ms; 390 e 20 ms; 450 e 90 ms; 380 e 400 ms. Identifique as fases do sistema e a sua capacidade.}{%
+\begin{itemize}
+\item \B{Idle} (100 e 200 pedidos/s): o débito duplica e o tempo quase não muda. Há recursos livres.
+\item \B{Perto da capacidade} (390 e 450): o débito ainda cresce, mas o tempo de resposta sobe muito, porque os pedidos começam a esperar.
+\item \B{Overload} (380 e 400 ms): o débito desce e o tempo dispara. Os recursos estão saturados.
+\end{itemize}
+\B{Capacidade:} cerca de \B{450 pedidos/s}, o débito máximo medido. Mas não operaria aí. Trabalharia perto dos 390, onde o tempo de resposta é mais baixo e há margem para picos.}
+\QA{O sistema A responde a todos os pedidos em 100 ms. O sistema B responde a 90\% em 50 ms e a 10\% em 550 ms. Qual é melhor? O SLA exige 95\% dos pedidos abaixo de 150 ms.}{%
+\B{A média não ajuda:} é 100 ms nos dois. Em B, $0{,}9 \times 50 + 0{,}1 \times 550 = 100$ ms.
+
+\B{Pelo SLA, A é melhor.} Em A, 100\% dos pedidos ficam abaixo de 150 ms. Em B são só 90\%, por isso falha o SLA.
+
+\B{Mas depende do objetivo:} a mediana de B é 50 ms, metade da de A. Se o SLA pedisse 80\% abaixo de 150 ms, ambos cumpriam e B serviria mais depressa a maioria dos utilizadores.
+
+\B{Conclusão:} deve olhar-se para a \B{distribuição}, e não só para a média. Em B, investigaria a causa dos dois grupos de tempos, por exemplo pedidos que falham a cache.}
+\QA{Um colega avaliou uma base de dados no seu portátil. Executou o teste uma vez, com o cliente na mesma máquina e só leituras, e apresentou a média. Critique a experiência.}{%
+\begin{itemize}
+\item \B{Uma execução:} pode ter sido um caso anormal. Deve repetir-se várias vezes e indicar a variação, por exemplo desvio padrão ou intervalos de confiança.
+\item \B{Ambiente irrealista:} um portátil não representa o servidor de produção. O hardware e as versões de software devem ser documentados, para outros poderem repetir.
+\item \B{Cliente na mesma máquina:} compete com a base de dados por CPU e memória, e esconde o custo de rede.
+\item \B{Só leituras:} não é representativo se a aplicação também escreve.
+\item \B{Só a média:} esconde o aquecimento da cache, a degradação e os pedidos muito lentos. Faltam o gráfico ao longo do tempo e os percentis.
+\end{itemize}
+\B{O mais importante:} falta definir que pergunta a experiência quer responder. É isso que determina a carga, o ambiente e as métricas.}
+}
+
+\begin{document}
+\maketitle
+\vspace{-3em}
+Tenta responder a cada pergunta numa folha, sem ver a solução. No PDF, clica em \B{[resposta]} para saltar para ela e em \B{[voltar]} para regressar.
+
+\section*{Parte 1: Perguntas}
+\addcontentsline{toc}{section}{Parte 1: Perguntas}
+\newcommand{\tema}[1]{\needspace{5\baselineskip}\subsection*{#1}}
+\newcommand{\QA}[2]{\stepcounter{n}\begin{minipage}{\textwidth}\hypertarget{q\then}{}\B{\then.} #1 \hfill\hyperlink{r\then}{\textcolor{blue!60!black}{\small[resposta]}}\end{minipage}\par\vspace{9pt}}
+\conteudo
+
+\newpage
+\setcounter{n}{0}
+\section*{Parte 2: Respostas}
+\addcontentsline{toc}{section}{Parte 2: Respostas}
+\renewcommand{\QA}[2]{\stepcounter{n}\needspace{6\baselineskip}\medskip\hypertarget{r\then}{}{\color{red!65!black}\B{\then.\ #1}} \hyperlink{q\then}{\textcolor{blue!60!black}{\small[voltar]}}\par #2\par}
+\conteudo
+\end{document}
