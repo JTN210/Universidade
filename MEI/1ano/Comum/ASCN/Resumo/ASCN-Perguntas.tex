@@ -15,7 +15,7 @@
 \newcommand{\B}[1]{\textbf{#1}}
 \newcounter{n}
 
-\title{\textbf{ASCN: perguntas estilo teste}\\[2pt]\large Perguntas, respostas e resumo para memorizar}
+\title{\textbf{ASCN: perguntas estilo teste}\\[2pt]\large Perguntas, respostas, resumo para memorizar e teste modelo}
 \author{}
 \date{}
 
@@ -835,5 +835,119 @@ Tenta responder a cada pergunta numa folha, sem ver a solução. No PDF, clica e
 \item \B{IaaS:} é apenas hardware virtualizado. Tu instalas o SO, o runtime e a aplicação.
 \item \B{PaaS:} o que instalas é a aplicação. Os recursos ficam transparentes, e a plataforma dá ambiente de desenvolvimento, linguagens e APIs.
 \item \B{SaaS:} software completo como serviço, sem deployment nenhum.
+\end{itemize}
+
+\newpage
+\section*{Parte 4: Teste modelo completo}
+\addcontentsline{toc}{section}{Parte 4: Teste modelo completo}
+\newcommand{\TP}[2]{\needspace{6\baselineskip}\medskip{\color{red!65!black}\B{Pergunta #1. #2}}\par}
+\B{Duração:} 1h30, cerca de 20 minutos por pergunta. Justifique todas as respostas. As soluções começam na página seguinte.
+
+\TP{1}{Arquiteturas distribuídas}
+Uma empresa tem milhares de servidores que leem a sua configuração num serviço central. A configuração é pequena e muda poucas vezes, mas se o serviço falhar nenhum servidor consegue arrancar.
+
+\B{a)} Que arquitetura usaria para este serviço: proxy, manager-worker ou server group?
+
+\B{b)} A empresa quer usar a mesma arquitetura para guardar milhões de vídeos. Concorda?
+
+\TP{2}{Containers, VMs e Kubernetes}
+Uma loja online corre em containers num cluster Kubernetes. A empresa passou a executar no mesmo cluster um programa que gera relatórios. Desde então, a loja fica lenta sempre que os relatórios são gerados.
+
+\B{a)} Se os containers estão isolados, como é que isto é possível? Indique dois mecanismos para resolver o problema.
+
+\B{b)} Um colega propõe passar cada aplicação para a sua própria VM. Indique uma vantagem e uma desvantagem desta proposta.
+
+\TP{3}{Armazenamento}
+Uma plataforma de vídeos guarda três tipos de dados: vídeos recentes, vistos por muita gente; vídeos antigos, quase nunca vistos; e uma base de dados com contas e comentários.
+
+\B{a)} Para cada tipo, indique a interface de armazenamento (blocos, ficheiros ou objetos) e a forma de proteger os dados contra falhas.
+
+\B{b)} Para poupar dinheiro, a empresa pensa guardar os vídeos nos computadores dos utilizadores, num sistema peer-to-peer. Indique dois desafios desta opção e o seu impacto na arquitetura.
+
+\TP{4}{Benchmarking e monitorização}
+Comparou duas versões de uma aplicação web. A tabela mostra o débito e o percentil 95 do tempo de resposta (p95). O SLA exige 95\% dos pedidos abaixo de 200 ms. O pico atual é de 500 pedidos/s e espera-se que chegue aos 750.
+\begin{center}
+\begin{tabular}{rrrrr}
+\B{Carga enviada} & \multicolumn{2}{c}{\B{Versão A}} & \multicolumn{2}{c}{\B{Versão B}}\\
+(pedidos/s) & débito & p95 & débito & p95\\\hline
+200 & 200 & 40 ms & 200 & 90 ms\\
+500 & 500 & 180 ms & 500 & 120 ms\\
+800 & 520 & 900 ms & 780 & 190 ms
+\end{tabular}
+\end{center}
+
+\B{a)} Que versão escolheria?
+
+\B{b)} Descobriu depois que, por engano, só a versão B foi testada com o \texttt{strace} ligado. A comparação é válida? O que faria?
+
+\newpage
+\subsection*{Soluções do teste modelo}
+São propostas de resposta. Há outras certas, desde que bem justificadas.
+
+\TP{1}{Arquiteturas distribuídas}
+\B{a) Server group.}
+\begin{itemize}
+\item \B{Disponibilidade:} todos os servidores conseguem responder. Se um falhar, os outros continuam. Não há ponto único de falha, que é o requisito principal.
+\item \B{Leituras:} quase todos os pedidos são leituras, e distribuem-se pelos vários servidores.
+\item \B{Custo aceitável:} as escritas exigem coordenação entre servidores, mas a configuração é pequena e muda pouco.
+\item \B{Porque não as outras:} um único proxy ou manager seria gargalo e ponto único de falha.
+\end{itemize}
+\B{Exemplo:} ZooKeeper.
+
+\B{b) Não.} Se todos os servidores guardassem todos os vídeos, o \B{espaço} necessário seria enorme, e sincronizar ficheiros grandes entre todos seria lento. Acrescentar servidores não aumentaria a capacidade.
+
+Usaria \B{manager-worker}: o manager guarda os metadados, e os vídeos são particionados e replicados por alguns workers. O cliente recebe os dados diretamente dos workers.
+
+\B{As duas combinam-se:} o manager pode ser um server group, porque os metadados são poucos e críticos.
+
+\TP{2}{Containers, VMs e Kubernetes}
+\B{a)} O isolamento dos \B{namespaces} é de visibilidade: um container não vê os outros. Mas todos \B{partilham o CPU, a memória e o disco} do nó. Sem limites, os relatórios podem gastar quase tudo.
+
+\B{Mecanismos:}
+\begin{itemize}
+\item \B{Control groups:} limitar o CPU e a memória do container dos relatórios. Ficam mais lentos, mas a loja não é afetada.
+\item \B{Separar por nós:} configurar o Kubernetes para o Scheduler colocar os relatórios num nó diferente do da loja. Deixam de disputar os mesmos recursos.
+\end{itemize}
+\B{Atenção:} se os relatórios lerem a mesma base de dados da loja, o gargalo pode ser ela. Nesse caso, devem ler de uma réplica.
+
+\B{b) Vantagem:} isolamento mais forte. Cada VM tem o seu sistema operativo e uma parte definida dos recursos. Uma falha no kernel de uma não afeta a outra.
+
+\B{Desvantagem:} mais peso. Há dois sistemas operativos completos, as VMs arrancam mais devagar e há a penalização do hypervisor.
+
+\B{Ponto crítico:} só por si, não garante a solução. Se as duas VMs estiverem no mesmo servidor físico e este tiver \B{overcommit}, continuam a disputar o CPU. Como as aplicações são da mesma empresa, eu começaria pelos limites da alínea a), que são mais simples.
+
+\TP{3}{Armazenamento}
+\B{a)}
+\begin{itemize}
+\item \B{Vídeos recentes: objetos, com replicação.} São ficheiros inteiros que não mudam, identificados por uma chave. Com 3 cópias, toleram-se 2 falhas e as muitas leituras distribuem-se pelas cópias.
+\item \B{Vídeos antigos: objetos, com erasure codes.} Com 6 blocos de dados e 3 de paridade, ocupam 1,5 vezes o espaço em vez de 3, e toleram 3 falhas. O custo extra de CPU importa pouco, porque quase ninguém os vê.
+\item \B{Base de dados: blocos, em SSD, com replicação.} Faz leituras e escritas pequenas e aleatórias, e precisa de latência baixa. Recalcular a paridade a cada escrita seria caro.
+\end{itemize}
+\B{b)}
+\begin{itemize}
+\item \B{Desafio 1, churn elevado:} os utilizadores ligam e desligam os computadores a toda a hora. \B{Impacto:} não pode haver nós especiais, por isso todos guardam dados e metadados, e cada vídeo precisa de muito mais cópias.
+\item \B{Desafio 2, consistência em grande escala:} com milhões de nós, é difícil garantir que todos veem os mesmos dados. \B{Impacto:} se um vídeo for apagado ou alterado, alguns nós podem continuar a mostrar a versão antiga, e a arquitetura tem de o aceitar.
+\end{itemize}
+\B{Conclusão:} manteria a base de dados no centro de dados. O peer-to-peer só faria sentido para vídeos, que não mudam, e com uma cópia garantida pela empresa.
+
+\TP{4}{Benchmarking e monitorização}
+\B{a) Versão B.}
+\begin{itemize}
+\item \B{Com 500 pedidos/s}, ambas cumprem o SLA. Mas A está a 180 ms, muito perto do limite.
+\item \B{Com 800}, A está em \B{overload}: o débito fica nos 520 e o p95 sobe para 900 ms. A sua capacidade é cerca de 520 pedidos/s, por isso não aguenta os 750 esperados.
+\item \B{B serve 780 pedidos/s} com p95 de 190 ms, ainda dentro do SLA. Mas a margem é pequena, e convém planear mais réplicas.
+\end{itemize}
+\B{Ponto crítico:} com pouca carga, A é mais rápida (40 contra 90 ms). Se o pico fosse sempre baixo, A seria a melhor escolha.
+
+\B{b) A comparação não é justa.} O \texttt{strace} interceta as chamadas ao sistema e acrescenta \B{overhead}. Só B foi prejudicada, por isso mudaram-se duas coisas ao mesmo tempo: a versão e a monitorização.
+
+\B{Efeito provável:} B deve ser ainda melhor do que os números mostram. A escolha de B mantém-se, mas a vantagem de A a 200 pedidos/s pode ser só efeito do \texttt{strace}.
+
+\B{O que faria:}
+\begin{itemize}
+\item Repetir os testes das duas versões nas \B{mesmas condições}, sem \texttt{strace}, com o mesmo hardware e a mesma carga.
+\item Executar \B{várias vezes} e indicar a variação.
+\item Monitorizar as duas com um método leve, como \B{amostragem} do CPU e da memória.
+\item \B{Documentar} a configuração, para este engano se notar mais cedo.
 \end{itemize}
 \end{document}
