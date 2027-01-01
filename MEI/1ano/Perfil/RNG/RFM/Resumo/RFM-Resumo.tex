@@ -1,0 +1,1320 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,booktabs,tabularx,array,enumitem,xcolor,needspace}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\compl}{\textcolor{gray}{(complemento)}}
+\newcommand{\B}[1]{\textbf{#1}}
+\newcounter{perg}[section]
+\newcommand{\q}[1]{\needspace{4\baselineskip}\refstepcounter{perg}\medskip
+  {\color{green!35!black}\textbf{\theperg.\ #1}}\par}
+\newtcolorbox{teste}{colback=red!4,colframe=red!60!black,fonttitle=\bfseries,title=Atenção,breakable}
+\newtcolorbox{ideia}{colback=blue!4,colframe=blue!50!black,fonttitle=\bfseries,title=Ideia-chave,breakable}
+
+\title{\textbf{Redes Fixas e Móveis}\\[2pt]\large Respostas às 103 perguntas das fichas de autoavaliação}
+\author{Acesso \textperiodcentered{} Planeamento \textperiodcentered{} MPLS \textperiodcentered{} Redes óticas \textperiodcentered{} Redes móveis}
+\date{Baseado nos slides de 2026/27, nas fichas 25/26 e nas provas de 2022}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section*{Como usar}
+\addcontentsline{toc}{section}{Como usar}
+\begin{itemize}
+  \item As respostas seguem os \B{slides deste ano}. O que está marcado com \compl{} não vem lá.
+  \item Decora as palavras a \B{negrito}: cada uma é uma ideia que a resposta deve ter.
+  \item O teste vale \B{60\%} da nota e tem mínimo de \B{8 valores}.
+  \item \B{Receita para responder}: define o conceito numa linha, explica o porquê, dá um exemplo e termina com a limitação ou o compromisso.
+  \item Se tiveres pouco tempo, começa por \B{MPLS}, \B{redes óticas} e \B{5G Core}, e acaba na \B{cábula} da última secção.
+\end{itemize}
+
+%=====================================================================
+\section{Ficha 1: Redes de acesso}
+%=====================================================================
+\q{Organização clássica de redes e as três camadas}
+\begin{itemize}
+  \item Divide a rede em \B{camadas hierárquicas}, cada uma com a sua função. Aplica-se a \B{LAN, CAN, MAN e WAN}, e também aos operadores.
+  \item \B{Acesso}: liga o \B{utilizador final}.
+  \item \B{Distribuição} (agregação ou metro): liga o acesso ao núcleo.
+  \item \B{Núcleo} (core ou backbone): transporte \B{rápido, fiável e de longa distância}.
+\end{itemize}
+
+\q{Função das redes de acesso e tecnologias}
+\begin{itemize}
+  \item Dão \B{acesso ao cliente}, seja consumidor ou empresa. É a \B{``última milha''}.
+  \item \B{Com fios}: cobre (xDSL, cabo coaxial) e \B{fibra} (FTTx).
+  \item \B{Sem fios}: Fixed Wireless, satélite, redes móveis e Wi-Fi.
+\end{itemize}
+
+\q{Funções das redes de distribuição}
+\begin{itemize}
+  \item São também chamadas redes de \B{agregação} ou \B{metro}.
+  \item \B{Ligam o acesso ao core}, juntando o tráfego de muitos acessos.
+  \item Fazem \B{routing} e \B{gestão de tráfego}.
+  \item Nas redes móveis chamam-se \B{transporte}: ligam a \B{RAN ao core}.
+\end{itemize}
+
+\q{O que distingue a rede de núcleo}
+\begin{itemize}
+  \item \B{Velocidade}: débitos muito altos, para encaminhar o mais depressa possível.
+  \item \B{Fiabilidade}: uma falha afeta muitos clientes, por isso tem \B{redundância}.
+  \item \B{Alcance}: \B{longa distância} (nacional ou internacional).
+\end{itemize}
+
+\q{Modelo acesso--distribuição--núcleo numa LAN empresarial e num datacenter}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L}
+\toprule
+Camada & LAN empresarial & Datacenter \\
+\midrule
+Acesso & Switches que ligam PCs, telefones e APs & Switches que ligam os \B{servidores} \\
+Distribuição & Agrega os switches, routing entre VLANs e políticas & Agrega os switches de acesso \\
+Núcleo & Liga edifícios e saída para a Internet & Liga as agregações e o exterior \\
+\bottomrule
+\end{tabularx}
+\end{center}
+No datacenter é hoje comum a \B{spine-leaf} (2 camadas), melhor para tráfego \B{entre servidores}. \compl
+
+\q{Tendências de evolução das redes de acesso}
+\begin{itemize}
+  \item \B{Mais largura de banda}: IPTV, vídeo, música e jogos (100, 300 Mbps ou mais).
+  \item \B{Menos latência}: por exemplo, \B{URLLC} no 5G.
+  \item \B{Mais fiabilidade}: por exemplo, \B{Multi-Link Operation (MLO)} no Wi-Fi 7.
+  \item \B{Novos casos de uso}: cobertura mundial extrema, indústria do futuro, digital twins, interações remotas avançadas e zonas seguras invisíveis.
+\end{itemize}
+
+\q{Opções de conectividade, das primeiras às atuais}
+\begin{itemize}
+  \item \B{Início}: linha telefónica com \B{modem} (até 56 kbps) e \B{ISDN} (64K+64K).
+  \item \B{xDSL}: sobre o par de cobre telefónico.
+  \item \B{Cabo}: rede híbrida fibra-coaxial (\B{HFC}), com DOCSIS.
+  \item \B{Fibra}: FTTx.
+  \item \B{Fixed Wireless}: micro-ondas ou laser.
+  \item \B{Satélite}: GEO, MEO e LEO.
+  \item \B{Redes móveis}: GSM, 3G, 4G e 5G.
+  \item \B{Sem fios locais}: Wi-Fi (802.11), Bluetooth (802.15.1) e redes corporais (802.15.6).
+\end{itemize}
+
+\q{Diferenças entre ADSL, SDSL, VDSL/VDSL2 e G.fast}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l l l l L}
+\toprule
+ & Simetria & Down / Up & Alcance & Uso \\
+\midrule
+ADSL & \B{Assimétrico} & 8 / 1 Mbps & $\sim$5,5 km & Casa \\
+ADSL2+ & Assimétrico & 24 / 3,3 Mbps & $\sim$3,7 km & Casa \\
+SDSL & \B{Simétrico} & 2,3 / 2,3 Mbps & $\sim$3 km & Empresas \\
+VDSL & Assimétrico & 52 / 16 Mbps & $\sim$1,5 km & Vídeo HD \\
+VDSL2 & Pode ser simétrico & 100 / 100 Mbps & $\sim$1,6 km & Vídeo HD, empresas \\
+G.fast & Simétrico & 1 / 1 Gbps & \B{$\sim$100 m} & Troço final em cobre \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{itemize}
+  \item \B{Regra a decorar}: mais velocidade usa \B{frequências mais altas}, que se atenuam mais, por isso o \B{alcance é menor}.
+  \item Todos usam o \B{par de cobre} já instalado. O \B{DSLAM} agrega as linhas dos clientes.
+  \item Os valores variam um pouco entre slides (por exemplo, o G.fast aparece com 100 m e com 500 m).
+\end{itemize}
+
+\q{Comparar FTTN, FTTC, FTTB, FTTH e FTTR}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L l l}
+\toprule
+ & Até onde vai a fibra & Custo & Desempenho \\
+\midrule
+FTTN & Nó do bairro; o resto é cobre & Mais baixo & Mais baixo \\
+FTTC & Armário na rua, perto de casa & Baixo & Médio \\
+FTTB & Entrada do edifício & Médio & Bom \\
+FTTH & \B{Dentro de casa}: fibra ponta a ponta & Alto & Muito bom \\
+FTTR & \B{Cada divisão} da casa & Mais alto & Máximo \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{itemize}
+  \item \B{Compromisso}: quanto mais perto chega a fibra, \B{menos cobre}, \B{melhor desempenho} e \B{maior custo}.
+  \item O mais caro é \B{abrir valas} até cada casa, não a fibra em si.
+  \item FTTN e FTTC \B{reaproveitam o cobre}. Em \B{construções novas} compensa FTTH.
+\end{itemize}
+
+\q{Fixed Wireless: características e limitações}
+\begin{itemize}
+  \item Liga \B{dois pontos fixos} por \B{micro-ondas} (1 a 300 GHz) ou \B{laser} em espaço livre.
+  \item Precisa de \B{linha de vista} entre antenas.
+  \item \B{Usos}: backhaul entre estações base, ligações ponto a ponto, satélite e radar.
+  \item \B{Limitações}: \B{chuva e nevoeiro} atenuam o sinal, obstáculos cortam a ligação, o laser exige \B{suportes muito estáveis} e o equipamento de alta frequência é \B{caro}.
+\end{itemize}
+
+\q{Evolução das redes móveis do 2G ao 5G}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L l l}
+\toprule
+Geração & O que trouxe & Débito máx. & Latência \\
+\midrule
+2G (GSM) & \B{Voz digital} e SMS; comutação de circuitos & $\sim$9,6 kbps & 600--1000 ms \\
+2.5G / 2.75G & GPRS e EDGE: \B{dados por pacotes} & 114 / 384 kbps & 300--500 ms \\
+3G (UMTS, HSPA+) & \B{Internet móvel}, videochamadas & 384 kbps a 42 Mbps & 50--300 ms \\
+4G (LTE, LTE-A) & \B{Tudo IP}, banda larga, VoLTE & 100 Mbps a 1 Gbps & 20--50 ms \\
+5G (NR) & \B{eMBB, URLLC, mMTC}, slicing, edge & 5--10 Gbps & $<$10 ms ($<$1 ms URLLC) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\q{Papel do IEEE 802.11 (Wi-Fi)}
+\begin{itemize}
+  \item É a \B{família de normas} das \B{redes locais sem fios (WLAN)}.
+  \item Liga equipamentos \B{sem cabos} em \B{áreas pequenas}: casas e empresas.
+  \item Garante \B{interoperabilidade} entre fabricantes.
+  \item \B{Limitação}: a \B{mobilidade}. Não foi feito para grandes deslocações, ao contrário das redes celulares.
+\end{itemize}
+
+\q{Comparar as gerações de Wi-Fi até ao Wi-Fi 7}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l l l l L}
+\toprule
+Geração & Norma & Bandas (GHz) & Máx. & Novidade \\
+\midrule
+Wi-Fi 1 & 802.11b & 2,4 & 11 Mbps & Primeira muito adotada (DSSS) \\
+Wi-Fi 2 & 802.11a & 5 & 54 Mbps & \B{OFDM}, menos interferência \\
+Wi-Fi 3 & 802.11g & 2,4 & 54 Mbps & Junta a velocidade do a ao alcance do b \\
+Wi-Fi 4 & 802.11n & 2,4 e 5 & 600 Mbps & \B{MIMO} \\
+Wi-Fi 5 & 802.11ac & 5 & 3,5 Gbps & \B{MU-MIMO}, canais de 80/160 MHz \\
+Wi-Fi 6 & 802.11ax & 2,4 e 5 & 9,6 Gbps & \B{OFDMA}: eficiente com muitos aparelhos \\
+Wi-Fi 6E & 802.11ax & 6 & 9,6 Gbps & Nova banda de \B{6 GHz} \\
+Wi-Fi 7 & 802.11be & 2,4, 5 e 6 & 46 Gbps & 4096-QAM, \B{MLO}, latência menor \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{itemize}
+  \item \B{Velocidade}: mais antenas, canais mais largos e modulação mais densa.
+  \item \B{Latência e eficiência}: OFDMA reparte o canal por vários utilizadores; MLO usa várias bandas ao mesmo tempo.
+\end{itemize}
+
+\q{Comparar GEO, MEO e LEO, e porque interessam os LEO}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L L}
+\toprule
+ & GEO & MEO & LEO \\
+\midrule
+Altitude & 36\,000 km & 5\,000--20\,000 km & 500--1\,500 km \\
+Latência & \B{Alta} & Média & \B{Muito baixa} ($<$100 ms) \\
+Cobertura & Muito grande & Grande & Pequena \\
+Satélites & 3 & 6 & \B{Centenas} \\
+Antena & Fixa & Segue devagar & Segue depressa \\
+Uso & TV, zonas remotas & \B{GPS} e navegação & \B{Internet} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{itemize}
+  \item \B{LEO é relevante} porque está perto da Terra: \B{latência baixa} e \B{300 Mbps ou mais}, suficiente para videochamadas e jogos.
+  \item Leva Internet a \B{zonas sem fibra}.
+  \item \B{Preço a pagar}: muitos satélites, seguimento complexo e \B{lixo espacial}.
+\end{itemize}
+
+%=====================================================================
+\newpage
+\section{Ficha 2: Planeamento e arquitetura de redes}
+%=====================================================================
+\q{O que é uma rede e como se modela com um grafo}
+\begin{itemize}
+  \item É um conjunto de \B{nós} ligados por \B{ligações}, para \B{trocar informação} entre entidades.
+  \item No grafo, os \B{vértices} são os nós (routers, switches, hosts) e as \B{arestas} são as ligações.
+  \item As arestas podem ter \B{pesos} (custo, largura de banda), o que permite calcular caminhos, por exemplo com \B{Dijkstra}. \compl
+\end{itemize}
+
+\q{O que é network architecture e que elementos a compõem}
+\begin{itemize}
+  \item Define o \B{desenho, a estrutura e o comportamento} globais da rede.
+  \item Traduz as \B{decisões de projeto} que cumprem os requisitos \B{funcionais e não funcionais}.
+  \item Inclui \B{hardware, software, serviços, protocolos e interfaces}.
+  \item O padrão mais comum é a organização em \B{camadas}.
+\end{itemize}
+
+\q{Topologia física e topologia lógica}
+\begin{itemize}
+  \item \B{Física}: \B{onde estão} os componentes e como estão ligados (cabos, equipamentos).
+  \item \B{Lógica}: \B{como circulam os dados}.
+  \item Podem ser diferentes: uma \B{estrela física} com um switch pode ter várias \B{VLANs} lógicas. \compl
+\end{itemize}
+
+\q{Requisitos funcionais e não funcionais}
+\begin{itemize}
+  \item \B{Funcionais}: \B{o que} o sistema \B{faz}. Dizem respeito ao comportamento central.
+  \item \B{Não funcionais}: \B{como} o sistema \B{deve ser}. São propriedades de qualidade.
+  \item Exemplo: ``enviar dados'' é funcional; ``estar disponível 99,99\% do tempo'' é não funcional.
+\end{itemize}
+
+\q{Exemplos de requisitos funcionais}
+\begin{itemize}
+  \item \B{Enviar} e \B{receber} dados (os exemplos dos slides).
+  \item \B{Encaminhar} pacotes, \B{atribuir endereços}, \B{autenticar} utilizadores e ligar redes diferentes. \compl
+\end{itemize}
+
+\q{Requisitos não funcionais e porque são críticos}
+\begin{itemize}
+  \item \B{Escalabilidade}: crescer sem refazer a rede.
+  \item \B{Disponibilidade} e \B{tolerância a falhas}: uma paragem custa dinheiro.
+  \item \B{Segurança}: proteger dados e acessos.
+  \item \B{Eficiência} e \B{sustentabilidade}: usar bem os recursos e a energia.
+  \item \B{Interoperabilidade} e \B{facilidade de gestão}: vários fabricantes e operação simples.
+  \item \B{São críticos} porque determinam a \B{topologia}, a \B{redundância} e o \B{custo}, e são \B{difíceis de acrescentar depois}.
+\end{itemize}
+
+\q{Fatores a considerar no planeamento}
+\begin{itemize}
+  \item \B{Estratégia de negócio} e objetivos técnicos.
+  \item Requisitos \B{funcionais e não funcionais}.
+  \item Serviços e aplicações \B{atuais e futuros}.
+  \item \B{Restrições}: custo, tempo e sistemas antigos (legacy).
+\end{itemize}
+\B{Processo}: analisar o negócio $\rightarrow$ definir requisitos das aplicações (\B{top-down}) $\rightarrow$ desenhar a arquitetura $\rightarrow$ \B{monitorizar} e otimizar $\rightarrow$ \B{evoluir}.
+
+\q{Objetivos de negócio que condicionam o desenho}
+\begin{itemize}
+  \item \B{CAPEX}: investimento inicial (equipamento, obras).
+  \item \B{OPEX}: custo de operação (energia, manutenção, pessoal).
+  \item \B{Sustentabilidade}.
+  \item Também pesam a \B{continuidade do negócio} e a \B{eficiência de custos}.
+\end{itemize}
+
+\q{Conflitos entre requisitos de negócio e técnicos}
+\begin{itemize}
+  \item \B{Disponibilidade vs custo}: a redundância aumenta CAPEX e OPEX.
+  \item \B{Segurança vs facilidade de uso e desempenho}.
+  \item \B{Prazo curto vs qualidade} do desenho.
+  \item \B{Tecnologia nova vs legacy} que tem de continuar a funcionar.
+  \item \B{Como resolver}: decidir segundo as \B{prioridades} do negócio.
+\end{itemize}
+
+\q{Como ajuda a modularização em access, transport e core}
+\begin{itemize}
+  \item Cada módulo tem uma \B{função clara} e pode ser desenhado \B{em separado}.
+  \item \B{Escalabilidade}: cresce-se um módulo sem mexer nos outros.
+  \item \B{Isolamento de falhas}: um problema fica contido.
+  \item \B{Gestão mais simples} e tecnologia adequada a cada parte.
+  \item \B{Flexibilidade} para evoluir.
+\end{itemize}
+
+\q{Principais topologias}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L l l}
+\toprule
+Topologia & Ideia & Custo & Redundância \\
+\midrule
+Bus & Todos partilham um meio & Baixo & Nenhuma \\
+Ring & Cada nó liga a dois vizinhos & Baixo & Limitada \\
+Star & Todos ligam a um nó central & Baixo & O centro é ponto único de falha \\
+Full mesh & Todos ligados a todos & \B{Alto} & \B{Muito alta} \\
+Partial mesh & Só algumas ligações extra & Moderado & Moderada \\
+Spine-leaf & Cada leaf liga a \B{todos} os spines & Moderado & \B{Alta} \\
+Hierárquica & Acesso, distribuição e core & Moderado & \B{Alta} \\
+Hub-and-spoke & Filiais ligam a uma sede & Moderado & Moderada \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{itemize}
+  \item \B{Full mesh} escala mal: precisa de $n(n-1)/2$ ligações. \compl
+  \item \B{Spine-leaf} e \B{hierárquica} escalam bem e são simples de gerir.
+  \item As linhas bus e star não vêm na tabela de comparação dos slides. \compl
+\end{itemize}
+
+\q{Single-homed, dual-homed e multi-homed}
+\begin{itemize}
+  \item \B{Single-homed}: \B{uma ligação} a \B{um ISP}. Barato, mas sem redundância.
+  \item \B{Dual-homed}: \B{duas ligações} ao \B{mesmo ISP}. Resiste à falha de uma ligação, mas não à do ISP.
+  \item \B{Multi-homed}: ligado a \B{dois ou mais ISPs}. Resiste à falha de um ISP.
+  \item \B{Dual multi-homed}: duas ligações a cada um de vários ISPs. É o mais resistente e o mais caro.
+  \item \B{Objetivo comum}: \B{redundância}, para manter a conectividade.
+\end{itemize}
+
+\q{Objetivos da access layer}
+\begin{itemize}
+  \item \B{Introduzir o tráfego na rede}, com ligações bem dimensionadas e \B{pouca informação de routing}.
+  \item \B{Controlar o acesso}: sem \B{spoofing} nem broadcasts dirigidos.
+  \item \B{Serviços de periferia}: marcação de \B{QoS}, fim de \B{túneis}, \B{contabilização} de tráfego e \B{policy-based routing}.
+\end{itemize}
+
+\q{Objetivos da core layer e alta disponibilidade}
+\begin{itemize}
+  \item \B{Encaminhar pacotes depressa}, sem tarefas complexas.
+  \item \B{Alta disponibilidade}: 24 horas por dia, todo o ano.
+  \item \B{É crítica} porque \B{todo o tráfego passa no core}: uma falha causa \B{grandes perdas de negócio} e de produtividade.
+  \item \B{Estratégias}: políticas claras e cada equipamento com \B{alcance total} aos outros destinos do core (ajuda a redundância e \B{evita ciclos}).
+\end{itemize}
+
+\q{Estratégias de high availability e o compromisso}
+\begin{itemize}
+  \item \B{Redundância de componentes}: fontes, ventoinhas e processadores duplicados, peças de reserva.
+  \item \B{Redundância de equipamentos}: \B{hot-standby}.
+  \item \B{Redundância de ligações e caminhos}: ligações físicas extra, caminhos de backup.
+  \item \B{Redundância de servidores}: backups, servidores de reserva e balanceadores.
+  \item \B{Redundância não é balanceamento de carga}: a primeira é ter reserva, o segundo é repartir o tráfego.
+  \item \B{Compromisso}: mais \B{fiabilidade} traz mais \B{complexidade} e mais \B{custo}. O objetivo é que a falha de \B{um só equipamento} não pare a rede, sem gastar de mais.
+\end{itemize}
+
+%=====================================================================
+\newpage
+\section{Ficha 3: MPLS}
+%=====================================================================
+\q{Requisitos das redes de núcleo}
+\begin{itemize}
+  \item \B{Velocidade e largura de banda} muito altas: interfaces de 400 Gbps.
+  \item \B{Processamento}: a 400 Gbps, um pacote de 1500 bytes tem de ser tratado em \B{menos de 30 ns}, ou seja, mais de \B{33 milhões de pacotes por segundo} por interface.
+  \item \B{QoS e classes de serviço (CoS)} para clientes diferentes.
+\end{itemize}
+
+\q{Etapas do IP forwarding num router}
+\begin{enumerate}
+  \item \B{Recebe} a trama e verifica se está correta.
+  \item \B{Retira} o cabeçalho da camada 2 e lê o cabeçalho IP.
+  \item \B{Valida} o cabeçalho (checksum) e \B{decrementa o TTL}. Se chegar a 0, descarta.
+  \item \B{Procura o destino} na tabela com \B{longest prefix match} e obtém o \B{next hop} e a interface.
+  \item Coloca na \B{fila} de saída. Se estiver cheia, descarta.
+  \item \B{Cria novo cabeçalho} de camada 2 e \B{envia}.
+\end{enumerate}
+Isto repete-se em \B{todos os routers} do caminho. O detalhe dos passos é \compl.
+
+\q{Porque o encaminhamento só pelo destino limita os caminhos}
+\begin{itemize}
+  \item Cada router olha \B{apenas para o IP de destino} e escolhe o \B{caminho mais curto}.
+  \item Todo o tráfego para o mesmo destino segue o \B{mesmo caminho}, venha de onde vier.
+  \item \B{Consequência}: uma ligação fica \B{congestionada} e os caminhos alternativos ficam \B{quase vazios}.
+  \item Não tem em conta a \B{origem}, a \B{aplicação} nem a \B{largura de banda disponível}.
+\end{itemize}
+
+\q{O que é MPLS e o labeling}
+\begin{itemize}
+  \item \B{Multiprotocol Label Switching}: encaminha com base em \B{etiquetas} (labels) e não no endereço IP.
+  \item Os pacotes recebem uma \B{etiqueta de tamanho fixo à entrada} da rede.
+  \item Dentro da rede, os routers \B{trocam etiquetas}. À \B{saída}, a etiqueta é retirada.
+  \item Fica \B{entre a camada 2 e a 3} (``camada 2.5''). \compl
+  \item É um meio-termo entre \B{comutação de pacotes} e \B{comutação de circuitos}.
+  \item \B{Etiqueta de 32 bits}: \B{Label} (20), \B{TC} (3, antigo EXP, para QoS), \B{S} (1, fundo da pilha) e \B{TTL} (8).
+\end{itemize}
+
+\q{Motivações para usar MPLS em vez de IP tradicional}
+\begin{itemize}
+  \item \B{Encaminhamento rápido}: procura exata de uma etiqueta curta.
+  \item \B{Engenharia de tráfego}: caminhos que não são os mais curtos, com restrições.
+  \item \B{VPNs} de camada 2 e 3.
+  \item \B{QoS}: DiffServ-TE, voz e vídeo sobre IP.
+  \item \B{Multiprotocolo}: convive com \B{ATM e Frame Relay} e acabou por os substituir.
+  \item Hoje a vantagem principal já não é a velocidade, mas a \B{engenharia de tráfego} e as \B{VPNs}. \compl
+\end{itemize}
+
+\q{Casos de uso típicos}
+\begin{itemize}
+  \item \B{VPNs}: L3VPN, L2VPN, \B{VPLS} (LAN privada virtual) e \B{pseudowires} (PWE3).
+  \item \B{Ligar escritórios e datacenters} distantes de forma segura.
+  \item \B{Backbone} de operadores e ISPs.
+  \item \B{Voz e vídeo} com QoS, e \B{engenharia de tráfego}.
+\end{itemize}
+
+\q{Label stack}
+\begin{itemize}
+  \item É uma \B{pilha}: um pacote pode levar \B{várias etiquetas}.
+  \item Os routers só olham para a \B{do topo}.
+  \item O \B{bit S = 1} marca a última etiqueta (fundo da pilha).
+  \item \B{Serve para} combinar serviços: numa \B{VPN}, a etiqueta de cima leva até ao router de saída e a de baixo identifica a \B{VPN do cliente}.
+\end{itemize}
+
+\q{Modelo de rede MPLS: LSR e LER}
+\begin{itemize}
+  \item \B{LER} (Label Edge Router): na \B{periferia}. Classifica os pacotes, \B{põe} e \B{tira} etiquetas.
+  \item \B{LSR} (Label Switching Router): no \B{interior}. \B{Troca} etiquetas e encaminha.
+  \item \B{LSP} (Label Switched Path): o \B{caminho} de um pacote entre dois LER. É \B{unidirecional}.
+  \item \B{Numa rede de operador}: \B{PE} = LER, \B{P} = LSR e \B{CE} = router do cliente, que \B{não conhece MPLS}.
+\end{itemize}
+
+\q{Funções na periferia (edge) e no núcleo (core)}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L}
+\toprule
+ & Edge (LER / PE) & Core (LSR / P) \\
+\midrule
+Operação & \B{Push} à entrada, \B{pop} à saída & \B{Swap} \\
+Decide com & IP de destino e \B{FEC} & Só a \B{etiqueta} \\
+Outras funções & QoS, rotas dos clientes, VPNs & Encaminhar depressa \\
+Trabalho & Mais complexo & Simples e rápido \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\q{Push, pop e swap}
+\begin{itemize}
+  \item \B{Push} (impor): \B{acrescenta} uma etiqueta. No \B{LER de entrada}, ou ao entrar num túnel.
+  \item \B{Swap} (trocar): \B{substitui} a etiqueta de entrada pela de saída. Em cada \B{LSR}.
+  \item \B{Pop} (retirar): \B{remove} a etiqueta. No \B{LER de saída}, ou no \B{penúltimo} router (\B{PHP}), para lhe poupar uma procura. \compl
+\end{itemize}
+
+\q{Hierarquia de LSPs e importância da pilha}
+\begin{itemize}
+  \item É ter um \B{LSP dentro de outro LSP}: vários LSPs viajam num \B{túnel} comum.
+  \item À entrada do túnel faz-se \B{push} de mais uma etiqueta; à saída faz-se \B{pop} e volta a de baixo.
+  \item \B{Importância}: \B{escalabilidade}, porque os routers do meio só conhecem o \B{túnel exterior} e não cada LSP interior.
+  \item Permite \B{VPNs}, \B{engenharia de tráfego} e \B{proteção} ao mesmo tempo.
+\end{itemize}
+
+\q{O que é uma FEC}
+\begin{itemize}
+  \item \B{Forwarding Equivalence Class}: grupo de pacotes com os \B{mesmos requisitos de transporte}, que recebem o \B{mesmo tratamento}.
+  \item É definida \B{à entrada} da rede, \B{uma só vez}.
+  \item Pode basear-se no \B{prefixo de destino} ou nos \B{requisitos de serviço}.
+  \item A tabela \B{LIB} relaciona cada \B{FEC com uma etiqueta}.
+\end{itemize}
+
+\q{Como funciona o LDP e porque não é protocolo de encaminhamento}
+\begin{itemize}
+  \item \B{Label Distribution Protocol}: os routers trocam \B{associações FEC--etiqueta}.
+  \item \B{1. Descoberta}: mensagens \B{Hello} por \B{UDP 646}, em multicast.
+  \item \B{2. Sessão}: ligação \B{TCP 646} com cada vizinho.
+  \item \B{3. Troca}: \B{Label Mapping} anuncia etiquetas e \B{Label Withdraw} retira-as.
+  \item Usa o formato \B{TLV}, que permite extensões.
+  \item \B{Não é encaminhamento} porque \B{não calcula caminhos}: depende de um \B{IGP} (OSPF, IS-IS) que escolhe as melhores rotas.
+\end{itemize}
+
+\q{LDP: ordered vs independent, conservative vs liberal}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L}
+\toprule
+\multicolumn{3}{l}{\B{Distribuição}} \\
+\midrule
+Ordered & Só gera a sua etiqueta \B{depois de receber} a do next hop & LSP completo e sem buracos, mas \B{mais lento} \\
+Independent & Gera \B{logo}, sem esperar & \B{Mais rápido}, mas o LSP pode estar incompleto \\
+\midrule
+\multicolumn{3}{l}{\B{Retenção}} \\
+\midrule
+Conservative & Guarda só as etiquetas do \B{next hop} & \B{Poupa memória}, recupera mais devagar \\
+Liberal & Guarda \B{todas} & \B{Recupera depressa}, gasta mais memória \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Há ainda dois modos de anúncio: \B{downstream} não solicitado (o router a jusante anuncia por iniciativa própria) e \B{downstream-on-demand} (só quando lhe pedem).
+
+\needspace{16\baselineskip}
+\q{O problema do ``Fish''}
+\begin{itemize}
+  \item A rede tem forma de peixe: há \B{dois caminhos} entre os mesmos pontos, um curto e um longo.
+  \item O IP escolhe \B{sempre o mais curto}, que fica \B{congestionado}.
+  \item O \B{caminho alternativo existe}, mas está \B{quase sempre vazio}.
+  \item \B{Solução}: \B{MPLS-TE}, que manda parte do tráfego pelo caminho longo.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[n/.style={circle,draw,thick,minimum size=7mm,inner sep=0pt,font=\small},>=Stealth]
+  \node[n](a) at (0,0.8){R1}; \node[n](b) at (2,0){R2};
+  \node[n](c) at (5,1.1){R3}; \node[n](d) at (3.9,-1.1){R6}; \node[n](e) at (6.1,-1.1){R7};
+  \node[n](f) at (8,0){R4}; \node[n](g) at (10,0.8){R5};
+  \draw[thick](a)--(b)(f)--(g);
+  \draw[line width=2pt,red!70!black](b)--(c)--(f);
+  \draw[thick,dashed,blue!70!black](b)--(d)--(e)--(f);
+  \node[red!70!black,font=\small] at (5,1.85){caminho curto: congestionado};
+  \node[blue!70!black,font=\small] at (5,-1.85){caminho alternativo: quase vazio};
+\end{tikzpicture}
+\end{center}
+
+\q{O que é traffic engineering e a relação com MPLS}
+\begin{itemize}
+  \item É \B{adaptar o tráfego à rede que existe}: casar a \B{procura} com a \B{capacidade disponível}.
+  \item \B{Não é QoS}, mas pode \B{melhorá-la}. O objetivo é \B{reduzir custos} usando melhor os recursos.
+  \item \B{MPLS permite-o} porque é quase \B{orientado à ligação}: define-se o caminho todo à entrada, sem seguir o mais curto.
+\end{itemize}
+
+\q{Objetivos do traffic engineering}
+\begin{itemize}
+  \item \B{Recursos}: \B{maximizar a utilização} de ligações e nós em toda a rede e \B{espalhar o tráfego}.
+  \item \B{Resiliência}: reduzir o \B{impacto de uma falha} isolada e manter \B{capacidade livre para reencaminhar}.
+  \item \B{Serviço}: cumprir \B{atrasos} e níveis de serviço.
+  \item \B{Políticas}: respeitar as regras do operador.
+\end{itemize}
+
+\q{Papel do RSVP em caminhos com restrições de largura de banda}
+\begin{itemize}
+  \item É um protocolo de \B{sinalização e reserva de recursos}. Estabelece o LSP e \B{distribui as etiquetas} ao longo dele.
+  \item \B{PATH} (entrada $\rightarrow$ saída): ``posso ter 40 Mb neste caminho?''. Leva o \B{Label Request}, o \B{ERO} (caminho a seguir), o \B{RRO} (caminho percorrido) e o \B{TSpec} (largura de banda).
+  \item \B{RESV} (saída $\rightarrow$ entrada): ``sim, e usa esta etiqueta''. Percorre o \B{caminho inverso}, com a \B{etiqueta} e o RRO (deteta ciclos).
+  \item Cada router \B{reserva} a largura de banda e preenche a \B{LFIB}.
+  \item As reservas são \B{refrescadas periodicamente}.
+\end{itemize}
+
+\q{LDP vs RSVP}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L}
+\toprule
+ & LDP & RSVP(-TE) \\
+\midrule
+Caminho & O \B{melhor do IGP} & \B{Qualquer um}, explícito ou calculado \\
+Largura de banda & Não reserva & \B{Reserva} \\
+Configuração & \B{Pouca} ou nenhuma & Mais complexa, túnel a túnel \\
+Estado & Menos & Mais, com refresh periódico \\
+Quando usar & Conectividade simples, base para \B{VPNs} & \B{Engenharia de tráfego} e garantias \\
+\bottomrule
+\end{tabularx}
+\end{center}
+O RSVP precisa de um IGP \B{link-state} (OSPF ou IS-IS) que anuncie a largura de banda.
+
+\q{Configurar e verificar MPLS-TE}
+\begin{itemize}
+  \item \B{Base}: \texttt{ip cef distributed}, \texttt{mpls ip}, \texttt{mpls label protocol ldp} e uma \B{loopback /32}.
+  \item \B{Ativar TE}: \texttt{mpls traffic-eng tunnels}, global \B{e} em cada interface.
+  \item \B{Largura de banda reservável}: \texttt{ip rsvp bandwidth <total> <por fluxo>} em cada interface.
+  \item \B{IGP}: no OSPF, \texttt{mpls traffic-eng area X} e \texttt{mpls traffic-eng router-id LoopbackN}.
+  \item \B{Túnel}: \texttt{interface Tunnel0}, \texttt{tunnel mode mpls traffic-eng}, \texttt{tunnel destination}.
+  \item \B{Verificar}: \texttt{show mpls traffic-eng summary}, \texttt{show ip rsvp interface}, \texttt{show mpls interfaces}, \texttt{show mpls ldp neighbor} e \texttt{show mpls forwarding}.
+\end{itemize}
+
+\q{Caminhos explícitos e dinâmicos}
+\begin{itemize}
+  \item \B{Dinâmico}: o router \B{calcula} o caminho que cumpre a largura de banda.\\ \texttt{tunnel mpls traffic-eng path-option 50 dynamic}
+  \item \B{Explícito}: o administrador \B{indica os routers}.\\ \texttt{tunnel mpls traffic-eng path-option 10 explicit path1}
+  \item Em \texttt{ip explicit path}, usa-se \texttt{next-address} para \B{obrigar} a passar e \texttt{exclude-address} para \B{evitar}.
+  \item \B{Combinar}: as opções são tentadas \B{por ordem}, do número menor para o maior. É habitual deixar a \B{dinâmica no fim}, como reserva.
+\end{itemize}
+
+\q{Formas de encaminhar tráfego para os túneis}
+\begin{itemize}
+  \item \B{Rotas estáticas}: \texttt{ip route 10.0.0.0 255.0.0.0 Tunnel0}. \B{Simples}, mas manual.
+  \item \B{Policy-Based Routing (PBR)}: um \texttt{route-map} na interface de \B{entrada} escolhe o tráfego (por exemplo, \B{voz}) e manda-o para o túnel. É o \B{mais seletivo}.
+  \item \B{Autoroute announce}: o router de entrada trata o túnel como uma \B{ligação direta} ao destino. \B{Automático}, e só ele o sabe.
+  \item \B{Forwarding-adjacency}: o túnel é \B{anunciado no IGP a todos}. Exige túneis nos \B{dois sentidos}.
+\end{itemize}
+
+\q{Porque MPLS-TE precisa de OSPF ou IS-IS}
+\begin{itemize}
+  \item São \B{link-state}: cada router conhece a \B{topologia completa}. Um protocolo distance-vector só conhece o next hop.
+  \item Com extensões TE, anunciam a \B{largura de banda disponível} em cada ligação.
+  \item Com isso, o router de entrada corre o \B{CSPF}: retira as ligações \B{sem capacidade} e calcula o mais curto no que sobra.
+  \item Não se corre o IGP \B{dentro} do túnel, porque este é \B{unidirecional}.
+\end{itemize}
+\begin{ideia}
+\B{Sequência completa do MPLS-TE}: o \B{IGP} anuncia a largura de banda $\rightarrow$ o \B{CSPF} calcula o caminho $\rightarrow$ o \B{RSVP-TE} reserva e distribui etiquetas (PATH e RESV) $\rightarrow$ o \B{tráfego é posto no túnel} (estática, PBR ou autoroute).
+\end{ideia}
+
+%=====================================================================
+\newpage
+\section{Ficha 4: Redes óticas}
+%=====================================================================
+\q{Primeiros meios físicos e porque se passou à fibra}
+\begin{itemize}
+  \item \B{Cobre}: \B{par entrançado} (STP e UTP) e \B{cabo coaxial}.
+  \item \B{Limitações}: \B{atenuação} alta, \B{pouco alcance}, largura de banda limitada e \B{interferência} eletromagnética.
+  \item A \B{fibra} resolve-as: muito mais banda, distâncias longas e \B{imune} a interferências. Chegou primeiro ao core e depois ao metro e ao acesso.
+\end{itemize}
+
+\q{Porque são a base das redes fixas atuais e futuras}
+\begin{itemize}
+  \item \B{Capacidade enorme} e escalável: com \B{WDM} aumenta-se sem pôr mais fibra.
+  \item \B{Longa distância} com pouca perda.
+  \item Usam-se em \B{todos os domínios}: acesso (FTTH), metro e core.
+  \item Suportam tudo o resto: Internet, datacenters e \B{backhaul do 5G}.
+\end{itemize}
+
+\q{Evolução nas perspetivas physical, networking e access/metro/core}
+\begin{itemize}
+  \item \B{Physical}: de 45 Mbps, 1 canal e 10 km (anos 70) para \B{mais de 100 canais}, 400--800 Gbps por canal e mais de 4000 km. Passou-se de fibra multimodo para \B{monomodo} e chegaram o \B{WDM}, os amplificadores e a \B{receção coerente}.
+  \item \B{Access}: PSTN $\rightarrow$ ISDN/HFC $\rightarrow$ \B{xDSL} $\rightarrow$ VDSL com FTTC/B $\rightarrow$ \B{GPON/EPON} $\rightarrow$ \B{XGS-PON e NG-PON2}.
+  \item \B{Metro/core}: PDH e ATM $\rightarrow$ \B{SONET/SDH} $\rightarrow$ SDH sobre \B{WDM} $\rightarrow$ \B{OTN e MPLS} $\rightarrow$ \B{SDN, GMPLS e IA}.
+  \item \B{Topologia}: ponto a ponto $\rightarrow$ \B{anel} $\rightarrow$ \B{malha}.
+\end{itemize}
+
+\q{Papel de SONET, SDH, WDM, OTN e MPLS nos backbones}
+\begin{itemize}
+  \item \B{SONET/SDH}: \B{norma comum} entre fabricantes, multiplexagem simples e \B{recuperação rápida}. Substituiu o PDH.
+  \item \B{WDM}: \B{multiplica a capacidade} da mesma fibra com vários comprimentos de onda.
+  \item \B{OTN}: \B{encapsula qualquer sinal} (SDH, Ethernet, IP) com melhor correção de erros (\B{FEC}).
+  \item \B{MPLS}: dá \B{engenharia de tráfego}, VPNs e QoS ao tráfego de pacotes.
+  \item \B{Sentido da evolução}: de circuitos fixos para redes de \B{pacotes, flexíveis e automáticas}.
+\end{itemize}
+
+\q{Tecnologias de acesso em cobre e limitações}
+\begin{itemize}
+  \item \B{PSTN/modem}: até 64 kbps. \B{ISDN}: até 2 Mbps.
+  \item \B{xDSL}: ADSL, VDSL2, G.fast, sobre o par telefónico.
+  \item \B{HFC/DOCSIS}: sobre o coaxial da televisão.
+  \item \B{Limitações}: a \B{velocidade cai com a distância}, há \B{ruído e crosstalk}, e no cabo a banda é \B{partilhada}.
+\end{itemize}
+
+\q{Comparar xDSL e DOCSIS}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L}
+\toprule
+ & xDSL & DOCSIS \\
+\midrule
+Meio & Par de cobre telefónico & Coaxial da TV (HFC) \\
+Downstream & 8 Mbps (ADSL) a \B{1 Gbps} (G.fast) & 40 Mbps (1.0) a \B{10 Gbps} (3.1 e 4.0) \\
+Upstream & 1 Mbps a 1 Gbps & 10 Mbps a 6 Gbps (4.0) \\
+Alcance & Até 5,5 km; \B{100 m} no G.fast & \B{$\sim$25 km} (HFC) \\
+Ligação & \B{Dedicada} a cada cliente & \B{Partilhada} por muitos \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\q{O que são SONET e SDH e como se relacionam}
+\begin{itemize}
+  \item São normas de \B{transmissão síncrona} sobre \B{fibra ótica}.
+  \item \B{SONET}: norma \B{ANSI}, usada nos EUA. \B{SDH}: norma \B{ITU-T}, no resto do mundo.
+  \item São \B{quase iguais} a partir do nível STS-3. A diferença está na \B{trama base}: \B{STS-1} no SONET e \B{STM-1} no SDH.
+  \item Equivalência: \B{STM-1 = STS-3} = 155,52 Mbps.
+\end{itemize}
+
+\q{Características: sincronização, TDM e gestão}
+\begin{itemize}
+  \item \B{Sincronização}: um \B{relógio único} para toda a rede.
+  \item \B{TDM}: cada sinal tem os seus \B{intervalos de tempo}. É fácil extrair um sinal sem desmontar tudo (\B{add/drop}).
+  \item \B{Gestão (OAM\&P)}: bytes de \B{overhead} para falhas, configuração, desempenho, segurança e contabilização.
+  \item \B{Sobrevivência}: proteção automática (\B{APS}).
+  \item \B{Interoperabilidade} entre fabricantes e países.
+\end{itemize}
+
+\q{Unidades básicas de transmissão}
+\begin{itemize}
+  \item \B{SONET}: \B{STS-1} = \B{51,84 Mbps}. Em fibra chama-se \B{OC-1}.
+  \item \B{SDH}: \B{STM-1} = \B{155,52 Mbps} (3 $\times$ STS-1).
+  \item \B{STS} é o sinal; \B{OC} é o transporte ótico desse sinal.
+\end{itemize}
+
+\q{Hierarquia e equivalência OC-n e STM-n}
+\begin{center}\small
+\begin{tabular}{llr}
+\toprule
+\B{SONET} & \B{SDH} & \B{Débito (Mbps)} \\
+\midrule
+OC-1 & -- & 51,84 \\
+OC-3 & \B{STM-1} & 155,52 \\
+OC-12 & \B{STM-4} & 622,08 \\
+OC-48 & \B{STM-16} & 2\,488,32 \\
+OC-192 & \B{STM-64} & 9\,953,28 \\
+OC-768 & \B{STM-256} & 39\,813,12 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \B{Regra}: OC-$n$ = $n \times 51{,}84$ Mbps e \B{STM-$n$ = OC-$3n$}.
+  \item Cada nível do SDH é \B{4 vezes} o anterior.
+\end{itemize}
+
+\q{Trama STS-1 e overheads}
+\begin{itemize}
+  \item \B{9 linhas $\times$ 90 colunas = 810 bytes}, enviada a cada \B{125 \textmu s} (8000 por segundo).
+  \item Débito: $810 \times 8 \times 8000 = \B{51,84}$ \B{Mbps}.
+  \item \B{27 bytes} de overhead (3 colunas) e \B{783 bytes} de carga.
+  \item \B{Section overhead}: entre equipamentos vizinhos (enquadramento, erros).
+  \item \B{Line overhead}: entre multiplexadores (sincronização, proteção).
+  \item \B{Path overhead}: ponta a ponta. Vai \B{dentro da carga}.
+\end{itemize}
+
+\q{Multiplexagem TDM na hierarquia}
+\begin{itemize}
+  \item Juntam-se $n$ sinais, \B{intercalando os seus bytes}, numa trama $n$ vezes maior.
+  \item A trama dura \B{sempre 125 \textmu s}: aumenta o tamanho, não o tempo. Por isso o débito multiplica por $n$.
+  \item \B{Exemplo}: 12 $\times$ OC-1 (51,84) = \B{OC-12} (622,08 Mbps).
+\end{itemize}
+
+\q{Elementos de rede SONET}
+\begin{itemize}
+  \item \B{MUX}: junta vários sinais e converte \B{elétrico em ótico}.
+  \item \B{DEMUX}: faz o inverso.
+  \item \B{Regenerator}: \B{recupera o sinal} ótico enfraquecido.
+  \item \B{ADM}: \B{retira ou insere} sinais sem desmontar o resto.
+\end{itemize}
+
+\q{Camadas funcionais do SONET}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L}
+\toprule
+Camada & Responsabilidade & Onde existe \\
+\midrule
+Path & Ligação \B{ponta a ponta} & MUX e DEMUX \\
+Line & Entre multiplexadores; \B{multiplexagem e proteção} & MUX, DEMUX e ADM \\
+Section & Entre vizinhos: \B{framing, scrambling, erros} & Todos, incluindo regeneradores \\
+Photonic & \B{Camada física}: luz = 1, sem luz = 0 & Todos \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\q{Topologia típica e porquê}
+\begin{itemize}
+  \item \B{Anel duplo}: um anel de \B{trabalho} e um de \B{proteção}.
+  \item Em caso de corte, o tráfego passa para o anel de proteção em cerca de \B{50 ms}.
+  \item \B{Vantagens}: \B{alta disponibilidade}, recuperação rápida e fácil de \B{expandir}, com menos fibra do que uma malha.
+\end{itemize}
+
+\q{UPSR vs BLSR (2 e 4 fibras)}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L L}
+\toprule
+ & UPSR & BLSR/2 & BLSR/4 \\
+\midrule
+Sentido & Unidirecional & Bidirecional & Bidirecional \\
+Funcionamento & Envia \B{cópia pelos dois caminhos}; o recetor usa a melhor & As 2 fibras levam tráfego, com \B{capacidade reservada} & 2 fibras de trabalho e \B{2 de proteção} \\
+Proteção & Ao nível do \B{path} & Ao nível da \B{line} & Ao nível da \B{line} \\
+Vantagem & Simples e rápido & Melhor uso da banda & \B{Mais redundante} \\
+Uso & Acesso e \B{metro} & Backbone & \B{Longa distância} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\q{Self-healing: APS, 1+1, 1:1 e 1:N}
+\begin{itemize}
+  \item \B{APS} (Automatic Protection Switching): a rede \B{deteta a falha e comuta sozinha} em menos de \B{60 ms}.
+  \item \B{1+1}: o sinal vai pelas \B{duas fibras ao mesmo tempo} e o destino escolhe o melhor. \B{Mais rápido}, mas gasta o dobro.
+  \item \B{1:1}: usa a fibra de trabalho; se falhar, \B{os dois lados comutam} para a de proteção.
+  \item \B{1:N}: \B{uma} proteção para \B{N} fibras. \B{Mais barato}, mas só protege \B{uma de cada vez}.
+  \item As fibras devem seguir \B{percursos físicos diferentes}.
+\end{itemize}
+
+\q{O que é WDM}
+\begin{itemize}
+  \item \B{Wavelength Division Multiplexing}: vários \B{comprimentos de onda} (cores) na \B{mesma fibra}. Cada um é um \B{canal independente}.
+  \item \B{Objetivo}: \B{aumentar a capacidade sem instalar mais fibra}.
+  \item Pode usar \B{uma fibra} (cores diferentes para cada sentido) ou \B{duas} (uma por sentido).
+\end{itemize}
+
+\q{CWDM vs DWDM}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L}
+\toprule
+ & CWDM & DWDM \\
+\midrule
+Espaçamento & \B{20 nm} (largo) & \B{0,8 / 0,4 nm} (estreito) \\
+Canais & Poucos (até 18 \compl) & \B{Até 160} \\
+Bandas & Várias & C (1525--1565 nm) e L (1570--1610 nm) \\
+Distância & Curta & \B{Longa}, com amplificação EDFA \\
+Custo & \B{Baixo} & Alto: lasers precisos \\
+Uso & \B{Acesso} & \B{Core e longa distância} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\q{Componentes de um sistema DWDM}
+\begin{itemize}
+  \item \B{Transponder}: converte o sinal do cliente para o \B{comprimento de onda certo} (O-E-O).
+  \item \B{Mux/DeMux}: junta e separa os comprimentos de onda.
+  \item \B{EDFA}: \B{amplifica a luz} sem a converter para elétrico.
+  \item \B{OADM}: retira e insere comprimentos de onda num ponto do caminho.
+\end{itemize}
+
+\q{Papel dos ROADMs; ADM vs OADM vs ROADM}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L L}
+\toprule
+ & ADM & OADM & ROADM \\
+\midrule
+Domínio & \B{Elétrico} (converte O-E-O) & \B{Ótico} & \B{Ótico} \\
+Flexibilidade & Fixa & Fixa ou semiflexível & \B{Dinâmica}: qualquer $\lambda$ \\
+Reconfiguração remota & Não & Limitada ou manual & \B{Sim}, por software \\
+Escalabilidade & Baixa & Moderada & \B{Alta} \\
+Rede & SONET/SDH & DWDM & DWDM \\
+Custo & Baixo & Moderado & Alto, compensa a longo prazo \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\B{Papel do ROADM}: criar e mudar caminhos óticos \B{à distância}, sem técnicos no local.
+
+\q{O que é um OXC e onde se usa}
+\begin{itemize}
+  \item \B{Optical Cross-Connect}: comutador ótico \B{N $\times$ N}. Passa um $\lambda$ de uma fibra de entrada para \B{qualquer fibra de saída}.
+  \item Com \B{conversores}, também pode \B{mudar o $\lambda$}.
+  \item Usa-se em \B{malhas} e em nós centrais com \B{muito tráfego}. Os OADM servem para linhas e anéis.
+\end{itemize}
+
+\q{Arquiteturas de OXC}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L}
+\toprule
+ & Vantagens & Desvantagens \\
+\midrule
+Elétrica (O-E-O) & \B{Regenera} o sinal, faz \B{grooming} e converte $\lambda$ & Cara, gasta energia, \B{limitada pela eletrónica} \\
+Ótica pura & \B{Rápida}, pouca energia, \B{independente do débito} e do formato & \B{Não regenera} nem faz grooming; perdas acumulam-se \\
+Híbrida & Ótica \B{sempre que possível}, elétrica só \B{quando preciso} & Mais \B{complexa} de gerir \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\B{Grooming}: juntar muitos fluxos pequenos em unidades maiores.
+
+\q{AON vs PON}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L}
+\toprule
+ & AON & PON \\
+\midrule
+Topologia & \B{Ponto a ponto} & \B{Ponto a multiponto} \\
+Equipamento no percurso & \B{Ativo}: switches com energia & \B{Passivo}: splitters sem energia \\
+Sinal & Exclusivo do utilizador & \B{Partilhado} \\
+Distância & \B{Maior} & Menor \\
+Complexidade & Maior & \B{Menor} \\
+CAPEX e OPEX & Maiores & \B{Menores} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\q{Componentes de uma PON}
+\begin{itemize}
+  \item \B{OLT} (Optical Line Terminal): na \B{central do operador}. \B{Controla a rede}, atribui largura de banda e diz a cada ONU \B{quando transmitir}.
+  \item \B{ONU/ONT}: em \B{casa do cliente}. Recebe o sinal e entrega Ethernet, voz e TV.
+  \item \B{ODN} (Optical Distribution Network): a \B{fibra e os splitters passivos} entre a OLT e as ONUs.
+\end{itemize}
+
+\q{Funcionamento de uma PON}
+\begin{itemize}
+  \item \B{Downstream}: a OLT envia em \B{broadcast}; o splitter copia para todas as ONUs e cada uma \B{fica só com o que é seu}. Os dados vão cifrados. \compl
+  \item \B{Upstream}: as ONUs \B{partilham a fibra} com \B{TDMA}: cada uma transmite no \B{seu intervalo de tempo}.
+  \item \B{Controlo de acesso}: a \B{OLT} marca o início e a duração de cada envio, para \B{não haver colisões}.
+  \item Os dois sentidos usam \B{comprimentos de onda diferentes}: no GPON, 1490 nm a descer e 1310 nm a subir. \compl
+\end{itemize}
+
+\q{TWDM-PON e vantagens}
+\begin{itemize}
+  \item Combina \B{tempo (TDM)} e \B{comprimento de onda (WDM)}: é como ter \B{várias PONs virtuais} na mesma fibra. É a base do \B{NG-PON2}.
+  \item \B{Escalabilidade}: acrescenta-se um $\lambda$ quando é preciso.
+  \item \B{Segurança}: cada cliente tem uma combinação única de \B{tempo e $\lambda$}.
+  \item \B{Compatibilidade}: funciona com a \B{PON já instalada}.
+  \item \B{Banda simétrica}: $\lambda$ diferentes para subir e descer.
+\end{itemize}
+
+\q{Evolução da pilha de transporte IP}
+\begin{center}
+\begin{tikzpicture}[l/.style={draw,minimum width=2.9cm,minimum height=6.5mm,font=\small}]
+  \foreach \x/\t in {0/B-ISDN,3.6/IP over ATM,7.2/IP over SDH,10.8/IP over Optical} \node[font=\small\bfseries] at (\x,3.35){\t};
+  \foreach \x in {0,3.6,7.2,10.8} \node[l,fill=red!15] at (\x,0){Ótico};
+  \foreach \x in {0,3.6,7.2} \node[l,fill=orange!20] at (\x,0.65){SONET/SDH};
+  \foreach \x in {0,3.6} \node[l,fill=green!15] at (\x,1.3){ATM};
+  \node[l,fill=blue!12] at (0,1.95){IP / sinalização};
+  \node[l,fill=blue!12] at (3.6,1.95){IP};
+  \node[l,fill=blue!12] at (7.2,1.3){IP};
+  \node[l,fill=blue!12] at (10.8,0.65){IP / MPLS};
+  \draw[-{Stealth},thick] (-1,-0.75)--(11.8,-0.75) node[midway,below,font=\small]{menos camadas, custo, complexidade e overhead; mais velocidade};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item \B{B-ISDN/ATM}: células fixas de \B{53 bytes}, pensadas para voz, vídeo e dados.
+  \item \B{IP over ATM/SDH}: o IP vai dentro de células. \B{Camadas a mais}.
+  \item \B{IP over SONET/SDH}: \B{Packet over SONET}, sem ATM.
+  \item \B{IP over Optical}: o IP/MPLS vai \B{diretamente no comprimento de onda}.
+\end{itemize}
+
+\q{Comparar as fases da evolução do transporte IP}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L L L}
+\toprule
+ & B-ISDN (ATM) & IP over ATM/SDH & IP over SDH & IP over Optical \\
+\midrule
+Complexidade & Alta & \B{Muito alta} & Moderada & \B{Baixa} \\
+Eficiência & Baixa & Baixa & Moderada & \B{Alta} \\
+Overhead & Muito alto & Alto (28\%) & Moderado (6\%) & \B{Baixo} \\
+Latência & Alta & Alta & Menor & \B{Baixa} \\
+Flexibilidade & Baixa & Baixa & Média & \B{Alta} (SDN) \\
+Capacidade & Poucos Mbps & Até STM-64 & Até 10G & \B{100G, 400G} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{itemize}
+  \item \B{Tendência}: \B{menos camadas}, menos custo e mais capacidade.
+  \item \B{Preço a pagar}: o IP over Optical precisa de um \B{controlo mais inteligente} (GMPLS, SDN), porque perde a proteção que o SDH dava.
+\end{itemize}
+
+%=====================================================================
+\newpage
+\section{Ficha 5: Redes móveis}
+%=====================================================================
+\q{KPIs para comparar gerações}
+\begin{itemize}
+  \item \B{Débito} (data rate), \B{latência} e \B{largura de banda} do canal.
+  \item \B{Multiplexagem} (FDMA, TDMA, CDMA, OFDM) e \B{antenas} (SISO, MIMO, Massive MIMO).
+  \item \B{Comutação}: circuitos ou pacotes.
+  \item No 5G contam também a \B{fiabilidade} e o \B{número de dispositivos} ligados.
+\end{itemize}
+
+\q{Comparar GSM, GPRS, EDGE, UMTS, HSPA, LTE e 5G NR}
+\begin{center}\small
+\begin{tabular}{lllr}
+\toprule
+\B{Tecnologia} & \B{Geração} & \B{Débito máximo} & \B{Latência} \\
+\midrule
+GSM & 2G & $\sim$9,6 kbps & 600--1000 ms \\
+GPRS & 2.5G & $\sim$114 kbps & $\sim$500 ms \\
+EDGE & 2.75G & $\sim$384 kbps & $\sim$300 ms \\
+UMTS & 3G & $\sim$384 kbps & 200--300 ms \\
+HSPA / HSPA+ & 3.5G & 14,4 / 42 Mbps & 50--200 ms \\
+LTE & 4G & 100 Mbps & 30--50 ms \\
+LTE-Advanced & 4G+ & 1 Gbps & 20--30 ms \\
+5G NR & 5G & \B{5--10 Gbps} & \B{$<$10 ms}; $<$1 ms em URLLC \\
+\bottomrule
+\end{tabular}
+\end{center}
+\B{Tendência}: o débito sobe e a latência desce. A rede passa de \B{circuitos} para \B{tudo IP} e depois para \B{serviços} (SBA).
+
+\q{Casos de uso do 6G}
+\begin{itemize}
+  \item \B{Cobertura mundial extrema}: conectividade e monitorização globais.
+  \item \B{Indústria do futuro}: agricultura e \B{Indústria 5.0}.
+  \item \B{Digital twins em larga escala}: cidades inteligentes.
+  \item \B{Interações remotas avançadas}: telemedicina, eventos imersivos, robôs cooperativos.
+  \item \B{Zonas seguras invisíveis}: segurança em espaços públicos.
+  \item \B{Comunicação espacial}: Terra--Lua.
+\end{itemize}
+
+\q{Visão do 5G face às gerações anteriores}
+\begin{itemize}
+  \item \B{3G e 4G}: internet móvel mais rápida para \B{consumidores}.
+  \item \B{5G}: pensado também, e sobretudo, para uso \B{profissional, industrial e crítico}.
+  \item \B{Uma só rede} para serviços muito diferentes, graças ao \B{slicing}, ao \B{edge computing} e a um core baseado em \B{serviços}.
+\end{itemize}
+
+\q{eMBB, URLLC e mMTC}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L}
+\toprule
+Serviço & Objetivo & Exemplos \\
+\midrule
+eMBB & \B{Muito débito} e capacidade & Vídeo 4K/8K, realidade virtual, cloud gaming \\
+URLLC & \B{Latência $<$ 1 ms} e \B{muita fiabilidade} & Cirurgia remota, carros autónomos, robôs \\
+mMTC & \B{Milhares de milhões de dispositivos}, pouca energia e poucos dados & Sensores, contadores, cidades inteligentes \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\q{Como cada serviço dá peso a requisitos diferentes}
+\begin{itemize}
+  \item São os \B{três vértices do triângulo} do 5G:
+  \begin{itemize}
+    \item \B{eMBB}: \B{débito}. A latência é importante, mas não crítica.
+    \item \B{URLLC}: \B{latência e fiabilidade}. O débito pode ser baixo.
+    \item \B{mMTC}: \B{número de dispositivos} e bateria. Débito baixo e atraso tolerável.
+  \end{itemize}
+  \item \B{Não se maximiza tudo ao mesmo tempo}: por isso se usam \B{slices} separadas.
+\end{itemize}
+
+\q{Network slicing e a relação com eMBB, URLLC e mMTC}
+\begin{itemize}
+  \item Divide \B{uma rede física} em \B{várias redes virtuais independentes}, feitas à medida.
+  \item Usa \B{SDN e NFV} e abrange a \B{RAN, o transporte e o core}.
+  \item Cada slice tem a sua \B{largura de banda, latência, segurança e QoS}. Pode ser \B{criada, alterada ou removida} conforme a procura.
+  \item \B{Relação}: uma slice para cada tipo de serviço. Em \B{URLLC}, a UPF e a aplicação ficam \B{no edge}, perto do utilizador; em \B{mMTC}, podem ficar no \B{datacenter central}.
+  \item \B{Desafios}: orquestração complexa, monitorização e isolamento entre slices.
+\end{itemize}
+
+\q{Arquitetura global de uma rede de telecomunicações}
+\begin{itemize}
+  \item \B{Redes de acesso} variadas: empresas, casas com Wi-Fi e rede celular.
+  \item \B{Routers de periferia/agregação} ligam esses acessos ao interior.
+  \item \B{Backbone IP} com routers de core, muitas vezes com \B{WAN MPLS}.
+  \item \B{Datacenters e cloud} alojam os serviços.
+\end{itemize}
+
+\q{Hierarquia: access, transport e core}
+\begin{itemize}
+  \item \B{Access}: liga o utilizador. Nas redes móveis é a \B{RAN} (antenas e gNB).
+  \item \B{Transport}: \B{agrega} e leva o tráfego da RAN ao core, sobretudo em \B{fibra} (backhaul).
+  \item \B{Core}: o \B{cérebro}. Autentica, gere mobilidade e sessões, e liga à Internet.
+\end{itemize}
+
+\q{Princípios da arquitetura 5G, em especial do core}
+\begin{itemize}
+  \item \B{Separação} entre \B{Control Plane} e \B{User Plane}.
+  \item \B{Service-Based Architecture}: funções que comunicam por \B{APIs}.
+  \item \B{Cloud-native e virtualizada} (SDN, NFV).
+  \item \B{Network slicing} e \B{edge computing}.
+  \item \B{Modularidade}: cada função \B{escala e é atualizada} à parte.
+\end{itemize}
+
+\q{O que é a SBA}
+\begin{itemize}
+  \item \B{Service-Based Architecture}: o core é um conjunto de \B{Network Functions (NFs)} que \B{oferecem e consomem serviços} umas das outras.
+  \item Comunicam por \B{APIs REST sobre HTTP/2}.
+  \item Registam-se e descobrem-se através do \B{NRF}.
+  \item \B{Vantagens}: flexível, escalável, fácil de \B{acrescentar funções} e adequada à cloud.
+\end{itemize}
+
+\q{Modos de comunicação entre NFs}
+\begin{itemize}
+  \item \B{Direta}: o consumidor fala \B{diretamente} com o produtor. Simples e com menos atraso.
+  \item \B{Indireta}: passa pelo \B{SCP} (Service Communication Proxy), que encaminha os pedidos. Facilita o \B{balanceamento} e o controlo.
+  \item Em ambos, há \B{pedido/resposta} ou \B{subscrição/notificação}. \compl
+\end{itemize}
+
+\q{Principais Network Functions}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L}
+\toprule
+NF & Responsabilidade \\
+\midrule
+AMF & \B{Acesso, registo e mobilidade} do UE \\
+SMF & \B{Sessões PDU}, endereço IP e controlo da UPF \\
+UPF & \B{Encaminha os dados} do utilizador \\
+AUSF & \B{Autenticação} \\
+UDM / UDR & \B{Dados dos assinantes} / onde ficam guardados \\
+PCF & \B{Políticas} de QoS e acesso \\
+CHF & \B{Faturação} \\
+NRF & \B{Registo e descoberta} de NFs \\
+NSSF & \B{Escolha da slice} \\
+NEF & \B{Expõe} capacidades da rede a aplicações, com segurança \\
+AF & Representa a \B{aplicação} \\
+NWDAF & \B{Análise de dados} da rede \\
+SCP & Comunicação \B{indireta} entre NFs \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\q{AMF, SMF e UPF na separação Control Plane / User Plane}
+\begin{itemize}
+  \item \B{AMF} (Control Plane): \B{porta de entrada} da sinalização.
+  \begin{itemize}
+    \item Registo, segurança NAS, localização, paging e handover.
+    \item Fala com o UE por \B{N1} e com o gNB por \B{N2}. \B{Escolhe a SMF}.
+    \item \B{Não encaminha dados} do utilizador.
+  \end{itemize}
+  \item \B{SMF} (Control Plane): gere as \B{sessões PDU}.
+  \begin{itemize}
+    \item Cria, altera e termina sessões, \B{atribui o IP} e aplica as políticas da PCF.
+    \item Controla a UPF por \B{N4}, com o protocolo \B{PFCP}.
+  \end{itemize}
+  \item \B{UPF} (User Plane): \B{encaminha os pacotes} segundo as regras da SMF.
+  \begin{itemize}
+    \item Recebe do gNB por \B{N3} (túnel \B{GTP-U}) e liga à Internet por \B{N6}.
+    \item Aplica QoS, filtra e mede a utilização.
+  \end{itemize}
+  \item \B{Regras PFCP}: \B{PDR} (identifica o pacote), \B{FAR} (o que fazer), \B{QER} (QoS) e \B{URR} (medição).
+  \item \B{Porque separar}: cada plano \B{escala à parte} e a UPF pode ir para o \B{edge}, baixando a latência.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[n/.style={draw,thick,rounded corners,minimum width=1.7cm,minimum height=8mm,font=\small\bfseries},e/.style={font=\scriptsize,fill=white,inner sep=1pt}]
+  \node[n,fill=blue!12](amf) at (3.2,2){AMF}; \node[n,fill=blue!12](smf) at (7,2){SMF};
+  \node[n](ue) at (0,0){UE}; \node[n](gnb) at (3.2,0){gNB}; \node[n,fill=green!15](upf) at (7,0){UPF}; \node[n](dn) at (10.2,0){DN};
+  \draw[thick](ue)--node[e]{Uu}(gnb)--node[e]{N3 (GTP-U)}(upf)--node[e]{N6}(dn);
+  \draw[thick,dashed](ue)--node[e]{N1 (NAS)}(amf); \draw[thick,dashed](gnb)--node[e]{N2}(amf);
+  \draw[thick,dashed](amf)--node[e]{N11}(smf); \draw[thick,dashed](smf)--node[e]{N4 (PFCP)}(upf);
+\end{tikzpicture}
+
+{\small A tracejado: controlo. A cheio: dados do utilizador.}
+\end{center}
+
+\q{Protocolos das pilhas de Control Plane e User Plane}
+\begin{itemize}
+  \item \B{Comuns no rádio (Uu)}: \B{PDCP} (cifra e integridade), \B{RLC} (segmentação e ARQ), \B{MAC} (escalonamento) e \B{PHY}.
+  \item \B{Só no Control Plane}:
+  \begin{itemize}
+    \item \B{RRC}: gere a ligação rádio e os handovers.
+    \item \B{NAS}: entre UE e AMF (\B{NAS-MM}, mobilidade) e entre UE e SMF (\B{NAS-SM}, sessões).
+    \item \B{NGAP sobre SCTP/IP}: entre gNB e AMF (N2).
+  \end{itemize}
+  \item \B{Só no User Plane}:
+  \begin{itemize}
+    \item \B{SDAP}: associa fluxos QoS a canais rádio.
+    \item \B{GTP-U sobre UDP/IP} (porta 2152): túneis em N3 e N9, identificados pelo \B{TEID}. \B{Encapsula, mas não cifra}.
+  \end{itemize}
+\end{itemize}
+
+\needspace{24\baselineskip}
+\q{Procedimento de registration em 5G SA}
+\B{Entidades}: UE, gNB, AMF, AUSF, UDM e PCF.
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\scriptsize,y=0.95cm,x=1.12cm]
+  \foreach \x/\t in {0/UE,3/gNB,6.2/AMF,9.6/AUSF \textbar{} UDM,13/PCF}{\node[draw,fill=blue!10,font=\small\bfseries] at (\x,0){\t};\draw[gray](\x,-0.45)--(\x,-8.1);}
+  \draw[->](0,-1)--node[above]{1. Registration Request}(3,-1);
+  \node[draw,fill=white,font=\scriptsize] at (3,-1.7){2. Escolhe a AMF};
+  \draw[->](3,-2.6)--node[above]{3. Reg. Request (N2)}(6.2,-2.6);
+  \draw[<->,dashed](0,-3.6)--node[above,pos=.25]{4. Identidade (se preciso)}(6.2,-3.6);
+  \draw[<->](6.2,-4.6)--node[above]{5. Autenticação}(9.6,-4.6);
+  \draw[<->](0,-4.6)--node[above,pos=.25]{5. Autenticação e segurança}(6.2,-4.6);
+  \draw[<->](6.2,-5.6)--node[above]{6. Dados do assinante}(9.6,-5.6);
+  \draw[<->](6.2,-6.6)--node[above,pos=.75]{7. Políticas}(13,-6.6);
+  \draw[->](6.2,-7.6)--node[above]{8. Registration Accept}(0,-7.6);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item O UE envia o pedido com a sua identidade: \B{SUCI} (cifrada) ou \B{5G-GUTI} (temporária). \compl
+  \item A \B{AMF coordena}; a \B{AUSF autentica} com dados da \B{UDM}.
+  \item No fim o UE está \B{registado}, mas \B{ainda não tem dados}: precisa de uma \B{sessão PDU}, criada pela SMF.
+\end{itemize}
+
+\q{Motivações para o O-RAN}
+\begin{itemize}
+  \item \B{Vendor lock-in}: depender de um só fabricante limita a inovação.
+  \item \B{CAPEX e OPEX altos}.
+  \item \B{Operação manual} da RAN não escala.
+  \item Necessidade de instalação \B{cloud-native}.
+  \item \B{Objetivos}: \B{interfaces abertas}, RAN definida por \B{software} e controlo com \B{IA}.
+\end{itemize}
+
+\q{Divisão do gNB em RU, DU e CU}
+\begin{itemize}
+  \item \B{RU} (Radio Unit): \B{rádio} e parte baixa da camada física. Junto à antena.
+  \item \B{DU} (Distributed Unit): funções em \B{tempo real}, como o \B{escalonamento}. Perto do rádio.
+  \item \B{CU} (Centralized Unit): \B{camadas superiores}. Pode estar na cloud. Divide-se em \B{CU-CP} (controlo) e \B{CU-UP} (dados).
+  \item Esta divisão \B{já existe no 3GPP}: o O-RAN \B{não a inventa}, abre-a.
+  \item No 4G era \B{RRH + BBU}, ligados por \B{CPRI}.
+\end{itemize}
+
+\q{Componentes da arquitetura O-RAN}
+\begin{itemize}
+  \item \B{O-RU}: rádio e PHY baixa.
+  \item \B{O-DU}: processamento em tempo real.
+  \item \B{O-CU-CP / O-CU-UP}: controlo e dados centralizados, na cloud.
+  \item \B{Near-RT RIC}: decisões \B{rápidas} com \B{xApps}.
+  \item \B{Non-RT RIC}: \B{políticas} e treino de modelos com \B{rApps}.
+  \item \B{SMO} (Service Management and Orchestration): \B{gere e orquestra} tudo.
+\end{itemize}
+
+\q{Near-RT RIC vs Non-RT RIC}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L}
+\toprule
+ & Non-RT RIC & Near-RT RIC \\
+\midrule
+Escala temporal & \B{Mais de 1 s}: segundos a dias & \B{10 ms a 1 s} \\
+Função & \B{Políticas}, treino de modelos, otimização de longo prazo & \B{Decisões rápidas}, inferência, ações no rádio \\
+Aplicações & \B{rApps} & \B{xApps} \\
+Onde está & Dentro do \B{SMO} & Perto da RAN \\
+Interface & \B{A1}, para o Near-RT & \B{E2}, para O-DU e O-CU \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\B{Juntos}: o Non-RT \B{aprende e define objetivos}; o Near-RT \B{aplica-os} célula a célula.
+
+\q{Interfaces do O-RAN}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l l L}
+\toprule
+Interface & Entre & Função \\
+\midrule
+Open Fronthaul & O-RU e O-DU & Planos \B{C} (controlo), \B{U} (dados), \B{S} (sincronismo) e \B{M} (gestão) \\
+F1 & O-DU e O-CU & \B{F1-C} (controlo) e \B{F1-U} (dados) \\
+E2 & Near-RT RIC e O-DU/O-CU & Controlo \B{quase em tempo real} \\
+A1 & Non-RT e Near-RT RIC & \B{Políticas} e orientação \\
+O1 & SMO e os componentes & \B{Gestão} e recolha de dados \\
+N2 / N3 & O-CU e core & Controlo (AMF) / dados (UPF) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\q{Closed-loop control na automação}
+\begin{itemize}
+  \item É um \B{ciclo contínuo} em que a rede se ajusta \B{sozinha}:
+  \begin{enumerate}
+    \item \B{Monitor}: recolhe KPIs e telemetria.
+    \item \B{Decide}: um modelo de IA ou uma política escolhe a ação.
+    \item \B{Act}: altera parâmetros da RAN.
+    \item \B{Assure}: confirma o resultado e faz \B{rollback} se piorou.
+  \end{enumerate}
+  \item \B{Porque é preciso o Assure}: os modelos \B{falham}, os dados têm \B{ruído} e os objetivos podem \B{entrar em conflito}.
+  \item \B{Exemplo}: \B{balanceamento de carga}. A rApp define a política e a xApp muda os utilizadores de célula.
+  \item \B{Frase a decorar}: sem ciclo fechado não há automação; sem verificação não há redes seguras.
+\end{itemize}
+
+%=====================================================================
+\section{Perguntas de exercício das provas de 2022}
+%=====================================================================
+São de outro docente, mas estes temas continuam nos slides. As respostas são minhas, sem correção oficial.
+
+\q{Teste, I.1 a): túnel MPLS de D para F (caminho D--E--F)}
+\begin{center}\small
+\begin{tabular}{clllcl}
+\toprule
+\B{Router} & \B{Entrada} & \B{Destino} & \B{Saída} & \B{Etiqueta saída} & \B{Operação} \\
+\midrule
+D & -- & 10.0.11.0/24 & Eth3 (10.0.5.1) & 50 & \B{push} \\
+E & 50 & 10.0.11.0/24 & para F (10.0.9.0/24) & 60 & \B{swap} \\
+F & 60 & 10.0.11.0/24 & Eth0 (10.0.11.1) & -- & \B{pop} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item A etiqueta 50 é \B{escolhida}; a 60 vem do \B{enunciado}. A saída de um router é igual à \B{entrada do seguinte}.
+  \item \B{Não uses 0 a 15}: são etiquetas \B{reservadas}. \compl
+  \item \B{Que pacotes vão}: os que têm destino em \B{10.0.11.0/24} (a FEC).
+  \item \B{Diferença para o IP}: só D analisa o IP; E olha \B{apenas para a etiqueta}. Em IP, todos fariam \B{longest prefix match}.
+\end{itemize}
+
+\q{Teste, I.1 b): caminho de D para F com pelo menos 60 Mbps}
+\begin{itemize}
+  \item \B{Excluir} ligações com menos de 60: A--B (50), D--E (50) e B--C (30).
+  \item \B{Caminho mais curto no que sobra}: \B{D $\rightarrow$ B $\rightarrow$ E $\rightarrow$ F}, com 100, 90 e 70 Mbps.
+  \item \B{Cálculo}: o OSPF-TE anuncia a banda disponível e D corre o \B{CSPF}.
+  \item \B{Estabelecimento}: \B{RSVP-TE}, com \B{PATH} de D para F e \B{RESV} de F para D, que reserva 60 Mbps e traz as etiquetas.
+\end{itemize}
+
+\q{Recurso, I.1: de B para H}
+\begin{itemize}
+  \item \B{a) Mais curto}: \B{B $\rightarrow$ C $\rightarrow$ F $\rightarrow$ H}. B faz \B{push} (100), C faz \B{swap} (100 para 200), F faz \B{swap} (200 para 300) e H faz \B{pop}.
+  \item \B{b) Com 5 Gbps}: excluem-se C--D (3), C--F (2), D--F (4) e F--G (3). É possível por \B{B $\rightarrow$ C $\rightarrow$ E $\rightarrow$ F $\rightarrow$ H} (6, 10, 9 e 5). A ligação F--H fica \B{sem banda livre}.
+\end{itemize}
+
+\q{Teste, II.4: contas de SDH}
+\begin{itemize}
+  \item \B{STM-$n$}: 9 linhas $\times$ ($270 \times n$) colunas, \B{8000 tramas por segundo}.
+  \item \B{STM-1}: $9 \times 270 \times 8 \times 8000 = 155{,}52$ Mbps.
+  \item \B{STM-4}: $4 \times 155{,}52 = \B{622,08}$ \B{Mbps}. A resolução dos alunos tem 6220,80, que está \B{errado}.
+  \item \B{STM-64}: $64 \times 155{,}52 = \B{9953,28}$ \B{Mbps}.
+  \item \B{Quantos STM-1 cabem ainda} num STM-64 com 8 STM-4 e 1 STM-16: $64 - 8 \times 4 - 16 = \B{16}$.
+  \item \B{125 \textmu s}: dá 8000 tramas por segundo, o ritmo de amostragem da \B{voz}. Um byte por trama é um canal de \B{64 kbps}.
+\end{itemize}
+
+\q{Recurso, II.4: IP sobre SDH vs IP sobre DWDM}
+\begin{itemize}
+  \item \B{Contas}: $40 \text{ Gbps} / (1500 \times 8) \approx \B{3,3}$ \B{milhões de pacotes por segundo} por interface.
+  \item \B{IP sobre SDH}: proteção em 50 ms e boa gestão, mas \B{circuitos fixos}, mais overhead e escala limitada.
+  \item \B{IP sobre DWDM}: \B{escala muito melhor}, com menos camadas, mas precisa de \B{controlo inteligente} (GMPLS, SDN).
+  \item \B{Comutar pacote a pacote}: \B{flexível} e aproveita bem a banda, mas exige converter para \B{elétrico} e muito processamento.
+  \item \B{Comutar o $\lambda$ inteiro} (OXC, ROADM): \B{rápido}, barato por bit e com pouca energia, mas \B{pouco granular}: a capacidade não usada perde-se.
+\end{itemize}
+
+\q{Wi-Fi: canais, problemas do sinal e nó escondido}
+\begin{itemize}
+  \item \B{Canais não interferentes}: em 2,4 GHz os canais (22 MHz) \B{sobrepõem-se}. Só \B{1, 6 e 11} não interferem entre si. \compl
+  \item \B{Atenuação}: o sinal perde força com a \B{distância} e os obstáculos.
+  \item \B{Múltiplos caminhos}: as reflexões fazem chegar \B{cópias desfasadas}.
+  \item \B{Interferência}: outras fontes na \B{mesma banda}, como Bluetooth e micro-ondas.
+  \item \B{Nó que se afasta}: \B{aumentar a potência} ou \B{baixar a taxa} (modulação mais robusta). \compl
+  \item \B{802.11n numa rede 802.11ac}: funciona em \B{5 GHz}, mas só às velocidades do 802.11n.
+  \item \B{Nó escondido}: A e C não se ouvem e \B{colidem} em B. Com \B{RTS/CTS}, B responde com CTS, todos o ouvem e \B{os outros esperam}. \compl
+\end{itemize}
+
+%=====================================================================
+\section{Cábula de véspera}
+%=====================================================================
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L}
+\toprule
+Tema & O que não podes esquecer \\
+\midrule
+Camadas & Acesso (utilizador), distribuição (agrega), core (rápido e fiável) \\
+xDSL & Mais velocidade = menos alcance. ADSL 8/1, VDSL2 100/100, G.fast 1 Gbps a 100 m \\
+FTTx & Mais perto de casa = melhor e mais caro \\
+Satélites & GEO 36\,000 km e lento; MEO GPS; LEO Internet, latência baixa \\
+Requisitos & Funcional = o que faz. Não funcional = como deve ser \\
+Alta disponibilidade & Redundância de componentes, equipamentos e ligações. Fiabilidade vs custo \\
+MPLS & LER: push e pop. LSR: swap. FEC à entrada. LSP unidirecional \\
+LDP & Segue o IGP. Hello UDP 646, sessão TCP 646 \\
+RSVP-TE & PATH na ida, RESV na volta com etiqueta. Reserva banda \\
+MPLS-TE & IGP link-state $\rightarrow$ CSPF $\rightarrow$ RSVP-TE $\rightarrow$ tráfego no túnel \\
+SDH & STM-1 = 155,52. STM-4 = 622,08. STM-16 = 2488,32. STM-64 = 9953,28. 125 \textmu s \\
+Proteção & 1+1 (duas ao mesmo tempo), 1:1 (comuta), 1:N (uma para N) \\
+Anéis & UPSR: metro, path. BLSR: backbone, line \\
+WDM & CWDM 20 nm, barato, acesso. DWDM 0,8 nm, 160 canais, longa distância \\
+ADM / OADM / ROADM & Elétrico / ótico fixo / ótico reconfigurável à distância \\
+PON & OLT (central), ODN (splitter passivo), ONU (cliente). Broadcast a descer, TDMA a subir \\
+5G serviços & eMBB = débito. URLLC = latência. mMTC = quantidade \\
+5G Core & AMF = registo e mobilidade. SMF = sessões. UPF = dados \\
+Interfaces 5G & N1 NAS, N2 NGAP, N3 GTP-U, N4 PFCP, N6 Internet \\
+O-RAN & RU, DU, CU. Near-RT: xApps, E2, 10 ms--1 s. Non-RT: rApps, A1, $>$1 s \\
+Closed loop & Monitor $\rightarrow$ Decide $\rightarrow$ Act $\rightarrow$ Assure \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\end{document}
