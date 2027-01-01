@@ -38,9 +38,10 @@
 \begin{itemize}
   \item As respostas seguem os \B{slides deste ano}. O que está marcado com \compl{} não vem lá.
   \item Decora as palavras a \B{negrito}: cada uma é uma ideia que a resposta deve ter.
+  \item O teste deverá ter perguntas \B{diretas} sobre os conceitos principais e \B{uma pergunta dos trabalhos práticos}.
   \item O teste vale \B{60\%} da nota e tem mínimo de \B{8 valores}.
   \item \B{Receita para responder}: define o conceito numa linha, explica o porquê, dá um exemplo e termina com a limitação ou o compromisso.
-  \item Se tiveres pouco tempo, começa por \B{MPLS}, \B{redes óticas} e \B{5G Core}, e acaba na \B{cábula} da última secção.
+  \item Se tiveres pouco tempo, começa por \B{MPLS}, \B{redes óticas}, \B{5G Core} e \B{trabalhos práticos}, e acaba na \B{cábula} da última secção.
 \end{itemize}
 
 %=====================================================================
@@ -1217,6 +1218,179 @@ N2 / N3 & O-CU e core & Controlo (AMF) / dados (UPF) \\
 \end{itemize}
 
 %=====================================================================
+\newpage
+\section{Trabalhos práticos}
+%=====================================================================
+\begin{ideia}
+\B{Receita para a pergunta prática}: diz o \B{objetivo}, \B{o que montaste}, \B{o que observaste} (com um número) e \B{porquê}.
+\end{ideia}
+
+\subsection*{TP1: Redes de acesso no EVE-NG}
+\q{Qual era o objetivo e como se modelou a rede de acesso?}
+\begin{itemize}
+  \item Ver como a \B{assimetria, o atraso, o jitter e a perda} afetam a ligação \B{ponta a ponta}.
+  \item Topologia: \B{Linux A -- R1 -- R2 -- Linux B}, com \B{rotas estáticas}.
+  \item A ligação \B{R1--R2 representa a rede de acesso}. Os parâmetros (Rate, Delay, Jitter, Loss) põem-se no \B{Link Quality} do EVE-NG.
+  \item \B{Upstream}: de A para B. \B{Downstream}: de B para A.
+\end{itemize}
+
+\q{Que ferramentas se usaram e o que mede cada uma?}
+\begin{itemize}
+  \item \B{ping}: \B{RTT} e perdas.
+  \item \B{traceroute}: o \B{percurso}, salto a salto.
+  \item \B{iperf3}: o \B{débito}. Normal mede o upstream; com \B{-R} mede o downstream. Em \B{UDP} mostra também \B{jitter e perdas}.
+\end{itemize}
+
+\q{Porque o débito medido é menor do que o configurado?}
+\begin{itemize}
+  \item \B{Cabeçalhos} (Ethernet, IP, TCP): o iperf3 só conta os \B{dados úteis}.
+  \item \B{Controlo de congestão do TCP}: arranca devagar e abranda quando há perdas.
+  \item \B{Emulação}: os routers virtuais gastam CPU.
+\end{itemize}
+
+\q{Como o atraso configurado aparece no RTT?}
+\begin{itemize}
+  \item O RTT soma \B{ida e volta}: RTT $\approx$ atraso de ida + atraso de volta + processamento.
+  \item Exemplo: 20 ms em cada sentido dão \B{cerca de 40 ms}, mais um pouco da emulação.
+\end{itemize}
+
+\q{Que efeito têm a perda e o atraso em TCP e em UDP?}
+\begin{itemize}
+  \item \B{TCP}: a perda causa \B{retransmissões} e \B{reduz a janela}, por isso o débito cai muito. Um RTT maior também o baixa.
+  \item \B{UDP}: \B{mantém o ritmo} de envio, mas os pacotes perdidos \B{não são recuperados}.
+\end{itemize}
+
+\q{Quais são as simplificações do modelo?}
+\begin{itemize}
+  \item É só uma \B{ligação IP com parâmetros}: não emula os protocolos de xDSL, DOCSIS ou PON.
+  \item Não há \B{partilha entre clientes}, nem variação com a distância ou com o ruído.
+\end{itemize}
+
+\subsection*{TP2: Engenharia de tráfego com MPLS}
+\q{O que se montou?}
+\begin{itemize}
+  \item Um domínio MPLS em ``duplo peixe'': \B{4 LER}, \B{5 LSR}, 4 routers cliente e 4 hosts.
+  \item \B{OSPF com extensões TE} anuncia a topologia e a banda; \B{RSVP-TE} cria os túneis.
+  \item \B{Dois LSP explícitos e disjuntos} de LERE para LERW, com \B{10 Mbps} reservados em cada um:
+  \begin{itemize}
+    \item \B{LSP1}: LERE--LSR1--LSR6--LERW (\B{3 saltos}).
+    \item \B{LSP2}: LERE--LSR3--LSR8--LSR4--LERW (\B{4 saltos}).
+  \end{itemize}
+\end{itemize}
+
+\q{Como se provou que o tráfego seguia o caminho pretendido?}
+\begin{itemize}
+  \item \B{traceroute}: mostra os routers e a \B{etiqueta a mudar} em cada salto.
+  \item \texttt{show mpls traffic-eng tunnels}: estado do túnel e caminho registado (\B{RRO}).
+  \item \texttt{show mpls forwarding-table}: o \B{swap} em cada LSR.
+  \item O \B{penúltimo LSR} faz \B{pop} (PHP), por isso o LERW já recebe o pacote \B{sem etiqueta}.
+\end{itemize}
+
+\q{Como se fez o balanceamento e porque não deu exatamente 60/40?}
+\begin{itemize}
+  \item Com \B{autoroute announce} nos dois túneis e pesos \B{load-share 3 e 2}.
+  \item O router reparte \B{por fluxo e não por pacote}: um \B{hash} dos endereços escolhe o túnel.
+  \item Com \B{poucos fluxos} há desvios: 16 fluxos deram \B{50/50}. Com \B{64 fluxos} deu \B{59,3/40,7}.
+  \item \B{Porque não por pacote?} Porque os pacotes chegariam \B{fora de ordem}, o que prejudica o TCP.
+\end{itemize}
+
+\q{Como se separaram as duas classes de tráfego (DiffServ-TE)?}
+\begin{itemize}
+  \item \B{Classificar e marcar} à entrada: TCP 5201 com \B{AF21}, UDP 5202 com \B{EF}. A marca passa para os bits \B{EXP} da etiqueta.
+  \item \B{Encaminhar} com \B{PBR}: TCP no Tunnel0, UDP no Tunnel1.
+  \item \B{Reservar} banda para a classe de tempo real num \B{sub-pool} do RSVP.
+\end{itemize}
+
+\q{Porque o UDP perdeu 22 a 23\% mesmo com caminhos separados?}
+\begin{itemize}
+  \item O \B{estrangulamento estava no troço comum} aos dois túneis, antes do LERE e depois do LERW.
+  \item Aí \B{não havia fila prioritária} para a classe EF.
+  \item \B{Conclusão}: engenharia de tráfego (\B{escolher caminhos}) e DiffServ (\B{prioridade em cada salto}) \B{completam-se}.
+\end{itemize}
+
+\q{O que aconteceu quando falhou uma ligação, com e sem Fast Reroute?}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l L L}
+\toprule
+ & Sem FRR & Com FRR \\
+\midrule
+Quem repara & O \B{LER de entrada}, que sinaliza o backup & O \B{LSR junto à falha}, com um túnel de desvio já pronto \\
+Interrupção & \B{Cerca de 200 ms} & \B{0 perdas} no sentido protegido \\
+Duração & Definitivo & \B{Temporário}, até o LER calcular outro caminho \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{itemize}
+  \item Quando a ligação volta, o túnel \B{não regressa logo} ao caminho primário: espera pela \B{reotimização} (3600 s), para evitar oscilações.
+  \item O regresso é \B{make-before-break}: cria o novo LSP antes de apagar o antigo, \B{sem perdas}.
+  \item Os túneis são \B{unidirecionais}: o sentido de volta não estava protegido e perdeu pacotes.
+\end{itemize}
+
+\subsection*{TP3: Rede 5G SA com free5GC e ULCL}
+\q{O que se montou e o que faz cada parte?}
+\begin{itemize}
+  \item \B{free5GC}: o \B{core 5G}, em contentores Docker.
+  \item \B{UERANSIM}: simula o \B{UE} e o \B{gNB}.
+  \item \B{I-UPF}: recebe o tráfego do gNB e \B{classifica-o}.
+  \item \B{PSA-UPF}: é a \B{âncora da sessão} e a saída normal para a Internet.
+\end{itemize}
+
+\q{O que é o ULCL e para que serve?}
+\begin{itemize}
+  \item \B{Uplink Classifier}: função da UPF que \B{escolhe o caminho pelo destino} do pacote.
+  \item Permite \B{local breakout}: sair para a rede \B{logo no I-UPF}, sem ir ao PSA-UPF.
+  \item \B{Vantagem}: \B{menos latência} e menos carga no core. É útil em \B{edge computing}.
+\end{itemize}
+
+\q{Que mensagens se viram no registo do UE?}
+\begin{enumerate}
+  \item \B{Registration Request}, com a identidade do UE (SUCI).
+  \item \B{Authentication Request / Response}.
+  \item \B{Security Mode Command / Complete}.
+  \item \B{Registration Accept}, que entrega o \B{GUTI}, e \B{Registration Complete}.
+\end{enumerate}
+O NAS (\B{N1}) viaja dentro do NGAP (\B{N2}) entre o gNB e a AMF.
+
+\q{O que mudou ao registar o mesmo UE pela segunda vez?}
+\begin{itemize}
+  \item A \B{sequência de mensagens é a mesma}, com \B{nova autenticação}.
+  \item A AMF \B{reconhece o contexto} anterior e \B{reutiliza o GUTI}.
+  \item A SMF \B{apaga a sessão antiga} e cria outra: o IP passou de \B{10.60.0.1 para 10.60.0.2}.
+\end{itemize}
+
+\q{Como se estabelece a sessão PDU com dois UPFs?}
+\begin{enumerate}
+  \item O UE pede a sessão e a \B{AMF} passa o pedido à \B{SMF} (N11).
+  \item A SMF \B{atribui o IP} e escolhe o percurso.
+  \item A SMF instala regras \B{PDR e FAR} nos dois UPFs, por \B{N4 (PFCP)}.
+  \item O gNB indica o seu extremo do túnel e a SMF completa o \B{sentido descendente}.
+  \item A SMF acrescenta a \B{regra ULCL} no I-UPF.
+\end{enumerate}
+
+\q{Que caminho seguiram D1 e D2, e como se provou?}
+\begin{center}
+\begin{tikzpicture}[n/.style={draw,thick,rounded corners,minimum width=1.7cm,minimum height=8mm,font=\small\bfseries},e/.style={font=\scriptsize,fill=white,inner sep=1pt},>=Stealth]
+  \node[n](g) at (0,0){gNB}; \node[n,fill=green!15](i) at (3.4,0){I-UPF}; \node[n,fill=green!15](p) at (6.8,0){PSA-UPF}; \node[n](d) at (10.4,0){Internet};
+  \draw[->,thick](g)--node[e]{N3}(i); \draw[->,thick,blue!70!black](i)--node[e]{N9 (D1)}(p); \draw[->,thick,blue!70!black](p)--node[e]{N6 (D1)}(d);
+  \draw[->,thick,dashed,red!70!black](i.south)--(3.4,-1)--node[e]{N6 local (D2)}(10.4,-1)--(d.south);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item \B{D1 (8.8.8.8)}: percurso normal, \B{N3 $\rightarrow$ N9 $\rightarrow$ N6} no PSA-UPF.
+  \item \B{D2 (1.0.0.1)}: tem regra \texttt{specificPath}, por isso vai por \B{N3 $\rightarrow$ N6} no I-UPF.
+  \item A regra de D2 tem \B{precedência 30}, que ganha à predefinida (\B{255}): o \B{número menor} tem prioridade.
+  \item \B{Prova}: nas capturas, D2 tem \B{0 pacotes em N9} e sai com o IP do I-UPF. \B{O YAML sozinho não prova nada}.
+\end{itemize}
+
+\q{O que aconteceu ao mudar a regra de 1.0.0.1 para 8.8.4.4?}
+\begin{itemize}
+  \item Os caminhos \B{trocaram}: 8.8.4.4 passou a sair no \B{I-UPF} e 1.0.0.1 voltou ao \B{PSA-UPF}. D1 não mudou.
+  \item Foi preciso \B{reiniciar a SMF e a sessão}: a SMF só lê o ficheiro \B{no arranque} e as sessões já criadas \B{mantêm as regras antigas}.
+  \item \B{Conclusão}: a \B{SMF decide} (controlo) e a \B{UPF executa} (dados). É a separação \B{Control Plane / User Plane} na prática.
+\end{itemize}
+
+\newpage
+%=====================================================================
 \section{Perguntas de exercício das provas de 2022}
 %=====================================================================
 São de outro docente, mas estes temas continuam nos slides. As respostas são minhas, sem correção oficial.
@@ -1313,6 +1487,10 @@ PON & OLT (central), ODN (splitter passivo), ONU (cliente). Broadcast a descer, 
 Interfaces 5G & N1 NAS, N2 NGAP, N3 GTP-U, N4 PFCP, N6 Internet \\
 O-RAN & RU, DU, CU. Near-RT: xApps, E2, 10 ms--1 s. Non-RT: rApps, A1, $>$1 s \\
 Closed loop & Monitor $\rightarrow$ Decide $\rightarrow$ Act $\rightarrow$ Assure \\
+\midrule
+TP1 & R1--R2 é o acesso. TCP sofre com perdas; UDP não recupera \\
+TP2 & Dois LSP (3 e 4 saltos). Hash por fluxo. Falha: 200 ms sem FRR, 0 perdas com FRR \\
+TP3 & D1: N3, N9, N6 no PSA-UPF. D2: N3, N6 no I-UPF. Regra de precedência 30 \\
 \bottomrule
 \end{tabularx}
 \end{center}
