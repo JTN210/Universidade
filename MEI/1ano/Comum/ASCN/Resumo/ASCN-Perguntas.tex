@@ -15,7 +15,7 @@
 \newcommand{\B}[1]{\textbf{#1}}
 \newcounter{n}
 
-\title{\textbf{ASCN: perguntas estilo teste}\\[2pt]\large Primeiro as perguntas, depois as respostas}
+\title{\textbf{ASCN: perguntas estilo teste}\\[2pt]\large Perguntas, respostas e resumo para memorizar}
 \author{}
 \date{}
 
@@ -380,6 +380,291 @@ São duas decisões independentes.
 \item \B{Pouca carga:} só chegam 200 pedidos/s e cada um demora 1 ms. O servidor está parado a maior parte do tempo.
 \end{itemize}
 \B{Conclusão:} o débito não permite calcular a latência. É preciso \B{medir as duas}, com várias cargas.}
+
+\tema{6. Arquiteturas e Ansible (apontamentos)}
+\QA{Considere uma plataforma de venda de bilhetes com servidor web, servidor aplicacional e base de dados. a) Que mecanismos de distribuição usaria em cada camada? b) Indique um caso em que particionar a base de dados não ajude.}{%
+\B{a)} No servidor web e no aplicacional usaria \B{replicação}. Têm pouco ou nenhum estado, por isso basta criar cópias e distribuir os pedidos. Na base de dados usaria \B{sharding por evento}, para dividir a carga, e \B{replicação de cada shard}, para não perder dados se um servidor falhar.
+
+\B{b)} Quando todos querem o \B{mesmo evento}, por exemplo um concerto muito procurado. Os pedidos vão todos para o mesmo shard, e os outros ficam parados.}
+\QA{Numa loja online, os serviços de encomendas e de stock têm cada um a sua base de dados. a) Que vantagem tem esta separação? b) Que problema de consistência pode surgir e como o reduziria?}{%
+\B{a)} Os serviços ficam \B{independentes}. Cada um pode escalar e ser alterado sem afetar o outro.
+
+\B{b)} A encomenda pode ficar registada \B{sem o stock ser reduzido}, se o segundo serviço falhar a meio. Vende-se então um produto que já não existe.
+
+\B{Para o reduzir:} o serviço de encomendas publica ``encomenda criada'' num \B{bus} que guarda as mensagens, como o Kafka. O serviço de stock trata a mensagem quando voltar.
+
+\B{Limite:} durante algum tempo os dois serviços têm dados diferentes. Se isso for inaceitável, é preciso confirmar o stock antes de aceitar a encomenda, o que é mais lento.}
+\QA{No trabalho prático usa-se Ansible para instalar uma aplicação em Kubernetes. a) Se o Kubernetes já automatiza a gestão de containers, para que serve o Ansible? b) Porque pode ser necessário um inventário dinâmico?}{%
+\B{a)} Atuam em \B{momentos diferentes}. O Ansible cria o que tem de existir antes, como o cluster na Google Cloud, e executa toda a instalação de forma repetível. O Kubernetes mantém a aplicação a funcionar depois disso. O Ansible não fica a vigiar: se um Pod falhar mais tarde, quem o repõe é o Kubernetes.
+
+\B{b)} As máquinas criadas na cloud recebem endereços que \B{não se conhecem antes}. Com um inventário fixo, seria preciso consultá-los e escrevê-los à mão. O dinâmico obtém-nos automaticamente.}
+\QA{``Para eliminar os pontos únicos de falha de um sistema, basta replicar a base de dados.'' Concorda? Justifique.}{%
+\B{Não.} O sistema só está disponível se \B{todas as camadas} necessárias estiverem. Com a base de dados replicada mas um único servidor web ou proxy, a falha deste deixa o serviço inacessível.
+
+Também importa \B{onde estão as réplicas}: se estiverem no mesmo servidor físico, falham juntas.
+
+\B{Custo:} replicar tudo é mais caro, e a base de dados exige sincronização entre cópias, o que pode tornar as escritas mais lentas.}
+\QA{a) Distinga task, role e playbook em Ansible. b) Que vantagens tem usar as mesmas roles nos ambientes de teste e de produção?}{%
+\B{a)}
+\begin{itemize}
+\item \B{Task:} uma ação, ou seja, um módulo com argumentos.
+\item \B{Role:} junta tasks, templates, variáveis e handlers num componente reutilizável.
+\item \B{Playbook:} diz que roles ou tasks se aplicam a que servidores.
+\end{itemize}
+\B{b)} Os dois ambientes ficam \B{configurados da mesma forma}, por isso o que funciona em teste tem mais hipóteses de funcionar em produção. Muda só o inventário e as variáveis, como endereços e número de réplicas.
+
+\B{Limite:} se o hardware ou a carga forem diferentes, o teste não garante o mesmo desempenho.}
+
+\tema{7. Virtualização, Kubernetes e cloud (apontamentos)}
+\QA{Uma empresa tem uma aplicação antiga que só corre em Windows e vinte microsserviços em Linux. a) Que tecnologia de virtualização usaria para cada caso? b) Faz sentido executar containers dentro de VMs?}{%
+\B{a)} Para a aplicação antiga, uma \B{VM}, porque precisa do seu próprio sistema operativo. Para os microsserviços, \B{containers}: partilham o kernel Linux, arrancam depressa e gastam menos recursos do que 20 VMs.
+
+\B{b) Sim.} As VMs dão isolamento forte e dividem o hardware, e os containers facilitam a instalação das aplicações dentro delas. É o que acontece normalmente no Kubernetes na cloud, onde os nós são VMs.
+
+\B{Custo:} há mais uma camada, com algum impacto no desempenho.}
+\QA{``Um fornecedor de cloud nunca deve atribuir às VMs mais CPUs virtuais do que os CPUs físicos que tem.'' Concorda? Justifique.}{%
+\B{Não totalmente.} A maioria das VMs não usa o CPU todo o tempo. Como o hypervisor reparte o tempo de CPU entre elas, atribuir um pouco mais permite aproveitar melhor os servidores e baixar custos.
+
+\B{O risco} é várias VMs precisarem do CPU ao mesmo tempo. Ficam à espera, e o desempenho piora para todas.
+
+\B{Conclusão:} é aceitável para serviços com pouca carga ou com picos em horas diferentes, desde que se monitorize a utilização. Não é adequado para cargas intensivas, como treino de IA.}
+\QA{Um colega colocou uma base de dados num Deployment com 3 réplicas e afirma que tem alta disponibilidade. a) Concorda? b) O que seria preciso para os dados sobreviverem à falha de um Pod e de um nó?}{%
+\B{a) Não.} O Kubernetes cria 3 Pods, mas \B{não sincroniza os dados} entre eles. Se cada um tiver os seus dados, uma escrita feita num não aparece nos outros. Isto funciona num servidor web sem estado, mas não numa base de dados.
+
+\B{b)}
+\begin{itemize}
+\item \B{Falha de um Pod:} um volume persistente, pedido com um PVC, que continua a existir quando o Pod termina.
+\item \B{Falha de um nó:} esse volume tem de estar acessível a partir de outro nó.
+\item \B{Alta disponibilidade:} é ainda preciso ativar a replicação da própria base de dados, com uma cópia pronta a substituir a principal.
+\end{itemize}}
+\QA{Para a base de dados de uma aplicação web, pode instalá-la no seu cluster Kubernetes ou usar um serviço de base de dados gerido pelo fornecedor cloud. Indique a vantagem de cada opção e em que caso escolheria cada uma.}{%
+\B{Serviço gerido (SaaS):} o fornecedor trata da instalação, da configuração e, em geral, da elasticidade. Escolheria esta opção com uma equipa pequena, focada sobretudo na aplicação.
+
+\B{No próprio cluster:} há mais controlo sobre a versão, a configuração e o local dos dados. Escolheria esta opção se precisasse de afinar o desempenho ou de cumprir regras sobre os dados.
+
+\B{Desvantagens:} no serviço gerido, se houver uma falha do fornecedor, a recuperação não está nas nossas mãos. No cluster, somos nós que tratamos da replicação, dos backups e das atualizações.}
+\QA{``Uma imagem Docker corre em qualquer servidor.'' Concorda? Compare com a portabilidade de uma VM.}{%
+\B{Em parte.} Uma imagem Docker contém a aplicação, as bibliotecas e os outros ficheiros necessários. Isto evita o problema do ``no meu computador funciona''.
+
+Mas a imagem \B{não inclui o kernel}, que é o do servidor. Uma imagem Linux precisa de um kernel Linux e do mesmo tipo de processador.
+
+Uma \B{VM} com virtualização completa leva o seu próprio sistema operativo, por isso depende menos do sistema do servidor. Em troca, é muito maior e mais lenta de mover e arrancar.}
+
+\tema{8. Armazenamento (apontamentos)}
+\QA{Um serviço de fotografias pode proteger os dados com replicação (3 cópias) ou com erasure codes (6 blocos de dados e 3 de paridade). Qual usaria para: a) fotografias antigas, raramente vistas; b) a base de dados com os perfis dos utilizadores?}{%
+\B{a) Erasure codes.} Gastam 1,5 vezes o espaço, contra 3 vezes na replicação, e toleram 3 falhas em vez de 2. Para 100 TB de fotografias são 150 TB em vez de 300 TB. Como são raramente lidas, a lentidão extra pouco importa.
+
+\B{b) Replicação.} Os dados são lidos e alterados muitas vezes, e cada cópia está completa e pronta a ler. Com erasure codes, cada pequena alteração obriga a recalcular a paridade, o que gasta CPU e rede.}
+\QA{Um sistema de ficheiros distribuído, com um servidor de metadados e vinte servidores de dados, fica lento quando guarda milhões de ficheiros pequenos. a) Qual é a causa provável? b) Acrescentar servidores de dados resolve?}{%
+\B{a) O servidor de metadados.} Para cada ficheiro, o cliente pergunta-lhe primeiro onde estão os dados. Com ficheiros pequenos há muitos pedidos de metadados e poucos dados a transferir, por isso ele satura.
+
+\B{b) Não.} O gargalo está no servidor de metadados, e não nos de dados. A solução seria \B{distribuir os metadados} por vários servidores, ou juntar ficheiros pequenos num maior.
+
+\B{Custo:} com vários servidores de metadados é preciso mantê-los coerentes.}
+\QA{Num cluster Kubernetes, os dados de uma base de dados podem ficar no disco local de um nó ou num armazenamento remoto. Indique uma vantagem de cada opção. Qual escolheria para a sua aplicação do trabalho prático?}{%
+\B{Disco local:} é normalmente mais rápido, porque os pedidos não passam pela rede.
+
+\B{Armazenamento remoto:} os dados não ficam presos a um nó. Se o nó falhar, o Pod pode arrancar noutro e aceder ao mesmo volume.
+
+\B{Escolha: remoto.} Uma aplicação web pequena perde pouco com a latência extra, mas perder os dados dos utilizadores seria grave. O disco local faz sentido quando o desempenho é crítico e a própria base de dados replica os dados por vários nós.}
+\QA{``Um servidor com discos em RAID não precisa de replicação para outros servidores.'' Concorda? Justifique.}{%
+\B{Não.} Protegem contra falhas diferentes. O \B{RAID} distribui ou copia os dados por vários discos do \B{mesmo servidor}, por isso pode proteger da falha de um disco. Se falhar o servidor inteiro, os dados ficam inacessíveis. A \B{replicação entre servidores} protege também desse caso.
+
+O RAID é mais simples e não usa a rede, por isso pode bastar para dados pouco críticos. Num serviço que tem de estar sempre disponível, é preciso replicação ou erasure codes entre servidores.
+
+\B{Nota:} nenhum dos dois substitui um \B{backup}, porque um ficheiro apagado por engano é apagado em todas as cópias.}
+\QA{Um serviço de backups quer usar deduplicação e também cifrar os dados no cliente. a) Que propósito tem cada mecanismo? b) Porque podem entrar em conflito?}{%
+\B{a)} A \B{deduplicação} elimina cópias repetidas e poupa espaço. A \B{cifra no cliente} protege a privacidade, porque os dados já saem cifrados pela rede.
+
+\B{b)} A deduplicação precisa de encontrar blocos iguais. Se cada cliente cifrar com a sua chave, dois blocos iguais \B{ficam diferentes}, e o serviço já não os reconhece.
+
+\B{Solução possível:} cada cliente deduplica os seus dados antes de os cifrar. Perde-se a poupança entre clientes diferentes, mas mantém-se a privacidade. Para dados sensíveis daria prioridade à cifra.}
+
+\tema{9. Monitorização e benchmarking (apontamentos)}
+\QA{Uma aplicação em Kubernetes fica lenta durante alguns segundos, uma ou duas vezes ao dia. a) Para encontrar a causa, usaria observação por eventos ou por amostragem? b) E recolha on-line ou em batch?}{%
+\B{a) Por eventos}, pelo menos nos pedidos à aplicação. O problema é raro e curto, e uma amostragem espaçada pode não o apanhar. Como regista tudo, tem mais overhead, por isso usaria amostragem para métricas gerais como CPU e RAM.
+
+\B{b) Batch}, se o objetivo for analisar a causa depois. Tem menos overhead, e \B{não é preciso} ver os dados no momento. Se quisesse um alarme imediato, escolheria on-line.
+
+\B{Risco do batch:} se o servidor falhar antes do envio, perdem-se os últimos eventos.}
+\QA{Vai executar um benchmark à sua aplicação web. a) Porque é útil monitorizar os servidores ao mesmo tempo? b) Que cuidado deve ter para a monitorização não estragar os resultados?}{%
+\B{a)} O benchmark mostra \B{o que} acontece, por exemplo que o débito parou de crescer. A monitorização ajuda a perceber \B{porquê}: se o CPU da base de dados está a 100\%, é provável que seja esse o gargalo.
+
+\B{b)} O monitor também gasta CPU, memória e rede. Deve recolher só as métricas necessárias, com um intervalo razoável, e guardar e analisar os dados \B{noutra máquina}. Pode confirmar-se o efeito executando o benchmark com e sem monitorização e comparando os resultados.}
+\QA{Passou a aplicação web do trabalho prático de 1 para 3 réplicas. a) Como avaliaria se melhorou o desempenho? b) O débito ficou igual. Que explicação daria?}{%
+\B{a)} Executaria o mesmo benchmark com 1 e com 3 réplicas, \B{mudando só isso}. Aumentaria a carga aos poucos até saturar, repetiria várias vezes, e comparava o débito, o tempo de resposta (com percentis) e o uso de recursos.
+
+\B{b)} O gargalo está provavelmente \B{noutro sítio}, como a base de dados, que é partilhada pelas 3 réplicas. Outras hipóteses são a carga ser baixa demais para saturar 1 réplica, ou as 3 estarem no mesmo nó a disputar o mesmo CPU. A monitorização de cada componente permite distinguir os casos.}
+\QA{``Aumentar o débito de um sistema melhora sempre a experiência dos utilizadores.'' Concorda? Justifique com um exemplo.}{%
+\B{Não.} O débito mede quantos pedidos são servidos por segundo, e o utilizador sente o \B{tempo de resposta} do seu pedido.
+
+\B{Exemplo:} agrupar pedidos (batching) antes de os escrever em disco aumenta o débito, mas cada pedido espera que o grupo encha. Num backup isto é bom. Numa pesquisa de um site é mau.
+
+\B{Mas pode ajudar:} se o sistema estiver saturado, aumentar a sua capacidade reduz a espera e melhora também o tempo de resposta.}
+\QA{Quer verificar se a sua aplicação em Kubernetes tolera a falha de um nó. a) Que experiência faria? b) Que métricas recolheria?}{%
+\B{a)} Num ambiente de teste parecido com o de produção, geraria uma carga constante e realista e \B{desligaria um nó a meio}. Repetiria com nós diferentes, porque desligar o que tem a base de dados pode ter um efeito muito maior.
+
+\B{b)} O número de pedidos com erro (\B{fiabilidade}), o tempo em que o serviço esteve em baixo (\B{disponibilidade}), e o débito e o tempo de resposta antes, durante e depois da falha. Verificaria também se não se perderam dados.
+
+Mostraria os resultados \B{ao longo do tempo}, porque uma média de toda a experiência esconderia os segundos da falha.}
+
+\tema{10. Verdadeiro ou falso, com justificação (apontamentos)}
+\QA{A Infrastructure as Code serve apenas para instalar software.}{\B{Falso.} Abrange também o aprovisionamento de hardware e a configuração. A ideia é ter tudo em scripts com versões.}
+\QA{Em DevOps, um servidor ``descartável'' é um servidor pouco fiável.}{\B{Falso.} Quer dizer que pode ser destruído e recriado igual a partir dos scripts, em vez de ser reparado à mão.}
+\QA{Um stub e um proxy fazem o mesmo.}{\B{Falso.} O stub está no cliente e esconde o \B{protocolo}. O proxy está entre o cliente e os servidores e esconde os \B{servidores}. Podem ser usados em conjunto.}
+\QA{Numa arquitetura multi-tier, um servidor pode também ser cliente.}{\B{Verdadeiro.} Cada camada é cliente da seguinte. O servidor aplicacional responde ao cliente, mas faz pedidos à base de dados.}
+\QA{Para usar o Ansible é preciso instalar um agente em cada servidor.}{\B{Falso.} O Ansible liga-se por SSH a partir de um nó de gestão. Há menos para instalar e manter em cada servidor.}
+\QA{O Ansible Vault cifra os dados dos utilizadores guardados na base de dados.}{\B{Falso.} Cifra dados sensíveis dos playbooks e roles, como passwords e chaves. Para os dados guardados usa-se cifra no armazenamento.}
+\QA{Em OpenStack, os dados no disco efémero de uma instância mantêm-se quando ela é terminada.}{\B{Falso.} São apagados com a instância. Para os manter usa-se, por exemplo, um volume do Cinder.}
+\QA{Em PaaS, o utilizador escolhe e configura o hardware onde a aplicação corre.}{\B{Falso.} Em PaaS entrega-se a aplicação, e os recursos são transparentes. Ganha-se simplicidade e perde-se controlo.}
+\QA{A virtualização assistida por hardware torna o hypervisor desnecessário.}{\B{Falso.} Tecnologias como Intel VT-x e AMD-V reduzem o custo de traduzir instruções. O hypervisor continua a gerir e repartir os recursos.}
+\QA{Com thin provisioning, uma VM com um disco de 100 GB ocupa logo 100 GB no servidor.}{\B{Falso.} O espaço é ocupado à medida que é usado. O risco é prometer mais do que existe e o disco físico encher.}
+\QA{Em Kubernetes, um Pod é o mesmo que um container.}{\B{Falso.} Um Pod tem um ou mais containers, que partilham rede e armazenamento. É a unidade mais pequena que se pode instalar.}
+\QA{Vários containers podem ser criados a partir da mesma imagem.}{\B{Verdadeiro.} A imagem é um modelo imutável, e cada container é uma instância em execução. É isto que permite criar réplicas iguais.}
+\QA{Com SSDs disponíveis, os HDDs deixaram de ter utilidade num centro de dados.}{\B{Falso.} São mais baratos e servem bem para arquivo e backup, onde os acessos são sobretudo sequenciais e a latência conta menos.}
+\QA{Num sistema peer-to-peer, um cliente pode fazer pedidos a qualquer nó.}{\B{Verdadeiro.} Não há nós especializados, e todos guardam dados e metadados. A dificuldade é garantir que todos mostram a mesma versão dos dados.}
+\QA{Um trace é a média das medições feitas por um monitor.}{\B{Falso.} É um registo de eventos, normalmente com a hora e os detalhes de cada um. A média pode ser calculada depois, na análise.}
+\QA{Um monitor de hardware é sempre melhor do que um de software.}{\B{Falso.} Costuma ser mais preciso e ter melhor resolução. Mas o de software é geralmente mais barato, flexível e \B{fácil de estender}.}
+\QA{Se a mediana do tempo de resposta é 50 ms, todos os pedidos são rápidos.}{\B{Falso.} Só diz que metade demora até 50 ms. A outra metade pode demorar mais, por isso vê-se também um percentil alto.}
+\QA{Quando um sistema está saturado, enviar mais pedidos aumenta o débito.}{\B{Falso.} A partir da saturação, o débito tende a descer e o tempo de resposta sobe.}
+
+\tema{11. Um caso completo, capítulo a capítulo (apontamentos)}
+\B{Cenário:} uma aplicação de marcação de consultas é usada por 40 clínicas. Tem um servidor web e uma base de dados, tudo na mesma máquina, instalada à mão. As clínicas abrem às 9h e fecham às 18h, e o pico é à segunda-feira de manhã. Vais melhorá-la passo a passo.\par\vspace{6pt}
+\QA{Capítulo 1. A equipa junta três meses de alterações e instala tudo de uma vez, o que costuma correr mal. Que práticas de DevOps ajudariam?}{%
+\begin{itemize}
+\item \B{Alterações pequenas e frequentes.} Se algo falhar, há poucas alterações para investigar e é mais fácil voltar atrás.
+\item \B{Testes automáticos} a cada alteração, para detetar erros antes da instalação.
+\item \B{Scripts de infraestrutura no Git}, junto com o código. A instalação passa a ser igual em teste e produção.
+\end{itemize}
+\B{Custo:} é preciso tempo inicial para criar os testes e os scripts.}
+\QA{Capítulo 2. Passou-se a ter duas réplicas do servidor web, e alguns utilizadores começaram a perder a sessão. a) Porquê? b) Como resolveria?}{%
+\B{a)} A sessão está guardada na \B{memória de uma das réplicas}. Se o pedido seguinte for para a outra, esta não conhece o utilizador. O servidor web afinal tinha estado.
+
+\B{b)} \B{Tirar o estado do servidor web}, guardando a sessão num local partilhado, como a base de dados ou uma cache. Assim, qualquer réplica pode responder.
+
+\B{Limite:} esse local passa a ser essencial e também tem de estar disponível.}
+\QA{Capítulo 3. Distinga aprovisionamento e deployment, dando um exemplo de cada neste caso. Porque convém automatizar ambos?}{%
+\B{Aprovisionamento:} disponibilizar os recursos, por exemplo criar as máquinas, a rede e os discos.
+
+\B{Deployment:} instalar ou atualizar a aplicação nesses recursos, por exemplo pôr a nova versão do site a funcionar.
+
+\B{Porquê automatizar:} são tarefas repetitivas, demoradas e feitas em várias máquinas. À mão, é fácil esquecer um passo. Se só uma delas for automática, recriar o sistema depois de uma falha continua a depender de alguém.}
+\QA{Capítulo 4. a) Porque é que o modelo pay-per-use da cloud se adequa a esta aplicação? b) Em que situação poderia não compensar?}{%
+\B{a)} A carga \B{varia muito}: é alta à segunda de manhã e quase nula à noite. Na cloud, usam-se mais recursos no pico e menos no resto do tempo. Com servidores próprios, seria preciso pagar para os ter a trabalhar de dia e parados à noite.
+
+\B{b)} Se a carga fosse \B{alta constantemente}, 24 horas por dia durante anos. Aí a elasticidade não traz vantagem, e servidores próprios podem ficar mais baratos. Também pode não ser opção se a lei impedir guardar dados clínicos em terceiros.}
+\QA{Capítulo 5. O servidor web e a base de dados passam a correr em duas VMs. Que tipo de rede escolheria para a VM do servidor web: host-only, NAT ou bridge?}{%
+\begin{itemize}
+\item \B{Bridge: a escolhida.} A VM recebe o seu próprio IP e aparece na rede como mais uma máquina, por isso os clientes conseguem chegar a ela.
+\item \B{NAT:} deixa a VM aceder ao exterior, mas esconde-a atrás do IP do servidor. Para receber pedidos seria preciso configurar o encaminhamento de portas.
+\item \B{Host-only:} só permite comunicar com o servidor onde está, por isso não serve para o site.
+\end{itemize}
+Para a base de dados, uma rede \B{sem acesso do exterior} seria mais segura.}
+\QA{Capítulo 6. Para corrigir um erro urgente, um colega entrou num container em produção e alterou um ficheiro. a) Que problema tem esta solução? b) O que deveria ter feito?}{%
+\B{a)} A alteração só existe \B{naquele container}. As outras réplicas continuam com o erro. Quando o container for substituído, a correção desaparece, porque a imagem não mudou.
+
+\B{b)} Corrigir o código, criar uma \B{nova imagem} com outra versão e atualizar o \B{Deployment}, para que todas as réplicas a usem. Se fosse só uma configuração, alterava-se o ConfigMap sem criar uma nova imagem. Uma password iria para um Secret.}
+\QA{Capítulo 7. Os backups diários da base de dados são guardados no mesmo disco da base de dados. a) Que problema tem esta decisão? b) Onde os guardaria?}{%
+\B{a)} Se o disco falhar, perdem-se os dados e os backups \B{ao mesmo tempo}. Além disso, escrever o backup ocupa o disco e pode tornar a aplicação lenta.
+
+\B{b) Noutro sistema}, por exemplo num armazenamento de objetos como o Amazon S3, ou em HDDs noutro servidor. Um backup é escrito e lido de maneira sequencial, por isso o preço e o débito são mais importantes do que a latência. Como são dados clínicos, devem ir \B{cifrados}.}
+\QA{Capítulo 8. Indique três métricas que monitorizaria neste sistema. Quais mostraria apenas num dashboard e quais gerariam um alarme?}{%
+\begin{itemize}
+\item \B{Pedidos com erro: alarme.} Afeta logo os utilizadores e exige ação imediata.
+\item \B{Tempo de resposta: alarme}, se passar um limite durante alguns minutos. Mostra o que o utilizador sente.
+\item \B{Uso do CPU: dashboard.} Um CPU alto pode ser normal no pico, mas ajuda a explicar um tempo de resposta mau.
+\end{itemize}
+\B{Ideia crítica:} alarmes a mais acabam por ser ignorados. Devem ficar para o que afeta os utilizadores ou exige uma ação.}
+\QA{Capítulo 9. Quer saber se o sistema aguenta a segunda-feira de manhã com o dobro das clínicas. a) Que carga usaria no benchmark? b) Faria o teste no sistema em produção?}{%
+\B{a)} Uma carga \B{parecida com a dessa manhã}, com a mesma mistura de consultas e marcações, e com o dobro dos pedidos. Pode ser sintética, baseada no que a monitorização registou. Aumentaria depois a carga até saturar, para saber que margem existe.
+
+\B{b) Não.} Poderia tornar o sistema lento para as clínicas e criar marcações falsas. Usaria um \B{ambiente de teste} com hardware, versões e quantidade de dados semelhantes. Se for muito diferente, as conclusões podem não se aplicar.}
+
+\tema{12. Perguntas que juntam os capítulos (apontamentos)}
+\QA{O HDFS, o Kubernetes e o Software-Defined Storage separam quem decide de quem executa. a) Que vantagem comum tem esta separação? b) Que risco comum traz e como se reduz?}{%
+\B{a)} Cada parte \B{escala à sua medida}. Quem decide trata de pouca informação, mas com visão global. Quem executa faz o trabalho pesado e pode crescer com mais servidores.
+\begin{center}
+\begin{tabular}{lll}
+\B{Sistema} & \B{Decide} & \B{Executa}\\\hline
+HDFS & Manager, com os metadados & Workers, com os dados\\
+Kubernetes & Control plane & Nós\\
+SDS & Control plane & Data plane
+\end{tabular}
+\end{center}
+\B{b)} Se quem decide for um só servidor, pode ser um \B{ponto único de falha}. Reduz-se com réplicas coordenadas. O custo é a sincronização entre elas.}
+\QA{Para uma aplicação crescer e diminuir automaticamente com a carga, não basta estar na cloud. Que outros mecanismos são necessários?}{%
+\begin{itemize}
+\item \B{Monitorização}, para saber quando a carga sobe ou desce.
+\item \B{Atuação}, com uma política que diga o que fazer, por exemplo criar réplicas se o CPU passar de um limite.
+\item \B{Virtualização ou containers}, para criar e remover réplicas depressa.
+\item \B{Uma aplicação preparada para isso.} A camada que cresce deve ter pouco ou nenhum estado, senão as novas réplicas não conseguem responder a qualquer pedido.
+\end{itemize}
+\B{Limite:} se o gargalo for a base de dados, criar mais réplicas do servidor web não ajuda.}
+\QA{Uma aplicação numa VM na cloud ficou mais lenta, sem alterações no código nem mais utilizadores. a) Que causa ligada à partilha de recursos pode explicar isto? b) Como a confirmaria?}{%
+\B{a)} \B{Outra VM} no mesmo servidor físico pode estar a gastar muito CPU, disco ou rede. O isolamento de desempenho não é perfeito, sobretudo se o servidor tiver recursos atribuídos a mais.
+
+\B{b)} Compararia as métricas de antes e de agora. Se o número de pedidos é igual, mas a VM espera mais por CPU ou disco, a causa pode estar fora dela. Repetiria o mesmo benchmark \B{noutra VM igual}: se for mais rápido, reforça a hipótese.
+
+\B{Limite:} em IaaS não se controla nem se vê o servidor físico, por isso só o fornecedor pode ter a certeza.}
+\QA{Executou o mesmo benchmark cinco vezes em VMs na cloud e obteve resultados diferentes. a) Indique duas causas possíveis. b) Como apresentaria os resultados?}{%
+\B{a)} Primeira: \B{outras VMs} a disputar o mesmo servidor físico. Segunda: o \B{estado da cache}, que está vazia na primeira execução e cheia nas seguintes.
+
+\B{b)} Não escolheria só o melhor resultado, porque seria enganador. Indicaria a mediana ou a média \B{com a variação}, e mostraria a evolução no tempo. Descreveria também o tipo de VM e as versões de software, para outros poderem repetir. Se a variação for grande, faria mais execuções.}
+\QA{Sempre que um Pod é substituído, a aplicação fica lenta durante um minuto. a) Porquê? b) Que cuidado teria ao atualizar todas as réplicas?}{%
+\B{a)} A \B{cache em memória} era do Pod antigo e perdeu-se com ele. O novo começa com a cache vazia e tem de ir buscar os dados ao armazenamento, que é mais lento. É o efeito de \B{aquecimento (warmup)}.
+
+\B{b)} Substituir as réplicas \B{uma a uma}, e esperar que cada nova esteja pronta antes de passar à seguinte. Se fossem todas ao mesmo tempo, todas as caches ficariam vazias e a base de dados receberia muitos pedidos de uma vez.}
+\QA{Uma aplicação monolítica foi dividida em dez microsserviços. a) Porque se tornou mais difícil descobrir a causa de um pedido lento? b) O que exigiria ao sistema de monitorização?}{%
+\B{a)} Um pedido passa por \B{vários serviços}, em servidores diferentes. A demora pode estar em qualquer deles ou na rede. No monólito, estava tudo no mesmo servidor.
+
+\B{b)}
+\begin{itemize}
+\item \B{Âmbito distribuído:} recolher eventos de todos os nós.
+\item \B{Relógios sincronizados}, para ordenar corretamente os eventos.
+\item \B{Um identificador por pedido}, para o seguir de serviço em serviço.
+\item \B{Pouco overhead}, porque há mais componentes a observar.
+\end{itemize}}
+\QA{A sua aplicação está lenta e só há orçamento para uma melhoria: discos SSD, mais réplicas do servidor web ou mais RAM para cache. Como decidiria?}{%
+\B{Mediria primeiro.} Executaria um benchmark com a monitorização ligada, para encontrar o \B{gargalo}. Cada opção resolve um problema diferente:
+\begin{itemize}
+\item \B{CPU do servidor web no máximo:} mais réplicas.
+\item \B{Disco saturado, com leituras repetidas dos mesmos dados:} mais RAM para cache.
+\item \B{Disco saturado, com acessos aleatórios variados ou muitas escritas:} SSD.
+\end{itemize}
+Depois da melhoria, repetiria o benchmark.}
+\QA{``Com imagens Docker, a Infrastructure as Code deixa de ser necessária.'' Concorda?}{%
+\B{Não.} A imagem define a aplicação e as suas bibliotecas. Ficam de fora as máquinas, a rede, o armazenamento, o cluster e a forma de ligar os serviços. Se isso for feito à mão, volta a haver servidores diferentes e difíceis de recriar.
+
+\B{As duas ideias complementam-se.} A própria imagem pode ser criada a partir de um ficheiro com versões, e os ficheiros YAML do Kubernetes descrevem o estado desejado. O Ansible pode criar o cluster e aplicar esses ficheiros.}
+\QA{Quem deve corrigir uma vulnerabilidade em cada caso: a) no hypervisor; b) no sistema operativo de uma VM em IaaS; c) no código de uma aplicação em PaaS? Que conclusão tira sobre a segurança na cloud?}{%
+\B{a) O fornecedor.} O utilizador não tem acesso ao hypervisor. É um caso grave, porque pode afetar as VMs de vários clientes.
+
+\B{b) O utilizador}, porque em IaaS é ele que gere o sistema operativo da VM.
+
+\B{c) O utilizador.} A plataforma é do fornecedor, mas o código é dele.
+
+\B{Conclusão:} a responsabilidade é \B{partilhada}. A aplicação nunca é mais segura do que o fornecedor, mas um bom fornecedor também não protege de um erro nosso.}
+\QA{Instalou o HDFS, com 3 réplicas, em VMs cujos discos já são replicados 3 vezes pelo fornecedor. a) Que problema existe? b) Que alternativa escolheria?}{%
+\B{a)} A replicação é feita \B{duas vezes}. Cada ficheiro ocupa $3 \times 3 = 9$ cópias, e cada escrita gera muito tráfego. Nenhuma camada sabe o que a outra faz.
+
+\B{b)} Replicar \B{numa só camada}. Escolheria discos locais com a replicação do HDFS. O HDFS sabe onde está cada cópia, por isso o processamento pode correr junto dos dados (data locality).
+
+\B{Cuidado:} os discos locais podem ser efémeros, por isso as réplicas têm de estar em servidores físicos diferentes.}
+\QA{``Cada camada de abstração facilita a vida ao utilizador, mas tem um preço.'' Concorda?}{%
+\B{Sim.} Dois exemplos:
+\begin{itemize}
+\item \B{Virtualização:} as VMs escondem as diferenças de hardware e facilitam a gestão. O preço é alguma perda de \B{desempenho}, porque o hypervisor tem de mediar os pedidos.
+\item \B{PaaS:} a plataforma trata dos servidores e da elasticidade. O preço é a perda de \B{controlo}, porque só se pode afinar o que a plataforma permite.
+\end{itemize}
+\B{Conclusão:} compensa quando o tempo poupado vale mais do que o desempenho ou o controlo perdidos. Numa aplicação web comum costuma compensar. Numa simulação científica que precisa de todo o hardware, pode não compensar.}
+
+\tema{13. Teste modelo (apontamentos)}
+\QA{Considere duas aplicações: um site de notícias, com milhões de leituras e poucas publicações por dia, e um serviço que recebe medições de milhares de sensores por segundo e raramente as consulta. Para cada aplicação, indique se daria prioridade à replicação ou ao particionamento dos dados.}{%
+\B{Site de notícias: replicação.} Quase todos os pedidos são \B{leituras}, e qualquer cópia pode responder, por isso distribuem-se por várias réplicas. Sincronizar custa pouco, porque há poucas publicações. Além disso, se um servidor falhar, outro responde.
+
+\B{Sensores: particionamento.} Quase todos os pedidos são \B{escritas}. Com sharding por sensor, cada servidor recebe só uma parte. A replicação não ajudaria no desempenho, porque cada escrita teria de ser feita em todas as cópias.
+
+\B{Limite:} o sharding sozinho não protege de falhas. Se não se puderem perder medições, replica-se também cada shard, com o custo de mais escritas.}
 }
 
 \begin{document}
@@ -399,4 +684,156 @@ Tenta responder a cada pergunta numa folha, sem ver a solução. No PDF, clica e
 \addcontentsline{toc}{section}{Parte 2: Respostas}
 \renewcommand{\QA}[2]{\stepcounter{n}\needspace{6\baselineskip}\medskip\hypertarget{r\then}{}{\color{red!65!black}\B{\then.\ #1}} \hyperlink{q\then}{\textcolor{blue!60!black}{\small[voltar]}}\par #2\par}
 \conteudo
+
+\newpage
+\section*{Parte 3: Para memorizar}
+\addcontentsline{toc}{section}{Parte 3: Para memorizar}
+\newcommand{\bloco}[1]{\needspace{5\baselineskip}\subsection*{#1}}
+
+\bloco{As 6 ideias que atravessam os capítulos todos}
+\begin{itemize}
+\item \B{Replicar para não falhar:} mais cópias dão mais disponibilidade, mas custam mais espaço e sincronização.
+\item \B{Separar o ``cérebro'' do ``trabalho'':} quem decide é pequeno e central, quem trabalha é grande e escala. O cérebro tem de ser replicado para não ser ponto único de falha.
+\item \B{O estado é o difícil:} o que não tem estado replica-se lançando cópias. O que tem estado precisa de armazenamento persistente e consistência.
+\item \B{Isolar para partilhar:} partilhar hardware poupa dinheiro, mas só é seguro se houver isolamento. Mais isolamento, mais peso.
+\item \B{Medir custa:} toda a camada extra gasta recursos, e quem mede altera o que é medido.
+\item \B{Declarar o estado desejado:} dizes como deve ficar, e a ferramenta compara com o atual e corrige só a diferença.
+\end{itemize}
+
+\bloco{Quem faz o quê}
+\begin{itemize}
+\item \B{Ansible:} como configuro estas máquinas sempre iguais? Mas não mantém nada vivo: se um serviço cai, não reage.
+\item \B{VM:} como divido um servidor por vários clientes com SOs diferentes? Mas não empacota a aplicação, e é pesada.
+\item \B{Docker:} como levo esta aplicação e as suas dependências para qualquer lado? Mas não gere várias máquinas.
+\item \B{Kubernetes:} como mantenho N cópias a correr num cluster e reinicio o que cai? Mas não torna a BD consistente e não cria as máquinas.
+\item \B{Cloud (IaaS):} onde arranjo máquinas sem as comprar? Mas não configura nada dentro delas.
+\item \B{Elastic Stack:} o que está a acontecer agora no sistema? Mas não diz se o sistema aguenta mais carga.
+\item \B{Benchmark:} quanto aguenta e onde está o gargalo? Mas não observa a produção em contínuo.
+\end{itemize}
+
+\bloco{Capítulo 1. Introdução: o problema que a cadeira resolve}
+\begin{itemize}
+\item \B{Aplicações complexas:} os sistemas reais têm dezenas de componentes e não se gerem à mão.
+\item \B{Operações manuais:} o problema. Não são repetíveis, causam drift e servidores snowflake.
+\item \B{Infraestrutura como código:} torna a infraestrutura reprodutível e versionada.
+\item \B{DevOps:} junta desenvolvimento ágil com IaC. Mudanças pequenas, rápidas e seguidas.
+\item \B{Servidores descartáveis:} substituir em vez de reparar.
+\end{itemize}
+
+\bloco{Capítulo 2. Aplicações distribuídas: porquê e como distribuir}
+\begin{itemize}
+\item \B{Scale-up / scale-out:} responder a mais carga (servidor maior / mais servidores).
+\item \B{Replicação:} disponibilidade e escalar leituras.
+\item \B{Particionamento:} escalar dados e escritas.
+\item \B{SOA / microsserviços:} modularidade e escalar cada função à parte.
+\item \B{Stub / proxy:} esconder o protocolo / esconder os servidores.
+\item \B{Manager-worker:} separar quem decide (metadados) de quem trabalha (dados).
+\item \B{Server group:} tirar o ponto único de falha.
+\item \B{Bus (Kafka):} desacoplar produtores e consumidores.
+\item \B{Multi-tier e estado:} saber que camada é fácil e qual é difícil de replicar.
+\end{itemize}
+
+\bloco{Capítulo 3. Aprovisionamento e Ansible: montar tudo em código}
+\begin{itemize}
+\item \B{Aprovisionamento / deployment:} disponibilizar recursos / instalar a aplicação.
+\item \B{Gestão de configuração:} mudar sistemas de forma registada e sem drift.
+\item \B{Idempotência:} poder correr sempre sem estragar nada.
+\item \B{Inventário (e dinâmico):} dizer em que máquinas aplicar.
+\item \B{Módulos, tarefas, roles, playbooks:} dizer o que fazer, de forma reutilizável.
+\item \B{Handlers:} reagir só quando algo muda.
+\item \B{Vault:} proteger segredos no repositório.
+\end{itemize}
+
+\bloco{Capítulo 4. Cloud computing: de onde vêm os recursos}
+\begin{itemize}
+\item \B{IaaS / PaaS / SaaS:} escolher quanto geres tu e quanto gere o fornecedor.
+\item \B{A pedido e pay-per-use:} só ter e pagar o que se precisa.
+\item \B{Multi-tenancy:} partilhar hardware entre clientes para baixar o custo.
+\item \B{Nova / Cinder / Swift / Manila:} computação / blocos / objetos / ficheiros.
+\item \B{Disco efémero:} morre com a instância.
+\item \B{Neutron (SDN):} rede virtual programável.
+\item \B{Telemetry:} monitorizar e reagir (lançar VMs).
+\item \B{Elasticidade:} crescer e encolher com a carga.
+\item \B{Riscos (controlo, segurança, privacidade):} o que se perde ao entregar a terceiros.
+\end{itemize}
+
+\bloco{Capítulo 5. Máquinas virtuais: como se partilha o hardware}
+\begin{itemize}
+\item \B{Virtualização:} criar recursos virtuais sobre reais.
+\item \B{Isolamento:} partilhar com segurança.
+\item \B{Consolidação:} usar melhor o hardware.
+\item \B{Hypervisor:} traduzir e repartir CPU, RAM, disco e rede.
+\item \B{Overcommit:} vender mais do que se tem (arriscado).
+\item \B{Completa / paravirtualização:} portabilidade / desempenho.
+\item \B{Tipo 1 / tipo 2:} desempenho / facilidade de instalar.
+\item \B{Redes NAT / bridge:} ligar a VM ao exterior.
+\end{itemize}
+
+\bloco{Capítulo 6. Containers e Kubernetes: empacotar e manter a correr}
+\begin{itemize}
+\item \B{Container:} empacotar a app e as dependências, de forma leve.
+\item \B{Namespaces / cgroups:} isolar / limitar recursos.
+\item \B{Imagem / container:} molde imutável / instância a correr.
+\item \B{Volume:} persistir dados do container.
+\item \B{Kubernetes:} orquestrar containers num cluster.
+\item \B{Control plane / nós:} cérebro / trabalho.
+\item \B{etcd:} guardar o estado do cluster.
+\item \B{Deployment / ReplicaSet:} manter N réplicas e recriar as que morrem.
+\item \B{Service:} IP fixo e balanceamento para as réplicas.
+\item \B{PV / PVC / StorageClass:} dar armazenamento persistente aos Pods.
+\item \B{ConfigMap / Secret:} configuração normal / secreta.
+\end{itemize}
+
+\bloco{Capítulo 7. Armazenamento: onde vivem os dados}
+\begin{itemize}
+\item \B{Tipos de carga (arquivo, backup, primário):} escolher meio e sistema conforme o acesso.
+\item \B{Blocos / ficheiros / objetos:} interfaces diferentes para usos diferentes.
+\item \B{Page cache, caching:} ler mais rápido.
+\item \B{Separar dados e metadados:} escalar cada um e tirar o manager do caminho dos dados.
+\item \B{Centro de dados / P2P:} desenho conforme o churn e a escala.
+\item \B{Replicação / RAID / erasure codes:} disponibilidade com custos de espaço diferentes.
+\item \B{Localidade de dados:} levar a computação aos dados.
+\item \B{Compressão / deduplicação:} poupar espaço.
+\item \B{Cifra em repouso / em trânsito:} proteger dados guardados / em viagem.
+\item \B{SDS:} programar o caminho do I/O por políticas.
+\end{itemize}
+
+\bloco{Capítulo 8. Monitorização: ver o que está a acontecer}
+\begin{itemize}
+\item \B{Estado, eventos, traces:} o que se observa e regista.
+\item \B{Overhead:} lembrar que medir custa.
+\item \B{Event-driven / amostragem, on-line / batch:} escolher entre precisão e custo.
+\item \B{Centralizado / distribuído:} escalar o próprio monitor.
+\item \B{Observação, recolha, análise, apresentação:} dividir o monitor em etapas.
+\item \B{Push / pull:} quem inicia o envio dos dados.
+\item \B{Política, orquestrador, atuador:} agir sozinho sobre o sistema.
+\end{itemize}
+
+\bloco{Capítulo 9. Benchmarking: medir se aguenta}
+\begin{itemize}
+\item \B{SUT, carga, ambiente, métricas:} as 4 peças de uma experiência.
+\item \B{Traces / sintética:} realismo / controlo e escala.
+\item \B{Débito, RT, capacidade, joelho:} saber quanto aguenta e quando satura.
+\item \B{Utilização, eficiência, fiabilidade, disponibilidade:} avaliar além da velocidade.
+\item \B{Percentis, ECDF, séries no tempo:} não se enganar com a média.
+\item \B{Erros comuns:} evitá-los dá experiências válidas e reprodutíveis.
+\item \B{Benchmark web / BD, cliente dentro / fora:} localizar o gargalo sem interferir.
+\end{itemize}
+
+\bloco{Notas que faltam decorar}
+\begin{itemize}
+\item \B{IaC:} usar scripts para reservar hardware, instalar software e configurar tudo.
+\item \B{Replicação:} cópias iguais e sincronizadas em servidores diferentes. Tolera falhas e escala leituras, mas todas as escritas têm de sincronizar as cópias.
+\item \B{Particionamento:} dividir horizontalmente por servidores diferentes. Escala dados e escritas, mas sozinho não dá redundância.
+\item \B{Microsserviços:} dividir por funções. É modular e escala cada função, mas a consistência e o deployment são difíceis.
+\item \B{Cliente-servidor:} tem um stub no cliente para esconder o \B{protocolo}. É simples, mas um só servidor não dá escala nem disponibilidade.
+\item \B{Proxy-server:} um proxy esconde vários servidores. Os clientes não sabem quantos há, mas o proxy é ponto único de falha.
+\item \B{Server group:} todos os servidores atendem, com um protocolo de sincronização. Não tem ponto único de falha, mas o scale-out é difícil.
+\item \B{Bus:} os participantes publicam e consomem mensagens. Desacopla produtores de consumidores e é fácil juntar novos, mas traz mais latência e mais um componente a gerir.
+\item \B{Multi-tier:} cada camada é cliente da seguinte. Deployment e escala independentes por camada, mas há mais saltos de rede.
+\item \B{Aprovisionamento / deployment:} disponibilizar recursos para uso / instalar ou atualizar uma aplicação num servidor.
+\item \B{IaaS:} é apenas hardware virtualizado. Tu instalas o SO, o runtime e a aplicação.
+\item \B{PaaS:} o que instalas é a aplicação. Os recursos ficam transparentes, e a plataforma dá ambiente de desenvolvimento, linguagens e APIs.
+\item \B{SaaS:} software completo como serviço, sem deployment nenhum.
+\end{itemize}
 \end{document}
